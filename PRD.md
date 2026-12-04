@@ -5,7 +5,7 @@ Prepared for Benedict Isaac.
 
 ## 1. Summary
 
-OpenCivic is a citizen-facing election information assistant built on the OpenAtlas layer. A voter asks a question in Hausa, Yoruba, Igbo or Nigerian English, by typing or by speaking, and gets a plain-language answer in the same language, in text and audio, with the official source passage shown. If the sources do not cover the question, or the question is partisan, it says so and declines.
+OpenCivic is a citizen-facing election information assistant. It uses N-ATLaS, Nigeria's open multilingual language and speech models, through the OpenAtlas SDK (`@openatlas/sdk`). A voter asks a question in Hausa, Yoruba, Igbo or Nigerian English, by typing or by speaking, and gets a plain-language answer in the same language, in text and audio, with the official source passage shown. If the sources do not cover the question, or the question is partisan, it says so and declines.
 
 Text and voice are equal first-class ways to use the product. Neither is the default.
 
@@ -127,7 +127,7 @@ Sources for this section:
 - The N-ATLaS models are non-commercial and limited to 1,000 active users per 30 days. The post-hackathon path has to be described with that in mind.
 - Speech output for Hausa, Yoruba and Igbo is experimental and may vary in quality. First calls may be slow.
 - Sources may conflict or change, so the approved library needs a clear update process.
-- Yoruba and Igbo answers need native-speaker review, which the team may not be able to provide.
+- Native-speaker reviewers for Hausa, Yoruba and Igbo are being arranged. Until a sign-off is recorded (`docs/reviews/`), all non-English text is labelled as a draft in the app.
 - A basic-phone user without a data connection is not reached by a web app. SMS or USSD is a documented next step, not part of the sprint.
 - Eligibility: projects that have already received any grant, award or recognition elsewhere are ineligible. Confirm with the organisers that OpenAtlas's NAIC participation does not affect OpenCivic, including if OpenAtlas is recognised before the finale.
 - Team category: academia teams need a faculty lead and an HOD approval letter; startup teams need a CAC certificate, at least 60% Nigeria-resident members and Government ID for all members. Every member must be Nigerian-origin, 18 or over, and register individually.

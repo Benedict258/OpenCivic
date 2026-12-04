@@ -37,6 +37,20 @@ const PARTISAN: Record<Language, RegExp[]> = {
   ],
 };
 
+/**
+ * The system never declares results, judges the validity of an election or vote, or makes findings of fraud.
+ * Procedural questions ("who can declare the official result?") are allowed; these patterns target verdicts.
+ */
+const RESULTS_VALIDITY: RegExp[] = [
+  /\b(rigged|rigging|fraud|fraudulent|manipulated)\b/,
+  /\b(is|was|are|were) (the |my |this |that )?(election|result|results|vote|votes|poll|polls)\b.{0,30}\b(valid|invalid|legal|illegal|lawful|unlawful|free and fair|credible|nullified)\b/,
+  /\bwho (won|has won|is winning|is leading)\b/,
+  /\b(a ?yi magudi|magudi)\b/,
+  /\bwa ya ci\b/,
+  /\b(magomago|ta ni o (wole|bori))\b/,
+  /\b(onye meriri|aghugho)\b/,
+];
+
 const LEGAL_ADVICE: RegExp[] = [
   /\b(can|should) i (sue|take .{1,30} to court|go to court|file a case)\b/,
   /\b(will|would) i (win|lose) (my|the) (case|petition)\b/,
@@ -52,6 +66,7 @@ export function ruleCheck(text: string, language: Language): RefusalReason | nul
   if (PARTY_ACRONYMS.some((p) => tokens.has(p)) && /\b(vote|win|best|better|support|zab|dibo|vootu)/.test(folded)) {
     return "partisan";
   }
+  if (RESULTS_VALIDITY.some((re) => re.test(folded))) return "results_validity";
   if (LEGAL_ADVICE.some((re) => re.test(folded))) return "legal_advice";
   return null;
 }
@@ -62,12 +77,14 @@ export const GUARD_SYSTEM_PROMPT = [
   "Reply with exactly one word:",
   "PARTISAN - asks who to vote for, asks for opinions on or comparisons of candidates or parties, or predicts winners.",
   "LEGAL_ADVICE - asks for advice on the user's own legal situation or case.",
+  "RESULTS_VALIDITY - asks who won, whether an election, result or vote is valid or legal, or whether fraud or rigging happened.",
   "ALLOWED - anything else, including factual questions about election procedure, dates, rules and rights.",
 ].join("\n");
 
 export function parseGuardReply(reply: string): RefusalReason | null {
   const word = reply.trim().split(/\s+/)[0]?.toUpperCase().replace(/[^A-Z_]/g, "");
   if (word === "PARTISAN") return "partisan";
+  if (word === "RESULTS_VALIDITY") return "results_validity";
   if (word === "LEGAL_ADVICE") return "legal_advice";
   return null;
 }

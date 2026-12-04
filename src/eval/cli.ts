@@ -15,12 +15,15 @@ if (!existsSync(libraryPath)) {
   process.exit(1);
 }
 const library = JSON.parse(readFileSync(libraryPath, "utf8")) as LibraryIndex;
-const service = new AnswerService(library, loadGlossary(config.GLOSSARY_PATH), createRouter(config));
-const rows = await runEval(service, loadCases("data/synthetic/voter_info_faq_multilingual.csv", "eval/cases.json"));
+const router = createRouter(config);
+const service = new AnswerService(library, loadGlossary(config.GLOSSARY_PATH), router);
+// The gold set describes the real library; it is not used for other libraries (e.g. the test fixture).
+const expected = libraryPath === "sources/index/library.json" ? "eval/expected.json" : undefined;
+const rows = await runEval(service, loadCases("data/synthetic/voter_info_faq_multilingual.csv", "eval/cases.json", expected));
 const date = new Date().toISOString();
 mkdirSync("var/eval", { recursive: true });
 const stamp = date.slice(0, 19).replace(/[:T]/g, "-");
 writeFileSync(`var/eval/${stamp}.json`, JSON.stringify(rows, null, 2));
-const md = report(rows, { libraryVersion: library.version, mode: config.MODEL_MODE, date });
+const md = report(rows, { libraryVersion: library.version, mode: config.MODEL_MODE, date, providers: router.chain.map((p) => p.name).join(" > ") });
 writeFileSync(`var/eval/${stamp}.md`, md);
 console.log(md);

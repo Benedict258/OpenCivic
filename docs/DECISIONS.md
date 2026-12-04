@@ -7,7 +7,7 @@ Each decision records what was chosen, why, and what was considered instead. Sta
 ## D-001 · Model adapter with provenance on every output
 **Status:** Accepted (2026-12-03)
 
-**Decision.** All model calls go through one interface (`src/models/types.ts`) with three providers: N-ATLaS via `@openatlas/sdk` (primary), a swappable fallback, and a deterministic mock. Every result carries `provenance { provider, model, attribution, natlas }`. The UI shows the N-ATLaS attribution ("Powered by Awarri") only when `natlas` is true; fallback output is labelled with its real model name; mock output is labelled "Demo mode".
+**Decision.** All model calls go through one interface (`src/models/types.ts`) with three providers: N-ATLaS via `@openatlas/sdk` (primary), a swappable fallback, and a deterministic mock for tests. Every result carries `provenance { provider, model, attribution, natlas }`. The UI shows the N-ATLaS attribution ("Powered by Awarri") only when `natlas` is true; fallback output is labelled with its real model name; mock output is labelled "Test mode".
 
 **Why.** The N-ATLaS endpoint is temporary (Kaggle), the app must run without it, and fallback output must never be presented as N-ATLaS output.
 
@@ -16,7 +16,7 @@ Each decision records what was chosen, why, and what was considered instead. Sta
 ## D-002 · Router order and failure behaviour
 **Status:** Accepted (2026-12-03)
 
-**Decision.** `MODEL_MODE=auto` tries N-ATLaS, then the fallback, and moves on only when a provider is unavailable or capped, never because of a poor answer. If no model is available the app runs **retrieval-only**: it shows the matching official passages with a fixed message and no generated text. Mock is used only when `MODEL_MODE=mock` is set explicitly.
+**Decision.** `MODEL_MODE=auto` tries N-ATLaS, then the fallback, and moves on only when a provider is unavailable or capped, never because of a poor answer. If no model is available the app runs **retrieval-only**: it shows the matching official passages with a fixed message and no generated text. Mock is used only when `MODEL_MODE=mock` is set explicitly, and only by automated tests (D-014).
 
 **Why.** Retrieval-only is still useful (the Track 3 brief allows "pure retrieval") and cannot invent anything. Silent fallback to mock in production would show canned answers as real.
 
@@ -31,12 +31,16 @@ Each decision records what was chosen, why, and what was considered instead. Sta
 
 **Found in testing.** Without the "generic" flag, every Hausa/Yoruba/Igbo FAQ question was "answered" because the word for "vote" matched some passage. Two very short Yoruba entries ("ṣí", "tì") matched common function words. Both were fixed and are covered by the evaluation.
 
-## D-004 · Fallback model
-**Status:** Proposed
+## D-004 · Fallback model: Gemma via the Gemini API
+**Status:** Accepted (2026-12-04)
 
-**Recommendation.** Claude through the official Anthropic SDK (`@anthropic-ai/sdk`), chat only, with the model ID in configuration (default `claude-opus-5-5`; `claude-haiku-5-5` is the lower-cost option). It handles Hausa, Yoruba and Igbo text, follows "answer only from these passages" instructions well, and its output passes through the same grounding check.
+**Decision.** The fallback is a Gemma model served by the Gemini API (`src/models/gemini.ts`), chat only, called over HTTPS with `fetch` (no extra SDK). Provider, model ID, key and base URL come from `.env` (`FALLBACK_PROVIDER=gemini`, `FALLBACK_MODEL`, `FALLBACK_API_KEY`). The adapter stays provider-agnostic: another provider (e.g. Meta Llama) is added as one more case in `createFallback()`.
 
-**Consequences.** Questions and retrieved passages are sent to Anthropic when the fallback is used, which the privacy note must say. The fallback does not do speech: voice input shows "type instead" and English audio can use the device's own voice, labelled as such.
+**Details.** Gemma on the Gemini API does not take a separate system instruction, so the instructions go in the user turn. The API key is sent in a header, never in the URL. Any API failure (rate limit, outage, bad key, blocked reply) makes the fallback unavailable for that request, and the app answers retrieval-only. Fallback output is labelled with its real model name and goes through the same grounding check.
+
+**Consequences.** When the fallback is used, the question and the retrieved passages are sent to Google (stated in `docs/PRIVACY.md` and in the app). The fallback never handles speech.
+
+**Superseded.** A Claude fallback was proposed on 2026-12-03 and not adopted.
 
 ## D-005 · Grounding post-check
 **Status:** Accepted (2026-12-03)
@@ -65,9 +69,41 @@ Each decision records what was chosen, why, and what was considered instead. Sta
 **Decision.** If passages that are nearly as relevant as the top result come from different versions of the same document family, the answer is "not confirmed" and both are shown with their dates. A weak match from an older version does not count (found in testing: it produced a false conflict).
 
 ## D-009 · Licence-cap guard
-**Status:** Proposed. See `docs/design/cap-guard.md`. The server currently passes every user through.
+**Status:** Accepted (2026-12-04). Design: `docs/design/cap-guard.md`. Code: `src/server/capguard.ts`.
+
+Counts hashed user IDs (with last-seen day only) in `var/cap.json`, written atomically and kept across restarts; users unseen for 30 days are dropped. Below 900: everyone uses N-ATLaS. From 900: returning users keep N-ATLaS, new users get the fallback or retrieval-only and are not counted. At 1,000, or for an hour after the gateway reports `license_cap_reached`: nobody uses N-ATLaS. A corrupt counter file is treated as full, never as zero. Users are only counted while N-ATLaS is configured. Tested at 899/900/1,000, across restarts, at the 30-day window and on a gateway cap signal.
 
 ## D-010 · Stack
 **Status:** Accepted (2026-12-03)
 
-TypeScript on Node 22.18+ (run directly with Node's type stripping, no build step for the server), Fastify with `@fastify/rate-limit` and `@fastify/static`, zod for input validation, Preact + Vite for a PWA of about 17 KB gzipped (JS and CSS), Vitest for tests. `@fastify/rate-limit` and `@fastify/static` are official Fastify plugins added under the Fastify approval.
+TypeScript on Node 22.18+ (run directly with Node's type stripping, no build step for the server), Fastify with `@fastify/rate-limit` and `@fastify/static`, zod for input validation, Preact + Vite for a PWA of about 17 KB gzipped (JS and CSS), Vitest for tests. `@fastify/rate-limit` and `@fastify/static` are official Fastify plugins added under the Fastify approval. `pdfjs-dist` (Mozilla, dev dependency) extracts PDF text during ingestion.
+
+## D-011 · Source library: three official documents, downloaded once
+**Status:** Accepted (2026-12-04)
+
+| Document | Source | Retrieved (UTC) | SHA-256 of the downloaded file | Text extraction |
+|---|---|---|---|---|
+| Electoral Act, 2026 (Official Gazette No. 40, 2 March 2026) | https://nass.gov.ng/documents/download/11248 | 2026-12-04 08:39 | `dee5a37b62b920c9cfaf009b7dc1dcf5ccb5cbbeff807f5487eac868ce882fd6` | PDF text layer (pdfjs-dist) |
+| INEC Regulations and Guidelines for the Conduct of Elections, 2026 (foreword dated 30 April 2026) | https://inecnigeria.org/documents/guidelines/REGULATIONS-AND-GUIDELINES-FOR-2026.pdf | 2026-12-04 08:45 | `658cb09b5163a8a8767ceaa9863414f04239959dda6d70de5479fd7635f2a7c0` | OCR (Windows built-in), scanned PDF |
+| INEC Full Election Calendar & Timetable (web page) | https://inecnigeria.org/elections/calendar | 2026-12-04 08:41 | `e7b484a894e71ac46b69ded92c06a3cd696c8c1a3274ed6d2f180daee1857a81` | Copied verbatim from the page |
+
+**Why these.** Approved by Benedict. The Act is the gazetted copy from the National Assembly (INEC also hosts a copy). INEC publishes no timetable PDF: `inecnigeria.org/elections/timetable` returns 404, and the official "Full Election Calendar & Timetable" is an HTML page, so the page itself is the source, dated by retrieval.
+
+**Handling.** Downloaded once by hand; nothing crawls or queries INEC or NASS systems. Raw files stay out of git (`sources/raw/`, re-downloadable and verifiable by hash); extracted text is committed under `sources/text/`. The Act's table of contents and running page headers are removed, sections are labelled with their official titles (all 156, in order, tested), schedules are labelled as schedule paragraphs and ranked at 0.6 weight (they hold petition rules and forms, which outranked voter-facing sections in evaluation). The Guidelines are cited by page, because OCR separates their paragraph numbers from the text; their passages carry an OCR flag and the app tells users to check the original page. A narrow OCR fix replaces a capital "I" between lowercase letters with "l" ("downIoadable").
+
+**Known limitation.** OCR text has only been spot-checked against the PDF. The source library owner should check it page by page before the submission.
+
+## D-012 · Never declare results, validity or fraud
+**Status:** Accepted (2026-12-04)
+
+A guard reason `results_validity` refuses questions asking who won, whether an election, result or vote is valid or legal, or whether rigging or fraud happened, with a fixed message pointing to INEC and the courts. Procedural questions ("who can declare the official result?") are still answered. Rules in four languages plus the model check.
+
+## D-013 · Evaluation with a gold set
+**Status:** Accepted (2026-12-04)
+
+`eval/expected.json` lists, for each starter-FAQ question, the sections or pages that count as a correct source, and which questions the documents may not answer (where "not confirmed" passes). Metrics: pass rate, Hit@4 (a correct source among the citations) and Top-1, per language. The gold set is a first draft by the developer and needs review by the source library owner. Reports: `docs/evaluation/`.
+
+## D-014 · Mock mode is for automated tests only
+**Status:** Accepted (2026-12-04)
+
+The submission and demo run on the real source library and a real model. `MODEL_MODE=mock` exists only so tests run offline and deterministically; the server prints a warning when started in mock mode, and its answers are labelled "Test mode". In `auto` mode the mock is never used: with no model available the app shows official passages only.

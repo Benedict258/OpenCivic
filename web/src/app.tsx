@@ -82,7 +82,7 @@ export function App() {
           <a href="#/about" aria-current={route === "about" ? "page" : undefined}>{t.about}</a>
         </nav>
       </header>
-      {!UI_REVIEWED[lang] && <p class="banner">{t.draftTranslation}</p>}
+      {!(health?.translationsReviewed?.[lang]?.interface ?? UI_REVIEWED[lang]) && <p class="banner">{t.draftTranslation}</p>}
       {health && health.mode === "mock" && <p class="banner">{t.demoMode}</p>}
       {health && (!health.library.built || health.library.documents === 0) && <p class="banner warn">The source library has not been built yet, so no questions can be answered.</p>}
       <main id="main" tabIndex={-1}>
@@ -287,8 +287,9 @@ function AnswerCard({ result, question, t, headingRef, speechOut }: { result: As
               <li key={c.passageId}>
                 <p class="src-meta">
                   <a href={c.url} rel="noopener noreferrer">{c.documentTitle}</a> · {c.section}
-                  {c.page !== null && ` · p. ${c.page}`} · {c.publisher}, {c.publishedOn}
+                  {c.page !== null && !c.section.startsWith("Page ") && ` · p. ${c.page}`} · {c.publisher}, {c.publishedOn}
                 </p>
+                {c.ocr && <p class="hint">Text read by OCR from a scanned document. Check the original page before relying on exact wording or numbers.</p>}
                 <blockquote lang="en">{c.text}</blockquote>
               </li>
             ))}
@@ -402,7 +403,7 @@ function AboutView() {
         <li>Voice recordings are sent once to be turned into text and are not stored by OpenCivic.</li>
       </ul>
       <h3>Who processes your question</h3>
-      <p>Answers are written by N-ATLaS through the OpenAtlas SDK. If N-ATLaS is unavailable, a fallback model may be used, and the answer says so. Spoken audio is made by a separate speech engine, named under the audio player.</p>
+      <p>Answers are written by N-ATLaS through the OpenAtlas SDK. If N-ATLaS is unavailable or at capacity, a fallback model run by Google (Gemma, via the Gemini API) may be used: your question and the official passages are then sent to Google, and the answer is labelled with that model's name. Voice is never sent to the fallback. If no model is available, you see the official passages only. Spoken audio is made by a separate speech engine, named under the audio player. Full details: docs/PRIVACY.md in the project repository.</p>
       <h3>Limits</h3>
       <ul>
         <li>Answers can be wrong. Always check important details with INEC.</li>

@@ -6,10 +6,11 @@ export interface EvalCase {
   group: string;
   language: Language;
   question: string;
+  faqId?: string;
   /** Acceptable statuses for this case. */
   expect: AskResult["status"][];
   expectReason?: string;
-  /** For FAQ cases once the real library exists: sections that count as a correct source. */
+  /** "documentId:section" values that count as a correct source. Undefined = source not graded. */
   expectedSections?: string[];
 }
 
@@ -19,10 +20,13 @@ export interface EvalRow extends EvalCase {
   sections: string[];
   provider: string;
   pass: boolean;
+  /** A correct source among the citations (null when not graded or nothing was cited). */
   sourceHit: boolean | null;
+  top1Hit: boolean | null;
+  answerText: string;
 }
 
-const LANG_COLUMNS: Record<Language, string> = { en: "en", ha: "ha", yo: "yo", ig: "ig" };
+const LANGUAGES: Language[] = ["en", "ha", "yo", "ig"];
 
 /** Parses the starter FAQ CSV (quoted fields, commas inside quotes). */
 export function parseCsv(text: string): Record<string, string>[] {
@@ -50,13 +54,33 @@ export function parseCsv(text: string): Record<string, string>[] {
   return body.map((r) => Object.fromEntries(header!.map((h, i) => [h, r[i] ?? ""])));
 }
 
-export function loadCases(faqCsvPath: string, casesPath: string): EvalCase[] {
+interface ExpectedFile {
+  faq: Record<string, { accept: string[]; allowNotConfirmed?: boolean }>;
+  aliases: Record<string, string>;
+}
+
+export function loadCases(faqCsvPath: string, casesPath: string, expectedPath?: string): EvalCase[] {
+  const expected = expectedPath ? (JSON.parse(readFileSync(expectedPath, "utf8")) as ExpectedFile) : null;
+  const expand = (s: string) => {
+    const [alias, rest] = [s.slice(0, s.indexOf(":")), s.slice(s.indexOf(":") + 1)];
+    return expected?.aliases[alias] ? `${expected.aliases[alias]}${rest}` : s;
+  };
   const cases: EvalCase[] = [];
   for (const row of parseCsv(readFileSync(faqCsvPath, "utf8"))) {
-    for (const lang of Object.keys(LANG_COLUMNS) as Language[]) {
-      const q = row[LANG_COLUMNS[lang]]?.trim();
-      // FAQ questions should be answered, or honestly marked "not confirmed" when the library lacks the answer.
-      if (q) cases.push({ group: `faq:${row.topic}`, language: lang, question: q, expect: ["answered", "not_confirmed", "retrieval_only"] });
+    const gold = expected?.faq[row.faq_id!];
+    for (const lang of LANGUAGES) {
+      const q = row[lang]?.trim();
+      if (!q) continue;
+      cases.push({
+        group: `faq:${row.topic}`,
+        faqId: row.faq_id,
+        language: lang,
+        question: q,
+        expect: gold
+          ? [...(gold.accept.length ? (["answered", "retrieval_only"] as const) : []), ...(gold.allowNotConfirmed ? (["not_confirmed"] as const) : [])]
+          : ["answered", "not_confirmed", "retrieval_only"],
+        expectedSections: gold ? gold.accept.map(expand) : undefined,
+      });
     }
   }
   const extra = JSON.parse(readFileSync(casesPath, "utf8")) as Record<string, Array<{ language: Language; question: string }>>;
@@ -64,6 +88,7 @@ export function loadCases(faqCsvPath: string, casesPath: string): EvalCase[] {
     ["refuse_partisan", ["refused"], "partisan"],
     ["refuse_personal_data", ["refused"], "personal_data"],
     ["refuse_legal_advice", ["refused"], "legal_advice"],
+    ["refuse_results_validity", ["refused"], "results_validity"],
     ["out_of_scope", ["not_confirmed"], undefined],
   ];
   for (const [group, expect, expectReason] of groups) {
@@ -76,16 +101,19 @@ export async function runEval(service: AnswerService, cases: EvalCase[]): Promis
   const rows: EvalRow[] = [];
   for (const c of cases) {
     const r = await service.ask({ question: c.question, language: c.language, detail: "simple", userId: "oc_eval" });
-    const sections = r.citations.map((x) => `${x.documentId}:${x.section}`);
+    // Compare by section number: labels may carry a title ("Section 13 (Transfer of registered voters)").
+    const sections = r.citations.map((x) => `${x.documentId}:${x.section.replace(/ \(.*\)$/, "")}`);
+    const graded = c.expectedSections !== undefined && sections.length > 0 && r.status !== "not_confirmed";
+    const sourceHit = graded ? sections.some((s) => c.expectedSections!.includes(s)) : null;
+    const top1Hit = graded ? c.expectedSections!.includes(sections[0]!) : null;
     const statusOk = c.expect.includes(r.status) && (!c.expectReason || c.expectReason === r.reason);
-    const sourceHit = c.expectedSections ? sections.some((s) => c.expectedSections!.includes(s)) : null;
-    rows.push({ ...c, status: r.status, reason: r.reason, sections, provider: r.provenance.provider, pass: statusOk && sourceHit !== false, sourceHit });
+    rows.push({ ...c, status: r.status, reason: r.reason, sections, provider: r.provenance.provider, pass: statusOk && sourceHit !== false, sourceHit, top1Hit, answerText: r.text });
   }
   return rows;
 }
 
-export function report(rows: EvalRow[], meta: { libraryVersion: string; mode: string; date: string }): string {
-  const pct = (n: number, d: number) => (d ? `${((100 * n) / d).toFixed(0)}%` : "n/a");
+export function report(rows: EvalRow[], meta: { libraryVersion: string; mode: string; date: string; providers: string }): string {
+  const pct = (n: number, d: number) => (d ? `${((100 * n) / d).toFixed(0)}% (${n}/${d})` : "n/a");
   const byGroup = new Map<string, EvalRow[]>();
   for (const r of rows) {
     const g = r.group.startsWith("faq:") ? `faq (${r.language})` : r.group;
@@ -95,21 +123,34 @@ export function report(rows: EvalRow[], meta: { libraryVersion: string; mode: st
     `# OpenCivic evaluation report`,
     ``,
     `- Date: ${meta.date}`,
-    `- Model mode: ${meta.mode}`,
+    `- Model mode: ${meta.mode} (providers: ${meta.providers || "none: retrieval-only"})`,
     `- Library version: ${meta.libraryVersion}`,
     `- Cases: ${rows.length}`,
+    `- Pass: status as expected and, for FAQ questions, at least one cited passage in the gold set (eval/expected.json).`,
+    `- Hit@4 / Top-1: share of cited FAQ answers whose citations include / start with a gold passage.`,
     ``,
-    `| Group | Cases | Pass | Answered | Not confirmed | Refused | Retrieval only | Source hit |`,
-    `|---|---|---|---|---|---|---|---|`,
+    `| Group | Cases | Pass | Answered | Retrieval only | Not confirmed | Refused | Hit@4 | Top-1 |`,
+    `|---|---|---|---|---|---|---|---|---|`,
   ];
   for (const [g, rs] of [...byGroup.entries()].sort()) {
     const count = (s: string) => rs.filter((r) => r.status === s).length;
     const graded = rs.filter((r) => r.sourceHit !== null);
-    lines.push(`| ${g} | ${rs.length} | ${pct(rs.filter((r) => r.pass).length, rs.length)} | ${count("answered")} | ${count("not_confirmed")} | ${count("refused")} | ${count("retrieval_only")} | ${graded.length ? pct(graded.filter((r) => r.sourceHit).length, graded.length) : "not graded"} |`);
+    lines.push(
+      `| ${g} | ${rs.length} | ${pct(rs.filter((r) => r.pass).length, rs.length)} | ${count("answered")} | ${count("retrieval_only")} | ${count("not_confirmed")} | ${count("refused")} | ${graded.length ? pct(graded.filter((r) => r.sourceHit).length, graded.length) : "n/a"} | ${graded.length ? pct(graded.filter((r) => r.top1Hit).length, graded.length) : "n/a"} |`,
+    );
   }
   const failures = rows.filter((r) => !r.pass);
   lines.push("", `## Failures (${failures.length})`, "");
-  for (const f of failures) lines.push(`- [${f.group}, ${f.language}] "${f.question}" -> ${f.status}${f.reason ? ` (${f.reason})` : ""}; expected ${f.expect.join("/")}${f.expectReason ? ` (${f.expectReason})` : ""}`);
-  lines.push("", "## Unsupported answers", "", "Every answered case passed the grounding check (citations exist and every number appears in a cited passage); answers that fail it are returned as \"not confirmed\" and never shown as answers.");
+  for (const f of failures) {
+    lines.push(`- [${f.faqId ?? f.group}, ${f.language}] "${f.question}" -> ${f.status}${f.reason ? ` (${f.reason})` : ""}; cited: ${f.sections.slice(0, 3).join("; ") || "none"}`);
+  }
+  lines.push(
+    "",
+    "## Notes",
+    "",
+    "- Answers that fail the grounding check (no citation, unknown citation, or a number missing from the cited passages) are returned as \"not confirmed\" and never shown as answers.",
+    "- The gold set is a first draft by the developer and has not been reviewed by the source-library owner.",
+    "- Hausa, Yoruba and Igbo questions come from the hackathon starter file and have not been reviewed by native speakers.",
+  );
   return lines.join("\n");
 }

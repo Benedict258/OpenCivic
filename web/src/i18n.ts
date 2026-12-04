@@ -26,7 +26,7 @@ const en = {
   glossary: "Election words",
   sourcesPage: "Documents we use",
   about: "Privacy and limits",
-  demoMode: "Demo mode: this answer quotes the source directly and is not translated.",
+  demoMode: "Test mode (automated tests only): this answer quotes the source directly and is not translated.",
   fallback: "Written by a fallback model ({model}), not N-ATLaS.",
   limitedTesting: "Answers in this language have had limited testing.",
   draftTranslation: "The interface text in this language is a draft and has not yet been reviewed by a native speaker.",

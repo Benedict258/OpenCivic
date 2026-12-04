@@ -20,21 +20,38 @@ npm run ingest              # builds the source library from sources/manifest.js
 npm start                   # http://127.0.0.1:8787
 ```
 
-**No model endpoint?** Set `MODEL_MODE=mock` in `.env` for a fully offline demo (answers quote the source directly and are labelled "Demo mode"). With `MODEL_MODE=auto` and no keys, the app runs **retrieval-only** and shows the matching official passages.
-
-**With N-ATLaS:** set `OPENATLAS_API_KEY` and `OPENATLAS_BASE_URL` in `.env`. The base URL is temporary and stays out of the code.
+**Models.** The demo and submission run on the real source library and a real model:
+- **N-ATLaS (primary):** set `OPENATLAS_API_KEY` and `OPENATLAS_BASE_URL` in `.env`. The base URL is temporary and stays out of the code.
+- **Fallback (Gemma via the Gemini API):** set `FALLBACK_PROVIDER=gemini`, `FALLBACK_MODEL` and `FALLBACK_API_KEY`. When it is used, questions and the retrieved passages go to Google; answers are labelled with the model's name.
+- **No model available:** with `MODEL_MODE=auto` the app runs **retrieval-only**: it shows the matching official passages and writes no text of its own.
+- **`MODEL_MODE=mock` is for automated tests only.** It returns canned extractive answers labelled "Test mode" and must not be used for demos or the submission.
 
 Development: `npm run dev` (API, restarts on change) and `npm run dev:web` (web app with hot reload, proxies `/api`).
 
 ## Test and evaluate
 
 ```bash
-npm test                    # unit and API tests (offline, fictional fixture library)
+npm test                    # unit, API and source-library tests (58)
 npm run typecheck
 npm run eval                # evaluation report into var/eval/ (uses MODEL_MODE)
 ```
 
-The evaluation uses the hackathon's `voter_info_faq_multilingual.csv` (20 questions × 4 languages) plus partisan, personal-data, legal-advice and out-of-scope cases in `eval/cases.json`.
+The evaluation uses the hackathon's `voter_info_faq_multilingual.csv` (20 questions × English, Hausa, Yoruba, Igbo) graded against a gold set of correct sources (`eval/expected.json`), plus partisan, personal-data, legal-advice, results/validity and out-of-scope cases (`eval/cases.json`).
+
+**Latest results** (retrieval-only, no model yet; full report in `docs/evaluation/2026-12-04-retrieval-only.md`):
+
+| Language | Correct source in citations (Hit@4) | Correct source first (Top-1) |
+|---|---|---|
+| English | 89% | 63% |
+| Hausa | 76% | 71% |
+| Yoruba | 75% | 69% |
+| Igbo | 81% | 75% |
+
+All 19 refusal cases (partisan, personal data, legal advice, results/validity) pass. Answer quality with N-ATLaS and the fallback has not been measured yet. The gold set and the Hausa/Yoruba/Igbo questions have not been reviewed by the source library owner or native speakers.
+
+## Sources
+
+Three official documents, downloaded once, with URL, retrieval time and SHA-256 recorded in `sources/README.md`: the Electoral Act 2026 (gazette), INEC's Regulations and Guidelines for the Conduct of Elections 2026 (scanned; OCR text, flagged as such in answers), and INEC's Full Election Calendar & Timetable page.
 
 ## How it works
 
@@ -44,18 +61,20 @@ question (text, or speech → transcript the user can correct)
   → partisan / legal-advice guard   rules, then a model check
   → retrieval                       BM25 + multilingual glossary + English restatement
   → conflict check                  different versions disagree → show both, "not confirmed"
-  → answer from passages only       N-ATLaS via the OpenAtlas SDK, or fallback, or retrieval-only
+  → licence-cap guard               keeps N-ATLaS within 1,000 users / 30 days
+  → answer from passages only       N-ATLaS via the OpenAtlas SDK, or Gemma fallback, or retrieval-only
   → grounding check                 must cite; no number missing from the cited passage
   → answer + source passage + provenance label (+ audio on request)
 ```
 
 - `src/core`: guard, personal-data screen, glossary, retrieval, prompt, grounding check, fixed messages
-- `src/models`: model adapter (`openatlas`, `mock`, router; fallback pending)
+- `src/models`: model adapter (`openatlas`, `gemini` fallback, `mock` for tests, router)
 - `src/ingest`: manifest → passages with section, page and offsets → versioned library
 - `src/server`: Fastify API, hashed browser IDs, feedback store with retention
 - `src/eval`: evaluation runner and report
 - `web/`: Preact PWA (about 17 KB gzipped, JS and CSS), offline shell, accessible on screen readers and at large text sizes
 - `docs/DECISIONS.md`: architecture decisions and their reasons
+- `docs/PRIVACY.md`: privacy note · `docs/HUMAN_OVERSIGHT.md`: named roles · `docs/reviews/`: native-speaker review reports
 - `Development.md`: change log
 
 ## API
@@ -80,6 +99,10 @@ Every request needs the `X-OC-Session` header: a random ID the browser creates o
 - Nigerian Pidgin is planned, not supported.
 - A web app does not reach basic phones without data. SMS/USSD is a documented next step.
 - N-ATLaS is licensed non-commercial with a cap of 1,000 active users per 30 days.
+
+## AI tools used
+
+Claude Code (Anthropic) was used as an AI coding and research assistant for implementation, fact-checking and documentation drafts.
 
 ## Licence
 

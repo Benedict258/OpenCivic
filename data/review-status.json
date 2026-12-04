@@ -1,0 +1,7 @@
+{
+  "_note": "Native-speaker sign-off status per language and scope. Set a scope to true only when a completed review report in docs/reviews/ records the sign-off; reference that report's file name. The app shows draft labels for any scope that is false. No reviewer names here.",
+  "en": { "interface": true, "messages": true, "glossary": true, "answers": false, "reports": [] },
+  "ha": { "interface": false, "messages": false, "glossary": false, "answers": false, "reports": [] },
+  "yo": { "interface": false, "messages": false, "glossary": false, "answers": false, "reports": [] },
+  "ig": { "interface": false, "messages": false, "glossary": false, "answers": false, "reports": [] }
+}

@@ -229,6 +229,12 @@
         "declaration",
         "returning officer",
         "collation"
+      ],
+      "match_en": [
+        "announce",
+        "announced",
+        "declare",
+        "declared"
       ]
     },
     {
@@ -274,6 +280,14 @@
         "assistive",
         "visually impaired",
         "assistance"
+      ],
+      "match_en": [
+        "disabled",
+        "disability",
+        "disabilities",
+        "wheelchair",
+        "deaf",
+        "special needs"
       ]
     },
     {
@@ -301,7 +315,21 @@
         "blind",
         "incapacitated",
         "illiterate",
-        "person of choice"
+        "person of choice",
+        "visual impairment",
+        "visually impaired",
+        "accompany",
+        "voting compartment"
+      ],
+      "match_en": [
+        "blind",
+        "cannot see",
+        "can not see",
+        "cannot read",
+        "can not read",
+        "visually impaired",
+        "help me vote",
+        "assist me"
       ]
     },
     {
@@ -401,6 +429,12 @@
         "transfer of registration",
         "relocate",
         "new location"
+      ],
+      "match_en": [
+        "move my registration",
+        "new location",
+        "relocate",
+        "moved"
       ]
     },
     {
@@ -455,6 +489,12 @@
         "close",
         "commencement of poll",
         "time"
+      ],
+      "match_en": [
+        "what time",
+        "open and close",
+        "opening time",
+        "closing time"
       ]
     },
     {

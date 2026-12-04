@@ -1,35 +1,31 @@
 # Approved source library
 
-Only documents listed in `manifest.json` are used to answer questions. Each one is a **public** document, downloaded **once, by hand**, and stored here as plain text. The pipeline never crawls, probes or queries INEC or any other institution's systems.
+Answers come only from the documents listed in `manifest.json`. Each is a **public** document from its official publisher, downloaded **once, by hand**. Nothing in OpenCivic crawls, probes or queries INEC, NASS or any other institution's systems.
 
-The list is pending approval. Proposed documents:
-- Electoral Act 2026
-- INEC revised timetable and schedule of activities for the 2027 general elections
-- INEC Regulations and Guidelines for the Conduct of Elections 2026
+| Document | Official source | Retrieved (UTC) | SHA-256 of downloaded file |
+|---|---|---|---|
+| Electoral Act, 2026 (Official Gazette No. 40, 2 March 2026) | https://nass.gov.ng/documents/download/11248 | 2026-12-04 08:39 | `dee5a37b62b920c9cfaf009b7dc1dcf5ccb5cbbeff807f5487eac868ce882fd6` |
+| INEC Regulations and Guidelines for the Conduct of Elections, 2026 | https://inecnigeria.org/documents/guidelines/REGULATIONS-AND-GUIDELINES-FOR-2026.pdf | 2026-12-04 08:45 | `658cb09b5163a8a8767ceaa9863414f04239959dda6d70de5479fd7635f2a7c0` |
+| INEC Full Election Calendar & Timetable (web page) | https://inecnigeria.org/elections/calendar | 2026-12-04 08:41 | `e7b484a894e71ac46b69ded92c06a3cd696c8c1a3274ed6d2f180daee1857a81` |
 
-## Adding a document
+INEC publishes no timetable PDF on its website (the timetable page returns 404); the calendar page is INEC's official "Full Election Calendar & Timetable".
 
-1. Download the official PDF from the publisher's website.
-2. Convert it to text with page breaks kept as form feeds, e.g. `pdftotext -layout act.pdf electoral-act-2026.txt`. Check the text against the PDF, especially section numbers.
-3. Add an entry to `manifest.json`:
+## Layout
 
-```json
-{
-  "id": "electoral-act-2026",
-  "title": "Electoral Act 2026",
-  "publisher": "National Assembly of Nigeria",
-  "url": "<official URL of the PDF>",
-  "version": "2026",
-  "family": "electoral-act",
-  "publishedOn": "YYYY-MM-DD",
-  "language": "en",
-  "file": "electoral-act-2026.txt"
-}
-```
+- `raw/`: the downloaded files (not committed; re-download from the URLs above and check the SHA-256).
+- `text/`: the extracted text that ingestion reads (committed).
+- `index/library.json`: the built library (`npm run ingest`); its version hash is reported with every answer.
 
-Documents that are versions of each other share a `family` (e.g. `electoral-act` for 2022 and 2026). When retrieved passages from different versions disagree, the answer shows both and is marked "not confirmed".
+## How each text was made
 
-4. Run `npm run ingest`. The output `index/library.json` carries a version hash that every answer reports.
+- **Electoral Act:** `node src/ingest/pdf.ts raw/electoral-act-2026.nass.pdf text/electoral-act-2026.txt` (PDF text layer).
+- **INEC Guidelines:** scanned PDF with no text layer; OCR with Windows' built-in engine: `powershell -ExecutionPolicy Bypass -File scripts/ocr-pdf-windows.ps1 -Pdf sources/raw/inec-regulations-guidelines-2026.pdf -Out sources/text/inec-regulations-guidelines-2026.ocr.txt`. Passages are flagged as OCR and cited by page. **OCR text must be checked against the PDF page by page by the source library owner.**
+- **Calendar page:** the calendar rows and the "Election Day Directives" paragraph copied verbatim from the page.
 
-## Updates
-Whoever owns the source library (to be named) reviews new or changed documents before they are added. Every change is logged in `Development.md`.
+## Adding or updating a document
+
+1. Download it from the publisher's official site; record URL, UTC time and SHA-256.
+2. Extract text (as above) and check it against the original.
+3. Add a manifest entry (see existing entries for `startAt`, `dropLines`, `sections`, `weights`, `ocr`).
+4. `npm run ingest`, `npm test`, `npm run eval`.
+5. The source library owner (see `docs/HUMAN_OVERSIGHT.md`) approves; the change is logged in `Development.md`.

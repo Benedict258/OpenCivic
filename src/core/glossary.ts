@@ -7,6 +7,8 @@ export interface GlossaryTerm {
   en: string;
   explain_en: string;
   local: Partial<Record<Exclude<Language, "en">, string[]>>;
+  /** Everyday English words that should also trigger this term ("blind" for visually impaired voters). */
+  match_en?: string[];
   expand: string[];
   /** Too common to identify a topic on its own (e.g. the word for "vote"). */
   generic?: boolean;
@@ -36,7 +38,7 @@ export function expandQuery(
   const specificTermIds: string[] = [];
   const expansions: string[] = [];
   for (const term of glossary.terms) {
-    const candidates = [term.en, ...Object.values(term.local).flat()].map((t) => fold(t)).filter((t) => t.length > 1);
+    const candidates = [term.en, ...(term.match_en ?? []), ...Object.values(term.local).flat()].map((t) => fold(t)).filter((t) => t.length > 1);
     const hit = candidates.some((c) => (c.length <= 4 ? new RegExp(`[^\\p{L}]${escape(c)}[^\\p{L}]`, "u").test(folded) : folded.includes(c)));
     if (hit) {
       termIds.push(term.id);

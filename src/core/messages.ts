@@ -12,6 +12,7 @@ export type MessageKey =
   | "partisan"
   | "legal_advice"
   | "personal_data"
+  | "results_validity"
   | "out_of_scope"
   | "retrieval_only"
   | "error"
@@ -23,6 +24,8 @@ export const OFFICIAL_CHANNEL = "inecnigeria.org";
 
 export const MESSAGES: Record<Language, Record<MessageKey, string>> = {
   en: {
+    results_validity:
+      "We can't declare results, judge whether an election or vote is valid, or make findings about fraud. Only INEC declares results, and only tribunals and courts decide disputes.",
     not_confirmed: `We could not confirm this from the official documents we have. Please check INEC's official website: ${OFFICIAL_CHANNEL}.`,
     conflicting_sources:
       "The approved sources differ on this. Both are shown below with their dates. Check with INEC before relying on either.",
@@ -40,6 +43,8 @@ export const MESSAGES: Record<Language, Record<MessageKey, string>> = {
       "This is information drawn from INEC and legal documents. It is not an official ruling or legal advice.",
   },
   ha: {
+    results_validity:
+      "Ba za mu iya sanar da sakamako, ko yanke hukunci kan ingancin zaɓe ko ƙuri'a, ko kuma gano maguɗi ba. INEC ce kaɗai ke sanar da sakamako, kuma kotuna ne ke yanke hukunci kan rikici.",
     not_confirmed: `Ba mu iya tabbatar da wannan daga takardun hukuma da muke da su ba. Da fatan za a duba shafin INEC na hukuma: ${OFFICIAL_CHANNEL}.`,
     conflicting_sources:
       "Takardun hukuma sun bambanta kan wannan. An nuna su duka a ƙasa tare da kwanakinsu. Ka tabbatar da INEC kafin ka dogara da ɗaya.",
@@ -57,6 +62,8 @@ export const MESSAGES: Record<Language, Record<MessageKey, string>> = {
       "Wannan bayani ne daga takardun INEC da na shari'a. Ba hukunci na hukuma ko shawarar shari'a ba ne.",
   },
   yo: {
+    results_validity:
+      "A kò lè kéde èsì ìdìbò, pinnu bóyá ìdìbò tàbí ìbò kan bófin mu, tàbí sọ pé màgòmágó wáyé. INEC nìkan ló ń kéde èsì, ilé-ẹjọ́ nìkan ló sì ń yanjú àríyànjiyàn.",
     not_confirmed: `A kò lè fìdí èyí múlẹ̀ láti inú àwọn ìwé àṣẹ tí a ní. Jọ̀wọ́ ṣàyẹ̀wò ojú òpó INEC: ${OFFICIAL_CHANNEL}.`,
     conflicting_sources:
       "Àwọn ìwé àṣẹ kò fohùn ṣọ̀kan lórí èyí. A fi méjèèjì hàn nísàlẹ̀ pẹ̀lú ọjọ́ wọn. Ṣàyẹ̀wò pẹ̀lú INEC kí o tó gbára lé èyíkéyìí.",
@@ -73,6 +80,8 @@ export const MESSAGES: Record<Language, Record<MessageKey, string>> = {
       "Àlàyé yìí wá láti inú àwọn ìwé INEC àti ìwé òfin. Kì í ṣe ìdájọ́ àṣẹ tàbí ìmọ̀ràn òfin.",
   },
   ig: {
+    results_validity:
+      "Anyị enweghị ike ịkpọsa nsonaazụ, ikpebi ma ntuli aka ma ọ bụ vootu ziri ezi, ma ọ bụ chọpụta aghụghọ. Naanị INEC na-ekwupụta nsonaazụ, ọ bụkwa naanị ụlọikpe na-edozi esemokwu.",
     not_confirmed: `Anyị enweghị ike ịkwado nke a site n'akwụkwọ gọọmentị anyị nwere. Biko lelee weebụsaịtị INEC: ${OFFICIAL_CHANNEL}.`,
     conflicting_sources:
       "Akwụkwọ gọọmentị ekwekọghị n'okwu a. E gosiri ha abụọ n'okpuru ya na ụbọchị ha. Jụọ INEC tupu ịtụkwasị obi n'otu n'ime ha.",

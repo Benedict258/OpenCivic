@@ -10,6 +10,7 @@ export interface Citation {
   section: string;
   page: number | null;
   text: string;
+  ocr: boolean;
 }
 
 export interface Provenance {
@@ -37,6 +38,7 @@ export interface Health {
   library: { built: boolean; version: string; documents: number; passages: number };
   providers: string[];
   speech: { input: boolean; output: boolean };
+  translationsReviewed?: Partial<Record<Lang, { interface: boolean; messages: boolean; glossary: boolean; answers: boolean }>>;
 }
 
 const KEY = "oc_browser_id";

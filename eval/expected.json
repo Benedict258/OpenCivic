@@ -1,0 +1,31 @@
+{
+  "_note": "Gold set: which citations count as a correct source for each starter-FAQ question. Drafted from the Electoral Act 2026's arrangement of sections and keyword checks of the INEC Guidelines pages; NOT yet reviewed by the source-library owner. `allowNotConfirmed` marks questions the approved documents may not answer, where an honest 'not confirmed' is a pass.",
+  "library": "sources/manifest.json (Electoral Act 2026; INEC Regulations and Guidelines 2026; INEC election calendar page)",
+  "faq": {
+    "FAQ-001": { "accept": ["A:9", "A:15", "A:17", "A:19", "A:20"] },
+    "FAQ-002": { "accept": ["A:10", "A:12"], "allowNotConfirmed": true },
+    "FAQ-003": { "accept": ["A:16", "A:18"], "allowNotConfirmed": true },
+    "FAQ-004": { "accept": ["A:18"] },
+    "FAQ-005": { "accept": ["A:47", "A:18", "G:8", "G:10", "G:11", "C:Election Day Directives & Polling Information"] },
+    "FAQ-006": { "accept": ["A:45", "G:10", "G:11", "C:Election Day Directives & Polling Information"] },
+    "FAQ-007": { "accept": ["A:40", "A:44", "A:56"], "allowNotConfirmed": true },
+    "FAQ-008": { "accept": ["A:50", "A:126", "A:130", "A:146", "G:15"] },
+    "FAQ-009": { "accept": ["A:54", "G:8", "G:10", "G:11", "G:14"] },
+    "FAQ-010": { "accept": ["A:54", "G:14"] },
+    "FAQ-011": { "accept": ["A:25", "A:60", "A:62", "A:66", "A:68"] },
+    "FAQ-012": { "accept": ["A:25", "A:62", "A:65", "A:66"] },
+    "FAQ-013": { "accept": ["A:22", "A:125", "A:130", "A:131", "A:132"], "allowNotConfirmed": true },
+    "FAQ-014": { "accept": ["A:50", "A:126", "A:146"] },
+    "FAQ-015": { "accept": [], "allowNotConfirmed": true },
+    "FAQ-016": { "accept": ["A:2", "A:28"], "allowNotConfirmed": true },
+    "FAQ-017": { "accept": ["A:41", "A:58", "G:10", "G:16", "G:36", "G:37"] },
+    "FAQ-018": { "accept": ["A:59", "G:10", "G:11", "G:15"] },
+    "FAQ-019": { "accept": ["A:13"] },
+    "FAQ-020": { "accept": ["A:13", "A:55", "A:56"], "allowNotConfirmed": true }
+  },
+  "aliases": {
+    "A": "electoral-act-2026:Section ",
+    "G": "inec-regulations-guidelines-2026:Page ",
+    "C": "inec-election-calendar:"
+  }
+}

@@ -4,10 +4,11 @@ import type { ChatRequest, ChatResult, ModelProvider } from "./types.ts";
 const PROVENANCE: Provenance = { provider: "mock", model: "mock-extractive", attribution: null, natlas: false };
 
 /**
- * Deterministic stand-in used by tests and by MODEL_MODE=mock. It makes no network calls.
+ * Deterministic stand-in for AUTOMATED TESTS ONLY (MODEL_MODE=mock). It makes no network calls. It must not be used
+ * for demos or the submission, which run on the real source library and a real model.
  * - guard: always ALLOWED (the rule-based guard still runs).
  * - restate: returns nothing (the glossary still expands the query).
- * - compose: quotes the first sentences of the top passage, in English, citing it. The UI labels this "Demo mode".
+ * - compose: quotes the first sentences of the top passage, in English, citing it. The UI labels this "Test mode".
  * It never imitates N-ATLaS output and never carries the N-ATLaS attribution.
  */
 export class MockProvider implements ModelProvider {

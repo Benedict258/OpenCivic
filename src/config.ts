@@ -8,6 +8,7 @@ const EnvSchema = z.object({
   FALLBACK_PROVIDER: z.string().default(""),
   FALLBACK_MODEL: z.string().default(""),
   FALLBACK_API_KEY: z.string().default(""),
+  FALLBACK_BASE_URL: z.string().default(""),
   PORT: z.coerce.number().int().default(8787),
   HOST: z.string().default("127.0.0.1"),
   SESSION_HASH_SECRET: z.string().default(""),

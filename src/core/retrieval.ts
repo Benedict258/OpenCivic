@@ -45,7 +45,7 @@ export class Bm25Index {
         score += idf * ((f * (this.k1 + 1)) / (f + this.k1 * (1 - this.b + (this.b * doc.length) / this.avgLength)));
         matched.push(term);
       }
-      if (score > 0) scored.push({ passage: doc.passage, score, matchedTerms: matched });
+      if (score > 0) scored.push({ passage: doc.passage, score: score * (doc.passage.weight ?? 1), matchedTerms: matched });
     }
     return scored.sort((a, b) => b.score - a.score).slice(0, limit);
   }

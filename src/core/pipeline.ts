@@ -168,6 +168,7 @@ export class AnswerService {
         section: passage.section,
         page: passage.page,
         text: passage.text,
+        ocr: Boolean(doc.ocr),
       }];
     });
   }

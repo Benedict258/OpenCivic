@@ -1,11 +1,11 @@
 # System Architecture: OpenCivic
 
-How the PRD's core features are built on the OpenAtlas layer. Core features are specified in full. Next and Stretch features are marked where they differ.
+How the PRD's features are built. OpenCivic is a standalone application. It calls N-ATLaS through the OpenAtlas SDK, behind its own model adapter, which also supports a fallback model and a mock mode used only by automated tests. Core features are specified in full; Next features are marked where they differ. Decisions and their reasons are in `docs/DECISIONS.md`.
 
 ## 1. Principles
 
 - **Grounded or silent.** No retrieved passage, no factual answer.
-- **OpenAtlas is the language layer.** Reasoning and transcription go through N-ATLaS via the OpenAtlas SDK. Audio output uses the SDK's optional speech function.
+- **Models behind an adapter.** OpenCivic calls language models only through its own adapter. N-ATLaS via the OpenAtlas SDK is the primary provider. A swappable fallback (a Gemma model via the Gemini API) and a mock (tests only) sit behind the same interface. Each answer records which provider produced it, and only N-ATLaS output is labelled as N-ATLaS. Speech output comes from the SDK's `speak()` function, which uses SoroTTS / Meta MMS-TTS rather than N-ATLaS, and is credited to that engine.
 - **Text and voice are equal.** Every flow works end to end in both.
 - **Privacy by default.** No accounts, no stored audio, anonymous sessions.
 - **Honest limits.** Experimental features and uncertainty are labelled in the interface.
@@ -32,7 +32,9 @@ flowchart LR
 
 | Component | Status | Role |
 | --- | --- | --- |
-| OpenAtlas SDK and gateway | Existing | Language routing, N-ATLaS chat and transcription, text repair, issue reporting, optional speech output |
+| OpenAtlas SDK (`@openatlas/sdk`) | External dependency | Client for N-ATLaS chat and transcription, text repair, issue reporting and speech output |
+| Model adapter | New | Routes model calls to N-ATLaS, the fallback, or retrieval-only, and records provenance |
+| Licence-cap guard | New | Keeps N-ATLaS use within 1,000 active users per 30 days |
 | Web app | New | Language picker, text and voice input, answer view, source card, audio, feedback |
 | Civic API | New | Orchestrates guard, retrieval, answer composition and audio |
 | Ingestion pipeline | New | Turns approved public documents into an indexed library with source locations |

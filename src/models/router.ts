@@ -16,6 +16,8 @@ export class NoModelAvailableError extends Error {
  */
 export class ModelRouter {
   readonly chain: ModelProvider[];
+  /** Called when the N-ATLaS gateway reports its licence cap, so the cap guard can stop sending users to it. */
+  onLicenceCap?: () => void;
   constructor(chain: ModelProvider[]) {
     this.chain = chain;
   }
@@ -38,6 +40,7 @@ export class ModelRouter {
       } catch (err) {
         if (err instanceof LicenceCapError) {
           capReached = true;
+          this.onLicenceCap?.();
           continue;
         }
         if (err instanceof ProviderUnavailableError) continue;

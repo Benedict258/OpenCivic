@@ -1,3 +1,68 @@
 {
-  "documents": []
+  "documents": [
+    {
+      "id": "electoral-act-2026",
+      "title": "Electoral Act, 2026",
+      "publisher": "Federal Republic of Nigeria, Official Gazette No. 40 (National Assembly)",
+      "url": "https://nass.gov.ng/documents/download/11248",
+      "version": "2026",
+      "family": "electoral-act",
+      "publishedOn": "2026-03-02",
+      "language": "en",
+      "file": "text/electoral-act-2026.txt",
+      "sections": "numbered",
+      "startAt": "E\\s?NACTED by the National Assembly",
+      "dropLines": ["^Electoral Act, 2026\\s+2026 No\\. 1\\s+A\\s?\\d+$", "^A\\s?\\d+\\s+2026 No\\. 1$", "^Electoral Act, 2026$"],
+      "fixSmallCaps": true,
+      "sectionTitlesFromContents": true,
+      "weights": [{ "section": "Schedule", "weight": 0.6 }],
+      "retrieval": {
+        "sourceUrl": "https://nass.gov.ng/documents/download/11248",
+        "retrievedAt": "2026-12-04T08:39Z",
+        "sha256": "dee5a37b62b920c9cfaf009b7dc1dcf5ccb5cbbeff807f5487eac868ce882fd6",
+        "rawFile": "raw/electoral-act-2026.nass.pdf",
+        "extraction": "pdfjs-dist text layer (src/ingest/pdf.ts)"
+      }
+    },
+    {
+      "id": "inec-regulations-guidelines-2026",
+      "title": "Regulations and Guidelines for the Conduct of Elections, 2026",
+      "publisher": "Independent National Electoral Commission (INEC)",
+      "url": "https://inecnigeria.org/documents/guidelines/REGULATIONS-AND-GUIDELINES-FOR-2026.pdf",
+      "version": "2026",
+      "family": "inec-regulations-guidelines",
+      "publishedOn": "2026-04-30",
+      "language": "en",
+      "file": "text/inec-regulations-guidelines-2026.ocr.txt",
+      "ocr": true,
+      "sections": "pages",
+      "startAt": "^In exercise of the powers conferred",
+      "retrieval": {
+        "sourceUrl": "https://inecnigeria.org/documents/guidelines/REGULATIONS-AND-GUIDELINES-FOR-2026.pdf",
+        "retrievedAt": "2026-12-04T08:45Z",
+        "sha256": "658cb09b5163a8a8767ceaa9863414f04239959dda6d70de5479fd7635f2a7c0",
+        "rawFile": "raw/inec-regulations-guidelines-2026.pdf",
+        "extraction": "Windows built-in OCR (scripts/ocr-pdf-windows.ps1); scanned PDF with no text layer"
+      }
+    },
+    {
+      "id": "inec-election-calendar",
+      "title": "INEC Full Election Calendar & Timetable (web page, as retrieved 4 December 2026)",
+      "publisher": "Independent National Electoral Commission (INEC)",
+      "url": "https://inecnigeria.org/elections/calendar",
+      "version": "2026-12-04",
+      "family": "inec-election-calendar",
+      "publishedOn": "2026-12-04",
+      "language": "en",
+      "file": "text/inec-election-calendar-2026-12-04.txt",
+      "sections": "headings",
+      "retrieval": {
+        "sourceUrl": "https://inecnigeria.org/elections/calendar",
+        "retrievedAt": "2026-12-04T08:41Z",
+        "sha256": "e7b484a894e71ac46b69ded92c06a3cd696c8c1a3274ed6d2f180daee1857a81",
+        "rawFile": "raw/inec-election-calendar.html",
+        "extraction": "Calendar table and Election Day Directives copied verbatim from the page's HTML"
+      }
+    }
+  ]
 }

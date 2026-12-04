@@ -13,9 +13,11 @@ import { LicenceCapError, ProviderUnavailableError } from "../models/types.ts";
 import type { FeedbackStore } from "./feedback.ts";
 import type { SessionHasher } from "./session.ts";
 
-/** Decides, per hashed user, whether N-ATLaS may be used. Pass-through until the cap-guard design is approved. */
+/** Decides, per hashed user, whether N-ATLaS may be used (see LicenceCapGuard). */
 export interface CapGuard {
   admit(userId: string): { skipNatlas: boolean };
+  markGatewayCap?(): void;
+  status?(): { active: number; limit: number; softLimit: number; band: string };
 }
 export const NO_CAP_GUARD: CapGuard = { admit: () => ({ skipNatlas: false }) };
 
@@ -28,6 +30,8 @@ export interface AppDeps {
   capGuard?: CapGuard;
   mode: string;
   libraryBuilt: boolean;
+  /** Native-speaker sign-off status (data/review-status.json). */
+  reviewStatus?: Record<string, { interface: boolean; messages: boolean; glossary: boolean; answers: boolean }>;
   webRoot?: string;
   logger?: boolean;
 }
@@ -71,7 +75,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         }
       : false,
   });
-  const capGuard = deps.capGuard ?? NO_CAP_GUARD;
+  // Users are counted against the N-ATLaS licence only when N-ATLaS is actually configured.
+  const natlasConfigured = deps.router.chain.some((p) => p.name === "openatlas");
+  const capGuard = natlasConfigured ? (deps.capGuard ?? NO_CAP_GUARD) : NO_CAP_GUARD;
+  deps.router.onLicenceCap = () => capGuard.markGatewayCap?.();
+  const reviewStatus = deps.reviewStatus
+    ? Object.fromEntries(Object.entries(deps.reviewStatus).filter(([k]) => !k.startsWith("_")))
+    : MESSAGES_REVIEWED;
 
   await app.register(rateLimit, { max: 60, timeWindow: "1 minute" });
 
@@ -99,7 +109,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     },
     providers: deps.router.chain.map((p) => p.name),
     speech: { input: Boolean(deps.router.find("transcribe")), output: Boolean(deps.router.find("speak")) },
-    translationsReviewed: MESSAGES_REVIEWED,
+    // Counts only; no IDs.
+    cap: capGuard.status?.() ?? null,
+    translationsReviewed: reviewStatus,
   }));
 
   app.get("/api/sources", async () => ({
@@ -132,6 +144,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       const result = await provider.transcribe({ audio, language: body.data.language, userId });
       return { transcript: result.text, provenance: result.provenance };
     } catch (err) {
+      if (err instanceof LicenceCapError) capGuard.markGatewayCap?.();
       if (err instanceof ProviderUnavailableError || err instanceof LicenceCapError) {
         return reply.code(503).send({ error: "speech_unavailable" });
       }
@@ -154,6 +167,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       reply.header("Access-Control-Expose-Headers", "X-OC-Speech-Model, X-OC-Speech-Attribution");
       return reply.send(Buffer.from(result.audio));
     } catch (err) {
+      if (err instanceof LicenceCapError) capGuard.markGatewayCap?.();
       if (err instanceof ProviderUnavailableError || err instanceof LicenceCapError) {
         return reply.code(503).send({ error: "speech_unavailable" });
       }

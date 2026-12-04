@@ -65,3 +65,41 @@ Every change to this repository, and why. Newest entries at the bottom. Architec
 - `npm test`: 39 passed. `npm run typecheck`: clean. `npm run build`: web bundle about 17 KB gzipped (JS and CSS).
 - Server run in mock mode against the fixture library: health, ask (English and Hausa), refusal (Yoruba), static site, SPA routing and API 404s behave as expected over HTTP.
 - Not verified: the UI in a real browser (Chrome extension not connected), N-ATLaS calls (no endpoint yet), voice input/output (needs N-ATLaS).
+
+---
+
+## 2026-12-04 · Phase 3: backend end to end on the real source library
+
+**Approved decisions applied (Benedict, 2026-12-04)**
+- OpenAtlas rewording: `PRD.md` §1 and `ARCHITECTURE.md` (intro, principles, component table) now describe OpenCivic as its own application that uses N-ATLaS through the OpenAtlas SDK.
+- Fallback: Gemma via the Gemini API (`src/models/gemini.ts`, `factory.ts`, `config.ts`, `.env.example`). Claude plan dropped. Adapter stays provider-agnostic.
+- Cap guard implemented (`src/server/capguard.ts`), wired into the router (gateway cap signal), speech endpoints and `/api/health`.
+- AI disclosure added to `README.md` without the "reviewed and tested" sentence.
+- Source library downloaded and built (see below). Retention 30 days; tap-to-load audio unchanged.
+- Review process: `docs/reviews/REVIEW_REPORT_TEMPLATE.md`, `data/review-status.json` (draft labels come from this file; no names in code).
+- Human oversight: `docs/HUMAN_OVERSIGHT.md` with placeholders.
+- Memory file: `project_identity` replaced with OpenCivic's details (overrides the AI_Starter rule, on Benedict's instruction).
+- Concept-document rules applied: mock is for tests only (`.env.example`, README, server warning, "Test mode" label, D-014); no results, validity or fraud findings (guard reason `results_validity`, D-012). Nothing from the confidential document was copied into the repo.
+
+**Source library** (`sources/`)
+- Downloaded once: Electoral Act 2026 (NASS gazette), INEC Regulations and Guidelines 2026, INEC election calendar page. URL, UTC time and SHA-256 in `sources/manifest.json`, `sources/README.md`, D-011. Raw files git-ignored; extracted text committed.
+- `src/ingest/pdf.ts` (pdfjs-dist, new dev dependency): PDF text extraction with page breaks. Why: no pdftotext or Python on this machine.
+- `scripts/ocr-pdf-windows.ps1`: Windows built-in OCR. Why: the Guidelines PDF is scanned (no text layer).
+- Ingestion options (`build.ts`, `split.ts`, `types.ts`): start after the table of contents, drop running headers, join small caps, section titles from the arrangement of sections, schedule paragraph labels, ranking weights, page mode, OCR flag and narrow OCR fix. Version hash now covers labels, pages and weights.
+
+**Retrieval and guard**
+- Schedules weighted 0.6; section titles in labels; English trigger words in the glossary (`match_en`). Why: evaluation showed petition rules outranking voter sections and "blind" missing s.54.
+- Cap guard counts users only when N-ATLaS is configured. Why: counting in retrieval-only mode inflated the count.
+
+**Evaluation**
+- Gold set `eval/expected.json`; grading by section number; Hit@4 and Top-1 per language; report saved to `docs/evaluation/2026-12-04-retrieval-only.md`.
+
+**Tests**: 58 passing (new: cap guard thresholds and persistence, Gemma fallback with fake fetch, real-library regression incl. all 156 sections and raw-file hashes).
+
+**Problems found and fixed**
+- Guidelines download truncated (server does not resume); re-downloaded and verified.
+- Sections preceded by marginal notes ("Expenditure 4.") or split digits ("1 50.") were unlabelled, so their text would have been cited under the previous section. Fixed with a sequence-checked match.
+- First body page of the Guidelines labelled "Page 2" instead of 7; caught by a test, fixed.
+- Health endpoint leaked the status file's `_note` key; filtered.
+
+**Known issues**: OCR spot-checked only; gold set unreviewed; one out-of-scope leak ("exchange rate"); calendar page vs Guidelines disagree on downloadable cards but the conflict check only compares versions of one document; Gemma model ID unverified against the live API.

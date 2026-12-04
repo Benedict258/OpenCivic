@@ -19,6 +19,22 @@ export interface SourceDocument {
   language: Language;
   /** Path of the plain-text copy, relative to sources/. */
   file: string;
+  /** True when the text was produced by OCR from a scanned PDF: citations tell the user to check the original page. */
+  ocr?: boolean;
+  /** How passages are labelled: by numbered sections, by markdown headings, or by page. */
+  sections?: "numbered" | "headings" | "pages";
+  /** Regex: text before the first match is dropped (e.g. a table of contents). */
+  startAt?: string;
+  /** Regexes for lines to drop (e.g. running page headers). */
+  dropLines?: string[];
+  /** Join small-caps headings that extraction spaced out ("P ART I" -> "PART I"). */
+  fixSmallCaps?: boolean;
+  /** Read section titles from the "N. Title" lines before `startAt` (an arrangement of sections) into labels. */
+  sectionTitlesFromContents?: boolean;
+  /** Ranking weights for passages whose section label matches a pattern (e.g. schedules of court rules). */
+  weights?: Array<{ section: string; weight: number }>;
+  /** Provenance of the copy: where and when it was downloaded, and its SHA-256. */
+  retrieval?: { sourceUrl: string; retrievedAt: string; sha256: string; rawFile: string; extraction: string };
 }
 
 /** A retrievable chunk of a source document, traceable to its location. */
@@ -32,6 +48,8 @@ export interface Passage {
   start: number;
   end: number;
   text: string;
+  /** Ranking weight (default 1). */
+  weight?: number;
 }
 
 export interface LibraryIndex {
@@ -44,7 +62,7 @@ export interface LibraryIndex {
 
 export type AnswerStatus = "answered" | "not_confirmed" | "refused" | "retrieval_only" | "error";
 
-export type RefusalReason = "partisan" | "legal_advice" | "personal_data" | "out_of_scope";
+export type RefusalReason = "partisan" | "legal_advice" | "personal_data" | "results_validity" | "out_of_scope";
 
 export type NotConfirmedReason = "no_passage" | "model_declined" | "grounding_failed" | "conflicting_sources";
 
@@ -68,6 +86,7 @@ export interface Citation {
   section: string;
   page: number | null;
   text: string;
+  ocr: boolean;
 }
 
 export type Detail = "simple" | "detailed";
