@@ -1,0 +1,38 @@
+{
+  "_note": "TEST FIXTURE. Fictional documents for automated tests only. They are not real electoral law and must never be loaded by the app.",
+  "documents": [
+    {
+      "id": "fixture-act-2099",
+      "title": "Fictional Test Act 2099 (TEST FIXTURE)",
+      "publisher": "Test Fixture",
+      "url": "https://example.org/fixture-act-2099",
+      "version": "2099",
+      "family": "fixture-act",
+      "publishedOn": "2099-01-01",
+      "language": "en",
+      "file": "fixture-act-2099.txt"
+    },
+    {
+      "id": "fixture-guide-2099",
+      "title": "Fictional Test Guidelines 2099 (TEST FIXTURE)",
+      "publisher": "Test Fixture",
+      "url": "https://example.org/fixture-guide-2099",
+      "version": "2099",
+      "family": "fixture-guide",
+      "publishedOn": "2099-02-01",
+      "language": "en",
+      "file": "fixture-guide-2099.txt"
+    },
+    {
+      "id": "fixture-act-2098",
+      "title": "Fictional Test Act 2098 (TEST FIXTURE, older version)",
+      "publisher": "Test Fixture",
+      "url": "https://example.org/fixture-act-2098",
+      "version": "2098",
+      "family": "fixture-act",
+      "publishedOn": "2098-01-01",
+      "language": "en",
+      "file": "fixture-act-2098.txt"
+    }
+  ]
+}

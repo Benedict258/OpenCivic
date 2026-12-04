@@ -1,0 +1,26 @@
+import { z } from "zod";
+
+/** All configuration comes from the environment (.env, git-ignored). No keys or endpoint URLs live in code. */
+const EnvSchema = z.object({
+  MODEL_MODE: z.enum(["auto", "openatlas", "fallback", "mock"]).default("auto"),
+  OPENATLAS_API_KEY: z.string().default(""),
+  OPENATLAS_BASE_URL: z.string().default(""),
+  FALLBACK_PROVIDER: z.string().default(""),
+  FALLBACK_MODEL: z.string().default(""),
+  FALLBACK_API_KEY: z.string().default(""),
+  PORT: z.coerce.number().int().default(8787),
+  HOST: z.string().default("127.0.0.1"),
+  SESSION_HASH_SECRET: z.string().default(""),
+  CAP_LIMIT: z.coerce.number().int().positive().default(1000),
+  CAP_SOFT_RATIO: z.coerce.number().min(0.5).max(1).default(0.9),
+  FEEDBACK_RETENTION_DAYS: z.coerce.number().int().positive().default(30),
+  LIBRARY_PATH: z.string().default("sources/index/library.json"),
+  GLOSSARY_PATH: z.string().default("data/glossary.json"),
+  DATA_DIR: z.string().default("var"),
+});
+
+export type Config = z.infer<typeof EnvSchema>;
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  return EnvSchema.parse(env);
+}

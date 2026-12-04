@@ -1,0 +1,52 @@
+import { readFileSync } from "node:fs";
+import { fold } from "./text.ts";
+import type { Language } from "./types.ts";
+
+export interface GlossaryTerm {
+  id: string;
+  en: string;
+  explain_en: string;
+  local: Partial<Record<Exclude<Language, "en">, string[]>>;
+  expand: string[];
+  /** Too common to identify a topic on its own (e.g. the word for "vote"). */
+  generic?: boolean;
+}
+
+export interface Glossary {
+  status: string;
+  note: string;
+  terms: GlossaryTerm[];
+}
+
+export function loadGlossary(path: string): Glossary {
+  return JSON.parse(readFileSync(path, "utf8")) as Glossary;
+}
+
+/**
+ * Finds glossary terms mentioned in a question (in any supported language) and returns their English
+ * search expansions. This is what lets a Hausa, Yoruba or Igbo question match English source text
+ * without a model, and adds precision when a model restatement is also available.
+ */
+export function expandQuery(
+  glossary: Glossary,
+  question: string,
+): { termIds: string[]; specificTermIds: string[]; expansions: string[] } {
+  const folded = ` ${fold(question)} `;
+  const termIds: string[] = [];
+  const specificTermIds: string[] = [];
+  const expansions: string[] = [];
+  for (const term of glossary.terms) {
+    const candidates = [term.en, ...Object.values(term.local).flat()].map((t) => fold(t)).filter((t) => t.length > 1);
+    const hit = candidates.some((c) => (c.length <= 4 ? new RegExp(`[^\\p{L}]${escape(c)}[^\\p{L}]`, "u").test(folded) : folded.includes(c)));
+    if (hit) {
+      termIds.push(term.id);
+      if (!term.generic) specificTermIds.push(term.id);
+      expansions.push(...term.expand);
+    }
+  }
+  return { termIds, specificTermIds, expansions };
+}
+
+function escape(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}

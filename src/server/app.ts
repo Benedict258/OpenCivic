@@ -1,0 +1,218 @@
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+import rateLimit from "@fastify/rate-limit";
+import fastifyStatic from "@fastify/static";
+import Fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
+import { z } from "zod";
+import type { Glossary } from "../core/glossary.ts";
+import { MESSAGES_REVIEWED } from "../core/messages.ts";
+import type { AnswerService } from "../core/pipeline.ts";
+import { LANGUAGES } from "../core/types.ts";
+import type { ModelRouter } from "../models/router.ts";
+import { LicenceCapError, ProviderUnavailableError } from "../models/types.ts";
+import type { FeedbackStore } from "./feedback.ts";
+import type { SessionHasher } from "./session.ts";
+
+/** Decides, per hashed user, whether N-ATLaS may be used. Pass-through until the cap-guard design is approved. */
+export interface CapGuard {
+  admit(userId: string): { skipNatlas: boolean };
+}
+export const NO_CAP_GUARD: CapGuard = { admit: () => ({ skipNatlas: false }) };
+
+export interface AppDeps {
+  answers: AnswerService;
+  router: ModelRouter;
+  glossary: Glossary;
+  feedback: FeedbackStore;
+  sessions: SessionHasher;
+  capGuard?: CapGuard;
+  mode: string;
+  libraryBuilt: boolean;
+  webRoot?: string;
+  logger?: boolean;
+}
+
+const Language = z.enum(LANGUAGES);
+const AskBody = z.object({
+  question: z.string().trim().min(2).max(500),
+  language: Language,
+  detail: z.enum(["simple", "detailed"]).default("simple"),
+});
+const TranscribeBody = z.object({
+  /** Base64 audio, at most ~30 s of compressed speech. */
+  audio: z.string().min(16).max(1_400_000),
+  language: Language,
+});
+const SpeakBody = z.object({ text: z.string().trim().min(1).max(1000), language: Language });
+const FeedbackBody = z.object({
+  answerId: z.string().uuid(),
+  language: Language,
+  status: z.string().max(40),
+  passageIds: z.array(z.string().max(120)).max(10),
+  libraryVersion: z.string().max(40),
+  provider: z.enum(["openatlas", "fallback", "mock", "none"]),
+  problem: z.enum(["wrong", "unclear", "translation", "audio", "other"]),
+  note: z.string().trim().max(1000).optional(),
+  consent: z.boolean(),
+  question: z.string().trim().max(500).optional(),
+  answerText: z.string().trim().max(2000).optional(),
+});
+
+export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
+  const app = Fastify({
+    bodyLimit: 1_600_000,
+    logger: deps.logger
+      ? {
+          // Log method, path and status only: no IP addresses, headers or bodies.
+          serializers: {
+            req: (req: FastifyRequest) => ({ method: req.method, url: req.url.split("?")[0] }),
+            res: (res: { statusCode: number }) => ({ statusCode: res.statusCode }),
+          },
+        }
+      : false,
+  });
+  const capGuard = deps.capGuard ?? NO_CAP_GUARD;
+
+  await app.register(rateLimit, { max: 60, timeWindow: "1 minute" });
+
+  app.addHook("onSend", async (_req, reply, payload) => {
+    reply.header(
+      "Content-Security-Policy",
+      "default-src 'self'; media-src 'self' blob:; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+    );
+    reply.header("X-Content-Type-Options", "nosniff");
+    reply.header("Referrer-Policy", "no-referrer");
+    reply.header("Permissions-Policy", "microphone=(self), camera=(), geolocation=()");
+    return payload;
+  });
+
+  const userFor = (req: FastifyRequest) => deps.sessions.hash(req.headers["x-oc-session"] as string | undefined);
+
+  app.get("/api/health", async () => ({
+    ok: true,
+    mode: deps.mode,
+    library: {
+      built: deps.libraryBuilt,
+      version: deps.answers.library.version,
+      documents: deps.answers.library.documents.length,
+      passages: deps.answers.library.passages.length,
+    },
+    providers: deps.router.chain.map((p) => p.name),
+    speech: { input: Boolean(deps.router.find("transcribe")), output: Boolean(deps.router.find("speak")) },
+    translationsReviewed: MESSAGES_REVIEWED,
+  }));
+
+  app.get("/api/sources", async () => ({
+    libraryVersion: deps.answers.library.version,
+    builtAt: deps.answers.library.builtAt,
+    documents: deps.answers.library.documents.map(({ file: _file, ...doc }) => doc),
+  }));
+
+  app.get("/api/glossary", async () => deps.glossary);
+
+  app.post("/api/ask", { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } }, async (req, reply) => {
+    const userId = userFor(req);
+    if (!userId) return reply.code(400).send({ error: "missing_session" });
+    const body = AskBody.safeParse(req.body);
+    if (!body.success) return reply.code(400).send({ error: "invalid_request" });
+    const { skipNatlas } = capGuard.admit(userId);
+    return deps.answers.ask({ ...body.data, userId, skipNatlas });
+  });
+
+  app.post("/api/transcribe", { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } }, async (req, reply) => {
+    const userId = userFor(req);
+    if (!userId) return reply.code(400).send({ error: "missing_session" });
+    const body = TranscribeBody.safeParse(req.body);
+    if (!body.success) return reply.code(400).send({ error: "invalid_request" });
+    const provider = deps.router.find("transcribe");
+    if (!provider?.transcribe || capGuard.admit(userId).skipNatlas) return reply.code(503).send({ error: "speech_unavailable" });
+    try {
+      // Audio lives only in this request's memory. It is never written to disk or logged.
+      const audio = Buffer.from(body.data.audio.replace(/^data:[^,]+,/, ""), "base64");
+      const result = await provider.transcribe({ audio, language: body.data.language, userId });
+      return { transcript: result.text, provenance: result.provenance };
+    } catch (err) {
+      if (err instanceof ProviderUnavailableError || err instanceof LicenceCapError) {
+        return reply.code(503).send({ error: "speech_unavailable" });
+      }
+      throw err;
+    }
+  });
+
+  app.post("/api/speak", { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } }, async (req, reply) => {
+    const userId = userFor(req);
+    if (!userId) return reply.code(400).send({ error: "missing_session" });
+    const body = SpeakBody.safeParse(req.body);
+    if (!body.success) return reply.code(400).send({ error: "invalid_request" });
+    const provider = deps.router.find("speak");
+    if (!provider?.speak || capGuard.admit(userId).skipNatlas) return reply.code(503).send({ error: "speech_unavailable" });
+    try {
+      const result = await provider.speak({ text: body.data.text, language: body.data.language, userId });
+      reply.header("Content-Type", result.mime);
+      reply.header("X-OC-Speech-Model", result.provenance.model ?? "");
+      reply.header("X-OC-Speech-Attribution", encodeURIComponent(result.provenance.attribution ?? ""));
+      reply.header("Access-Control-Expose-Headers", "X-OC-Speech-Model, X-OC-Speech-Attribution");
+      return reply.send(Buffer.from(result.audio));
+    } catch (err) {
+      if (err instanceof ProviderUnavailableError || err instanceof LicenceCapError) {
+        return reply.code(503).send({ error: "speech_unavailable" });
+      }
+      throw err;
+    }
+  });
+
+  app.post("/api/feedback", { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } }, async (req, reply) => {
+    const userId = userFor(req);
+    const body = FeedbackBody.safeParse(req.body);
+    if (!body.success) return reply.code(400).send({ error: "invalid_request" });
+    const f = body.data;
+    const record = deps.feedback.add({
+      answerId: f.answerId,
+      language: f.language,
+      status: f.status,
+      passageIds: f.passageIds,
+      libraryVersion: f.libraryVersion,
+      provider: f.provider,
+      problem: f.problem,
+      note: f.note ?? null,
+      consent: f.consent,
+      // Question and answer text are stored only with consent.
+      question: f.consent ? (f.question ?? null) : null,
+      answerText: f.consent ? (f.answerText ?? null) : null,
+    });
+    // N-ATLaS corrections go to the OpenAtlas correction dataset only with consent, and only for N-ATLaS output.
+    const reporter = deps.router.find("reportIssue");
+    if (f.consent && f.provider === "openatlas" && f.question && f.answerText && reporter?.reportIssue) {
+      reporter
+        .reportIssue({
+          kind: "chat",
+          input: f.question,
+          output: f.answerText,
+          correction: f.note || "(no correction given; flagged by user)",
+          language: f.language,
+          note: `OpenCivic report: ${f.problem}`,
+          userId: userId ?? undefined,
+        })
+        .catch(() => undefined);
+    }
+    return { id: record.id, retentionDays: deps.feedback.retentionDays };
+  });
+
+  app.delete("/api/feedback/:id", async (req, reply) => {
+    const id = z.string().uuid().safeParse((req.params as { id?: string }).id);
+    if (!id.success) return reply.code(400).send({ error: "invalid_request" });
+    const removed = deps.feedback.purge({ id: id.data });
+    return { removed };
+  });
+
+  const webRoot = deps.webRoot && resolve(deps.webRoot);
+  if (webRoot && existsSync(webRoot)) {
+    await app.register(fastifyStatic, { root: webRoot, wildcard: false });
+    app.setNotFoundHandler((req, reply) => {
+      if (req.url.startsWith("/api/")) return reply.code(404).send({ error: "not_found" });
+      return reply.sendFile("index.html");
+    });
+  }
+
+  return app;
+}

@@ -1,0 +1,11 @@
+FICTIONAL TEST GUIDELINES 2099. TEST FIXTURE: NOT REAL GUIDANCE.
+
+# Support for voters with disabilities
+Polling units shall give priority in the queue to voters with disabilities, the elderly and pregnant women.
+Magnifying glasses and braille ballot guides shall be available at polling units where possible.
+
+# Election observers
+Only observers accredited by the Commission may observe the election, and they shall wear their accreditation tags.
+
+# Results
+The results of the election at each polling unit shall be announced at the polling unit after counting, and only the returning officer may declare the final result.

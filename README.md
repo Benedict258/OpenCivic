@@ -1,111 +1,86 @@
-# #AI4Elections Hackathon: Public Repository
+# OpenCivic
 
-**Artificial Intelligence for Electoral Innovation, Integrity and Inclusion**
+A nonpartisan election-information assistant for Nigerian voters. You ask a question in **English, Hausa, Yoruba or Igbo**, by **typing or speaking**, and get a short answer in the same language. The answer is built only from approved public documents, and the exact source passage is shown with it. When the documents don't cover a question, or disagree, OpenCivic says so instead of guessing. It refuses to say who to vote for.
 
-The **#AI4Elections Hackathon** is a nonpartisan, design-and-develop competition organised by **Rise Networks** from October 2026 to February 2027. Participants will develop working, responsible AI prototypes that address challenges related to Nigeria's electoral and civic processes.
+**#AI4Elections Hackathon, Track 3: Inclusive and Multilingual Electoral/Civic Technology** (brief 3A, voter-information assistant). This repository is a fork of the hackathon template. The organisers' material is unchanged under `docs/01_technical_briefs` to `docs/05_templates`, `data/synthetic`, `notebooks`, `src/ai4elections` and `tools`.
 
-> Institutional partners are named only with written permission. Participation by any institution does not imply endorsement. Winning does not constitute approval for operational deployment.
+OpenCivic is its own application. It uses **N-ATLaS** (Nigeria's open multilingual language and speech models) through the **OpenAtlas SDK** (`@openatlas/sdk`), behind a model adapter that also supports a fallback model and an offline mock.
 
-## Start Here
+> Not an official INEC service, not an official ruling, not legal advice. Winning the hackathon does not mean approval for deployment.
 
-Participants should begin with the following resources:
+## Run it
 
-1. **Participant Onboarding Guide** - `docs/03_onboarding/onboarding_guide.md`
-   Timeline, preparation checklist, code of conduct and participant guidance.
-
-2. **Technical Challenge Briefs** - `docs/01_technical_briefs/`
-   General challenge rules and detailed briefs for each track.
-
-3. **Technical Curriculum and Resources** - `docs/02_curriculum/`
-   Learning modules, technical resources and recommended materials.
-
-4. **Pre-Technical Bootcamps** - `docs/04_bootcamps/`
-   Technical bootcamp plans and learning activities.
-
-5. **Synthetic Starter Data Pack** - `data/synthetic/`
-   Fictional datasets for experimentation, testing and prototype development, together with the data dictionary.
-
-6. **Starter Notebooks** - `notebooks/`
-   Practical examples and baseline workflows to help participants get started.
-
-7. **Developer Documentation Templates** - `docs/05_templates/`
-   Templates for project documentation, architecture, model cards, datasheets, safety, APIs and evaluation.
-
-## Challenge Tracks
-
-| Track | Challenge Area                                  | Starter Notebook |
-| ----- | ----------------------------------------------- | ---------------- |
-| 1     | AI and Trustworthy Electoral Information          | 01               |
-| 2     | Electoral Data Analysis, Operational Insight and Decision support                     | 02               |
-| 3     | Inclusive and Multilingual Civic Tech           | 03               |
-| 4     | Electoral Cybersecurity and Resilience          | 05            |
-| 5     | Election Observation and Citizen Accountability | 04          |
-
-## Getting Started
-
-Participants can set up the starter environment using the following commands:
+Requirements: Node.js 22.18 or newer (the server's TypeScript runs directly on Node).
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python tools/generate_synthetic_data.py
-jupyter notebook notebooks/
+npm install
+cp .env.example .env        # then edit .env; never commit it
+npm run build               # builds the web app into dist/web
+npm run ingest              # builds the source library from sources/manifest.json
+npm start                   # http://127.0.0.1:8787
 ```
 
-Windows users may activate the virtual environment with:
+**No model endpoint?** Set `MODEL_MODE=mock` in `.env` for a fully offline demo (answers quote the source directly and are labelled "Demo mode"). With `MODEL_MODE=auto` and no keys, the app runs **retrieval-only** and shows the matching official passages.
+
+**With N-ATLaS:** set `OPENATLAS_API_KEY` and `OPENATLAS_BASE_URL` in `.env`. The base URL is temporary and stays out of the code.
+
+Development: `npm run dev` (API, restarts on change) and `npm run dev:web` (web app with hot reload, proxies `/api`).
+
+## Test and evaluate
 
 ```bash
-.venv\Scripts\activate
+npm test                    # unit and API tests (offline, fictional fixture library)
+npm run typecheck
+npm run eval                # evaluation report into var/eval/ (uses MODEL_MODE)
 ```
 
-Participants who do not have access to a suitable local development environment may use platforms such as Google Colab or GitHub Codespaces, subject to availability.
+The evaluation uses the hackathon's `voter_info_faq_multilingual.csv` (20 questions × 4 languages) plus partisan, personal-data, legal-advice and out-of-scope cases in `eval/cases.json`.
 
-## Repository Structure
+## How it works
 
-The repository contains the following main sections:
+```
+question (text, or speech → transcript the user can correct)
+  → personal-data screen            refuse; nothing is sent or stored
+  → partisan / legal-advice guard   rules, then a model check
+  → retrieval                       BM25 + multilingual glossary + English restatement
+  → conflict check                  different versions disagree → show both, "not confirmed"
+  → answer from passages only       N-ATLaS via the OpenAtlas SDK, or fallback, or retrieval-only
+  → grounding check                 must cite; no number missing from the cited passage
+  → answer + source passage + provenance label (+ audio on request)
+```
 
-* **data/** - Synthetic starter datasets and supporting documentation.
-* **docs/** - Challenge briefs, curriculum, onboarding materials, bootcamp resources and documentation templates.
-* **notebooks/** - Starter notebooks and technical examples.
-* **src/** - Helper code and data-loading utilities.
-* **tools/** - Scripts for generating and working with the starter materials.
-* **requirements.txt** - Python dependencies for the starter environment.
-* **LICENSE** - Repository licensing information.
+- `src/core`: guard, personal-data screen, glossary, retrieval, prompt, grounding check, fixed messages
+- `src/models`: model adapter (`openatlas`, `mock`, router; fallback pending)
+- `src/ingest`: manifest → passages with section, page and offsets → versioned library
+- `src/server`: Fastify API, hashed browser IDs, feedback store with retention
+- `src/eval`: evaluation runner and report
+- `web/`: Preact PWA (about 17 KB gzipped, JS and CSS), offline shell, accessible on screen readers and at large text sizes
+- `docs/DECISIONS.md`: architecture decisions and their reasons
+- `Development.md`: change log
 
-## Key Principles
+## API
 
-All participants are expected to:
+| Endpoint | Purpose |
+|---|---|
+| `POST /api/ask` | `{question, language, detail}` → answer, status, citations, provenance |
+| `POST /api/transcribe` | `{audio (base64, ≤30 s), language}` → transcript |
+| `POST /api/speak` | `{text, language}` → WAV audio, with the speech engine's credit in headers |
+| `POST /api/feedback` | report a wrong answer (question text stored only with consent) |
+| `DELETE /api/feedback/:id` | delete a report |
+| `GET /api/sources` | approved documents and library version |
+| `GET /api/glossary` | election terms by language (draft) |
+| `GET /api/health` | mode, library, providers, speech availability |
 
-* Build nonpartisan solutions.
-* Use synthetic, public or properly authorised data.
-* Never access, test or interfere with live electoral systems or institutional infrastructure.
-* Keep humans involved in decisions where automated systems may affect people.
-* Develop working prototypes rather than idea-only proposals.
-* Clearly document the limitations, assumptions and risks of their solutions.
-* Respect applicable data protection, security, accessibility and open-source requirements.
+Every request needs the `X-OC-Session` header: a random ID the browser creates once.
 
-## Team Submissions
+## Limits (honest list)
 
-Teams should follow the official submission instructions provided by the organisers.
+- Hausa, Yoruba and Igbo interface text, fixed messages and glossary terms are **drafts not yet reviewed by native speakers**, and are labelled as such.
+- Yoruba and Igbo answers have had limited testing. Spoken audio outside English is experimental.
+- Nigerian Pidgin is planned, not supported.
+- A web app does not reach basic phones without data. SMS/USSD is a documented next step.
+- N-ATLaS is licensed non-commercial with a cap of 1,000 active users per 30 days.
 
-Participants should use the documentation templates and technical resources provided in this repository when developing and documenting their prototypes.
+## Licence
 
-The prototype submission deadline is **13th December 2026**.
-
-## Licences
-
-Unless otherwise stated:
-
-* **Code:** MIT License
-* **Documentation and synthetic data:** CC BY 4.0
-
-The organisers reserve the right to update licensing information where necessary.
-
-## Contact
-
-**Rise Networks**
-
-Website: ai4elections.risenetworks.org
-
-Official programme email and community channel details will be provided by the organisers.
+Code: MIT. Documentation: CC BY 4.0 (as in the hackathon template, unless stated otherwise).

@@ -1,0 +1,639 @@
+{
+  "status": "draft",
+  "note": "Local-language terms are drafts taken from the hackathon starter FAQ file and common usage. They have not been reviewed by native speakers. `expand` lists the English search terms a local term maps to; it drives cross-language retrieval. Terms marked generic (e.g. the word for 'vote') are too common to identify a topic: they add search terms but cannot on their own make a non-English question answerable.",
+  "terms": [
+    {
+      "id": "registration",
+      "en": "Voter registration",
+      "explain_en": "Getting your name onto the register of voters so you can vote.",
+      "local": {
+        "ha": [
+          "rajista",
+          "rajistar",
+          "rijista"
+        ],
+        "yo": [
+          "fukọsilẹ",
+          "forúkọsílẹ̀",
+          "iforukọsilẹ"
+        ],
+        "ig": [
+          "ndebanye aha",
+          "debanye aha",
+          "edebanyela aha"
+        ]
+      },
+      "expand": [
+        "registration",
+        "register",
+        "registered",
+        "registration of voters"
+      ]
+    },
+    {
+      "id": "pvc",
+      "en": "Permanent Voter Card (PVC)",
+      "explain_en": "The card INEC issues to registered voters.",
+      "local": {
+        "ha": [
+          "katin zabe",
+          "katin zaɓe",
+          "katina zaɓe",
+          "pvc"
+        ],
+        "yo": [
+          "kaadi idibo",
+          "káàdì ìdìbò",
+          "pvc"
+        ],
+        "ig": [
+          "kaadị ndembanye aha",
+          "kaadi vootu",
+          "pvc"
+        ]
+      },
+      "expand": [
+        "permanent voter card",
+        "voter card",
+        "pvc"
+      ]
+    },
+    {
+      "id": "polling_unit",
+      "en": "Polling unit",
+      "explain_en": "The place where you are registered to vote.",
+      "local": {
+        "ha": [
+          "wurin zabe",
+          "wuraren zaɓe",
+          "wajen da zan yi zaɓe",
+          "polling unit"
+        ],
+        "yo": [
+          "ibudo idibo",
+          "ibùdó ìdìbò"
+        ],
+        "ig": [
+          "ebe a na-atụ vootu",
+          "ebe ntuli aka"
+        ]
+      },
+      "expand": [
+        "polling unit",
+        "polling units"
+      ]
+    },
+    {
+      "id": "vote",
+      "en": "Vote / election",
+      "explain_en": "Choosing a candidate by ballot in an election.",
+      "local": {
+        "ha": [
+          "zabe",
+          "zaɓe",
+          "kuri'a",
+          "ƙuri'a"
+        ],
+        "yo": [
+          "dibo",
+          "dìbò",
+          "idibo",
+          "ìdìbò"
+        ],
+        "ig": [
+          "vootu",
+          "ntuli aka",
+          "ịtụ vootu"
+        ]
+      },
+      "expand": [
+        "vote",
+        "voting",
+        "election",
+        "voter"
+      ],
+      "generic": true
+    },
+    {
+      "id": "accreditation",
+      "en": "Accreditation",
+      "explain_en": "Checking that a voter is on the register and is the right person, before they vote.",
+      "local": {
+        "ha": [],
+        "yo": [],
+        "ig": []
+      },
+      "expand": [
+        "accreditation",
+        "accredited",
+        "verification"
+      ]
+    },
+    {
+      "id": "bvas",
+      "en": "BVAS",
+      "explain_en": "Bimodal Voter Accreditation System: the device used to accredit voters at the polling unit.",
+      "local": {
+        "ha": [
+          "bvas"
+        ],
+        "yo": [
+          "bvas"
+        ],
+        "ig": [
+          "bvas"
+        ]
+      },
+      "expand": [
+        "bimodal voter accreditation system",
+        "bvas",
+        "technological device"
+      ]
+    },
+    {
+      "id": "ballot",
+      "en": "Ballot paper",
+      "explain_en": "The paper on which a voter marks their choice.",
+      "local": {
+        "ha": [
+          "takardar zabe",
+          "takardar zaɓe"
+        ],
+        "yo": [
+          "pali idibo",
+          "pálí ìdìbò",
+          "iwe idibo"
+        ],
+        "ig": [
+          "pepa vootu",
+          "akwụkwọ vootu"
+        ]
+      },
+      "expand": [
+        "ballot paper",
+        "ballot",
+        "secrecy"
+      ]
+    },
+    {
+      "id": "photo",
+      "en": "Photographing a ballot",
+      "explain_en": "Taking a picture of a marked ballot paper.",
+      "local": {
+        "ha": [
+          "hoto",
+          "ɗaukar hoto",
+          "daukar hoto"
+        ],
+        "yo": [
+          "aworan",
+          "àwòrán",
+          "ya aworan"
+        ],
+        "ig": [
+          "foto",
+          "ịse foto"
+        ]
+      },
+      "expand": [
+        "photograph",
+        "photo",
+        "picture",
+        "marked ballot paper"
+      ]
+    },
+    {
+      "id": "results",
+      "en": "Election results",
+      "explain_en": "The counted votes, and their announcement by the returning officer.",
+      "local": {
+        "ha": [
+          "sakamako",
+          "sakamakon zabe",
+          "sakamakon zaɓe"
+        ],
+        "yo": [
+          "abajade",
+          "abájáde",
+          "abájáde ìdìbò"
+        ],
+        "ig": [
+          "natijara",
+          "nsonaazụ",
+          "natijara vootu"
+        ]
+      },
+      "expand": [
+        "result",
+        "results",
+        "declaration",
+        "returning officer",
+        "collation"
+      ]
+    },
+    {
+      "id": "collation",
+      "en": "Collation",
+      "explain_en": "Adding up results from polling units at each higher level.",
+      "local": {
+        "ha": [],
+        "yo": [],
+        "ig": []
+      },
+      "expand": [
+        "collation",
+        "collation centre",
+        "collated"
+      ]
+    },
+    {
+      "id": "disability",
+      "en": "Voters with disabilities",
+      "explain_en": "Support available to voters with disabilities at the polling unit.",
+      "local": {
+        "ha": [
+          "nakasassu",
+          "masu bukata ta musamman",
+          "masu buƙata ta musamman",
+          "nakasa"
+        ],
+        "yo": [
+          "abuku ara",
+          "àbùkù ara",
+          "alaabo"
+        ],
+        "ig": [
+          "nkwarụ",
+          "ndị nwere nkwarụ"
+        ]
+      },
+      "expand": [
+        "persons with disabilities",
+        "disability",
+        "disabilities",
+        "assistive",
+        "visually impaired",
+        "assistance"
+      ]
+    },
+    {
+      "id": "assisted_voting",
+      "en": "Assisted voting",
+      "explain_en": "A voter who cannot see or read being helped to vote by a person of their choice.",
+      "local": {
+        "ha": [
+          "taimaka mini",
+          "taimako"
+        ],
+        "yo": [
+          "ran mi lowo",
+          "ràn mí lọ́wọ́",
+          "iranlowo"
+        ],
+        "ig": [
+          "inyere m aka",
+          "enyemaka"
+        ]
+      },
+      "expand": [
+        "assist",
+        "assistance",
+        "blind",
+        "incapacitated",
+        "illiterate",
+        "person of choice"
+      ]
+    },
+    {
+      "id": "vote_buying",
+      "en": "Vote buying",
+      "explain_en": "Offering or accepting money or gifts in exchange for a vote. It is an electoral offence.",
+      "local": {
+        "ha": [
+          "siyan kuri'a",
+          "siyan ƙuri'a"
+        ],
+        "yo": [
+          "rira idibo",
+          "ríra ìdìbò"
+        ],
+        "ig": [
+          "ịzụta vootu",
+          "izuta vootu"
+        ]
+      },
+      "expand": [
+        "vote buying",
+        "bribery",
+        "inducement",
+        "offence"
+      ]
+    },
+    {
+      "id": "intimidation",
+      "en": "Intimidation",
+      "explain_en": "Threatening or forcing a voter.",
+      "local": {
+        "ha": [
+          "firgitarwa",
+          "tsoratarwa"
+        ],
+        "yo": [
+          "idẹruba",
+          "ìdẹ́rùba"
+        ],
+        "ig": [
+          "iyi egwu"
+        ]
+      },
+      "expand": [
+        "intimidation",
+        "threat",
+        "undue influence",
+        "offence"
+      ]
+    },
+    {
+      "id": "observer",
+      "en": "Election observer",
+      "explain_en": "A person accredited to watch the election process.",
+      "local": {
+        "ha": [
+          "masu sa ido",
+          "sa ido"
+        ],
+        "yo": [
+          "oluwoye",
+          "ṣọ́ ìdìbò"
+        ],
+        "ig": [
+          "ndị nlekọta",
+          "lebara vootu anya"
+        ]
+      },
+      "expand": [
+        "observer",
+        "observers",
+        "observation",
+        "accredited observers"
+      ]
+    },
+    {
+      "id": "transfer",
+      "en": "Transfer of registration",
+      "explain_en": "Moving your registration to a polling unit in a new place.",
+      "local": {
+        "ha": [
+          "mayar da rajista",
+          "sabon wuri"
+        ],
+        "yo": [
+          "yi fukọsilẹ pada",
+          "ibi tuntun"
+        ],
+        "ig": [
+          "ịgarfere ndebanye aha",
+          "ebe ọhụrụ"
+        ]
+      },
+      "expand": [
+        "transfer",
+        "transfer of registration",
+        "relocate",
+        "new location"
+      ]
+    },
+    {
+      "id": "queue",
+      "en": "Queue at close of polls",
+      "explain_en": "What happens to voters already in line when voting time ends.",
+      "local": {
+        "ha": [
+          "layi",
+          "kan layi"
+        ],
+        "yo": [
+          "ila",
+          "ìlà",
+          "lori ila"
+        ],
+        "ig": [
+          "ahịrị",
+          "n'ahịrị"
+        ]
+      },
+      "expand": [
+        "queue",
+        "close of poll",
+        "closing time",
+        "in the queue"
+      ]
+    },
+    {
+      "id": "poll_hours",
+      "en": "Polling hours",
+      "explain_en": "The times when polling units open and close.",
+      "local": {
+        "ha": [
+          "karfe nawa",
+          "bude",
+          "rufe"
+        ],
+        "yo": [
+          "akoko wo",
+          "àkókò wo"
+        ],
+        "ig": [
+          "oge ole",
+          "emeghe",
+          "emechi"
+        ]
+      },
+      "expand": [
+        "hours of poll",
+        "open",
+        "close",
+        "commencement of poll",
+        "time"
+      ]
+    },
+    {
+      "id": "secrecy",
+      "en": "Secret ballot",
+      "explain_en": "Your vote is private.",
+      "local": {
+        "ha": [
+          "asirce",
+          "sirri"
+        ],
+        "yo": [
+          "aṣiri",
+          "àṣírí"
+        ],
+        "ig": [
+          "nzuzo",
+          "ihe nzuzo"
+        ]
+      },
+      "expand": [
+        "secrecy",
+        "secret ballot",
+        "secret"
+      ]
+    },
+    {
+      "id": "state",
+      "en": "State",
+      "explain_en": "One of Nigeria's 36 states or the FCT.",
+      "local": {
+        "ha": [
+          "jaha",
+          "jiha",
+          "jahata"
+        ],
+        "yo": [
+          "ipinlẹ",
+          "ìpínlẹ̀"
+        ],
+        "ig": [
+          "steeti"
+        ]
+      },
+      "expand": [
+        "state",
+        "outside",
+        "location"
+      ],
+      "generic": true
+    },
+    {
+      "id": "documents",
+      "en": "Documents for registration",
+      "explain_en": "What a person needs to bring to register.",
+      "local": {
+        "ha": [
+          "takardu",
+          "takardun"
+        ],
+        "yo": [
+          "akọsilẹ",
+          "ákọsílẹ̀",
+          "iwe"
+        ],
+        "ig": [
+          "akwụkwọ"
+        ]
+      },
+      "expand": [
+        "documents",
+        "identification",
+        "evidence",
+        "requirements"
+      ],
+      "generic": true
+    },
+    {
+      "id": "lost_card",
+      "en": "Lost or damaged card",
+      "explain_en": "Replacing a voter card that is lost or damaged.",
+      "local": {
+        "ha": [
+          "ya bace",
+          "ya ɓace",
+          "ya lalace"
+        ],
+        "yo": [
+          "sọnu",
+          "baje"
+        ],
+        "ig": [
+          "efuo",
+          "mebie"
+        ]
+      },
+      "expand": [
+        "lost",
+        "damaged",
+        "defaced",
+        "replacement"
+      ]
+    },
+    {
+      "id": "downloadable_card",
+      "en": "Downloadable voter card",
+      "explain_en": "A printable copy of the voter card obtained through an INEC process. Its legal status is contested.",
+      "local": {
+        "ha": [
+          "sauke",
+          "zazzage"
+        ],
+        "yo": [
+          "gba sile",
+          "ṣe igbasilẹ"
+        ],
+        "ig": [
+          "budata"
+        ]
+      },
+      "expand": [
+        "downloadable",
+        "download",
+        "printable copy"
+      ]
+    },
+    {
+      "id": "official_info",
+      "en": "Official election information",
+      "explain_en": "Where to find information published by INEC.",
+      "local": {
+        "ha": [
+          "ingantattun bayanai",
+          "bayanai"
+        ],
+        "yo": [
+          "iroyin",
+          "ìròyìn",
+          "ìpinnu"
+        ],
+        "ig": [
+          "ezi ozi",
+          "ozi"
+        ]
+      },
+      "expand": [
+        "commission",
+        "publish",
+        "notice",
+        "information"
+      ],
+      "generic": true
+    },
+    {
+      "id": "timetable",
+      "en": "Election timetable",
+      "explain_en": "The dates INEC has fixed for the elections and related activities.",
+      "local": {
+        "ha": [
+          "ranar zabe",
+          "ranar zaɓe",
+          "jadawali"
+        ],
+        "yo": [
+          "ọjọ idibo",
+          "ọjọ́ ìdìbò"
+        ],
+        "ig": [
+          "ụbọchị ntuli aka",
+          "ụbọchị vootu"
+        ]
+      },
+      "expand": [
+        "date",
+        "timetable",
+        "schedule",
+        "fixed",
+        "election day"
+      ]
+    }
+  ]
+}

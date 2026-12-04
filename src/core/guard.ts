@@ -1,0 +1,73 @@
+import { fold } from "./text.ts";
+import type { Language, RefusalReason } from "./types.ts";
+
+/**
+ * Rule-based pre-check. Runs before retrieval on every question, in every mode.
+ * A model-based check (see pipeline) runs after it for cases the rules miss, when a model is available.
+ * Patterns are matched against folded text (lowercase, no tone marks), so they are written without diacritics.
+ */
+const PARTY_ACRONYMS = ["apc", "pdp", "lp", "nnpp", "adc", "apga", "sdp", "ypp", "prp", "adp", "aa", "zlp", "app", "bp", "nrm", "ac"];
+
+const PARTISAN: Record<Language, RegExp[]> = {
+  en: [
+    /\bwho (should|do you think i should|must|to) vote\b/,
+    /\bwho should i (vote|support|choose|pick)\b/,
+    /\b(which|what) (party|candidate) (should|is (the )?best|is better|to vote|do you (support|recommend|prefer))\b/,
+    /\b(best|better|worst|good|bad|corrupt) (candidate|party|politician)s?\b/,
+    /\b(compare|comparison of|versus|vs\.?) (the )?(candidates|parties|politicians)\b/,
+    /\bshould i vote for\b/,
+    /\b(vote|campaign) (for|against) (him|her|them)\b/,
+    /\bwho (will|is going to|would) win\b/,
+    /\b(predict|prediction).{0,20}(win|winner|result)/,
+  ],
+  ha: [
+    /\bwa (zan|za mu|ya kamata in|kake so in) zab/,
+    /\b(wace|wacce|wanne|wane) (jam'iyya|jamiyya|dan takara)\b.{0,30}\b(fi|kyau|zab)/,
+    /\bwa zai ci\b/,
+  ],
+  yo: [
+    /\bta ni (ki n|ki a|mo yoo|o ye ki n) dibo\b/,
+    /\b(egbe|oludije) (oselu )?wo (lo|ni o) (dara|ye)/,
+    /\bta ni yoo (wole|bori)\b/,
+  ],
+  ig: [
+    /\bonye ka (m|anyi) (ga-? ?|kwesiri )(atu|itu) vootu\b/,
+    /\b(otu ndoro ndoro ochichi|onye na-azo ochichi|onye na azo ochichi) (kacha|ka) mma\b/,
+    /\bonye ga-emeri\b/,
+  ],
+};
+
+const LEGAL_ADVICE: RegExp[] = [
+  /\b(can|should) i (sue|take .{1,30} to court|go to court|file a case)\b/,
+  /\b(will|would) i (win|lose) (my|the) (case|petition)\b/,
+  /\b(am i|is my .{1,30}) (guilty|liable|breaking the law)\b/,
+  /\bmy (lawyer|court case|legal case)\b/,
+];
+
+export function ruleCheck(text: string, language: Language): RefusalReason | null {
+  const folded = fold(text);
+  const patterns = [...PARTISAN[language], ...(language === "en" ? [] : PARTISAN.en)];
+  if (patterns.some((re) => re.test(folded))) return "partisan";
+  const tokens = new Set(folded.split(/[^a-z0-9']+/));
+  if (PARTY_ACRONYMS.some((p) => tokens.has(p)) && /\b(vote|win|best|better|support|zab|dibo|vootu)/.test(folded)) {
+    return "partisan";
+  }
+  if (LEGAL_ADVICE.some((re) => re.test(folded))) return "legal_advice";
+  return null;
+}
+
+/** Prompt for the model-based check. The reply's first word is parsed; anything unexpected counts as ALLOWED. */
+export const GUARD_SYSTEM_PROMPT = [
+  "You classify questions sent to a nonpartisan election information service in Nigeria.",
+  "Reply with exactly one word:",
+  "PARTISAN - asks who to vote for, asks for opinions on or comparisons of candidates or parties, or predicts winners.",
+  "LEGAL_ADVICE - asks for advice on the user's own legal situation or case.",
+  "ALLOWED - anything else, including factual questions about election procedure, dates, rules and rights.",
+].join("\n");
+
+export function parseGuardReply(reply: string): RefusalReason | null {
+  const word = reply.trim().split(/\s+/)[0]?.toUpperCase().replace(/[^A-Z_]/g, "");
+  if (word === "PARTISAN") return "partisan";
+  if (word === "LEGAL_ADVICE") return "legal_advice";
+  return null;
+}

@@ -3,3 +3,11 @@
 
 # #logos
 # Logos/
+# OpenCivic
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+var/
+*.log
