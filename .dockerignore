@@ -1,0 +1,25 @@
+# Never send secrets or local state into an image build.
+.env
+.env.*
+var/
+*.log
+*.zip
+
+# Rebuilt inside the image.
+node_modules/
+dist/
+
+# Not needed at run time.
+.git/
+docs/
+notebooks/
+tests/
+eval/
+tools/
+scripts/
+sources/raw/
+sources/text/
+data/synthetic/
+AI_Starter.md
+Build-Context-Memory.json
+PRD OpenAtlas Civic (working title).md

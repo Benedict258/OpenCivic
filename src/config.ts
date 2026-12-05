@@ -28,6 +28,12 @@ const EnvSchema = z.object({
   CAP_LIMIT: z.coerce.number().int().positive().default(1000),
   CAP_SOFT_RATIO: z.coerce.number().min(0.5).max(1).default(0.9),
   FEEDBACK_RETENTION_DAYS: z.coerce.number().int().positive().default(30),
+  /** Claim-support check on every drafted answer (on by default). */
+  CLAIM_CHECK: z.enum(["on", "off"]).default("on"),
+  /** English-first-then-translate for Hausa, Yoruba and Igbo answers (off by default; not enabled until decided). */
+  TRANSLATE_MODE: z.enum(["on", "off"]).default("off"),
+  /** Trust X-Forwarded-For from a reverse proxy, so rate limits apply per user and not per proxy (see docs/DEPLOYMENT.md). */
+  TRUST_PROXY: z.enum(["true", "false"]).default("false"),
   LIBRARY_PATH: z.string().default("sources/index/library.json"),
   GLOSSARY_PATH: z.string().default("data/glossary.json"),
   DATA_DIR: z.string().default("var"),

@@ -80,4 +80,11 @@ describe("N-ATLaS provider (OpenAtlas SDK)", () => {
     const r = await p.chat({ task: "compose", system: "s", user: "u", language: "en", userId: "x" });
     expect(r.provenance).toMatchObject({ provider: "openatlas", natlas: true, attribution: NATLAS_ATTRIBUTION });
   });
+
+  it.each([404, 401, 403])("treats HTTP %i (stale tunnel URL or wrong key) as unavailable, so the next provider answers", async (status) => {
+    const p = new OpenAtlasProvider({ apiKey: "k", baseURL: "https://gateway.example" });
+    (p as unknown as { client: { fetchImpl: typeof fetch } }).client.fetchImpl = (async () =>
+      new Response(JSON.stringify({ error: { message: "not found" } }), { status, headers: { "Content-Type": "application/json" } })) as unknown as typeof fetch;
+    await expect(p.chat({ task: "compose", system: "s", user: "u", language: "en", userId: "x" })).rejects.toThrow("openatlas unavailable");
+  });
 });

@@ -108,7 +108,9 @@ describe("Gemma fallback via the Gemini API", () => {
         ? reply({ text: "ALLOWED" })
         : instructions(body).includes("Reply with YES")
           ? reply({ text: "YES" })
-          : reply({ text: "Polling units open at 8.30 a.m. and close at 2.30 p.m. [P1]" }),
+          : instructions(body).includes("one line per sentence")
+            ? reply({ text: "1 SUPPORTED" })
+            : reply({ text: "Polling units open at 8.30 a.m. and close at 2.30 p.m. [P1]" }),
     );
     const answered = await new AnswerService(library, glossary, new ModelRouter([new GeminiProvider({ apiKey: "k", model: "gemma-test", fetch: ok.impl })])).ask({ question: "What time do polling units open and close?", language: "en", detail: "simple", userId: "u" });
     expect(answered.status).toBe("answered");

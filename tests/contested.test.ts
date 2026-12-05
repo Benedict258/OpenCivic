@@ -81,7 +81,12 @@ describe("contested topic: answers that stray into it (Hausa review, FAQ-003)", 
     const strayer = {
       name: "fallback" as const,
       async chat(req: { task: string }) {
-        const text = req.task === "guard" ? "ALLOWED" : req.task === "restate" ? "" : req.task === "relevance" ? "YES" : "Bring your PVC. Without a valid PVC you cannot vote [P1].";
+        const text =
+          req.task === "guard" ? "ALLOWED"
+          : req.task === "restate" ? ""
+          : req.task === "relevance" ? "YES"
+          : req.task === "claims" ? "1 SUPPORTED\n2 SUPPORTED"
+          : "Bring your PVC [P1]. Without a valid PVC you cannot vote [P1].";
         return { text, provenance: { provider: "fallback" as const, model: "m", attribution: null, natlas: false } };
       },
     };

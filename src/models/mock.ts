@@ -18,6 +18,9 @@ export class MockProvider implements ModelProvider {
     if (req.task === "guard") return { text: "ALLOWED", provenance: PROVENANCE };
     if (req.task === "restate") return { text: "", provenance: PROVENANCE };
     if (req.task === "relevance") return { text: "YES", provenance: PROVENANCE };
+    // Test mode: every sentence supported; translation returns the text unchanged.
+    if (req.task === "claims") return { text: Array.from({ length: 20 }, (_, i) => `${i + 1} SUPPORTED`).join("\n"), provenance: PROVENANCE };
+    if (req.task === "translate") return { text: req.user, provenance: PROVENANCE };
     const first = req.passages?.[0];
     if (!first) return { text: "NOT_IN_SOURCES", provenance: PROVENANCE };
     // Drop the leading section number ("30. (1)") and split only where a sentence end is followed by a capital,

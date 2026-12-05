@@ -29,7 +29,11 @@ const capGuard = new LicenceCapGuard({ path: join(config.DATA_DIR, "cap.json"), 
 
 const glossary = loadGlossary(config.GLOSSARY_PATH);
 const app = await buildApp({
-  answers: new AnswerService(library, glossary, router, ContestedTopics.load("data/contested.json", glossary, library)),
+  answers: new AnswerService(library, glossary, router, ContestedTopics.load("data/contested.json", glossary, library), {
+    claimCheck: config.CLAIM_CHECK === "on",
+    translate: config.TRANSLATE_MODE === "on",
+  }),
+  trustProxy: config.TRUST_PROXY === "true",
   router,
   glossary: loadGlossary(config.GLOSSARY_PATH),
   feedback,

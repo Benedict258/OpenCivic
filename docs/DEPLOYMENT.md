@@ -1,0 +1,108 @@
+# Deployment runbook
+
+How to run OpenCivic on any host that can run a Docker container (a VPS, a container platform, or a laptop), or with Node directly. **Nothing has been deployed.** The host is not chosen yet (see Development.md, hosting options).
+
+**What one container holds:**
+- the API, and the web app served from the same origin (the security policy expects that);
+- the approved source library (`sources/index/library.json`).
+
+**What it never holds:** keys, endpoint URLs or `.env` values. They are excluded by `.dockerignore` and read at run time from a `.env` file you mount.
+
+## 1. Requirements
+- Docker, or Node 22.18 or newer (Node runs the TypeScript sources directly).
+- **HTTPS in front of it for any public use.** Browsers only allow the microphone on HTTPS pages (or `localhost`), so voice input needs HTTPS. Use any reverse proxy that terminates TLS (e.g. Caddy or nginx) or a platform that provides HTTPS.
+- **One instance only.** The licence-cap counter (`var/cap.json`) and the rate limits live in that one process. Two replicas would each count separately and could exceed the N-ATLaS limit of 1,000 active users per 30 days.
+
+## 2. Configuration: `.env`
+1. Copy `.env.example` to `.env` on the host and fill it in. Never commit `.env`; it is git-ignored.
+2. Set these for a deployment:
+
+| Variable | Set to |
+|---|---|
+| `MODEL_MODE` | `auto` (N-ATLaS, then the fallbacks, then passages only). **Never `mock`**: it is for automated tests only. |
+| `OPENATLAS_API_KEY`, `OPENATLAS_BASE_URL` | The N-ATLaS key and the current gateway URL. Section 4 covers changing the URL. |
+| `FALLBACK_API_KEY`, `OPENROUTER_API_KEY` | Free-tier fallback keys (optional). If they're set, the privacy notice must stay as it is (`docs/PRIVACY.md`). |
+| `SESSION_HASH_SECRET` | A long random value. **Required.** Without it, browser IDs are hashed with a per-process secret, so the licence-cap count restarts on every restart. |
+| `TRUST_PROXY` | `true` only when a reverse proxy sits in front. Rate limits then apply per user, not per proxy. Leave `false` when the app is exposed directly. |
+| `CLAIM_CHECK` | `on` (default) |
+| `TRANSLATE_MODE` | `off` (default). Don't enable it until Benedict decides. |
+
+In the container, `HOST`, `PORT` and `DATA_DIR` are fixed by the image (`0.0.0.0`, `8787`, `/app/var`) and override the same names in `.env`.
+
+## 3. Build and run with Docker
+```sh
+docker build -t opencivic .
+
+docker run -d --name opencivic --init --restart unless-stopped \
+  -p 127.0.0.1:8787:8787 \
+  -v "$PWD/.env:/app/.env:ro" \
+  -v opencivic-var:/app/var \
+  opencivic
+```
+- `--init` lets the container stop cleanly on `docker stop`. The server has no signal handler of its own.
+- `-p 127.0.0.1:8787:8787` keeps the port private to the host, for a reverse proxy on the same machine. Publish on all interfaces only if the platform adds HTTPS itself.
+- The `opencivic-var` volume keeps the licence-cap counter and consented problem reports across restarts and upgrades. Reports are deleted after `FEEDBACK_RETENTION_DAYS` (30).
+
+**Or, with Docker Compose** (`compose.yaml` on the host; not in the repo):
+```yaml
+services:
+  opencivic:
+    build: .
+    init: true
+    restart: unless-stopped
+    ports: ["127.0.0.1:8787:8787"]
+    volumes:
+      - ./.env:/app/.env:ro
+      - opencivic-var:/app/var
+volumes:
+  opencivic-var:
+```
+
+**Reverse proxy example** (Caddy; it obtains the certificate itself):
+```
+<your-domain> {
+  reverse_proxy 127.0.0.1:8787
+}
+```
+Then set `TRUST_PROXY=true` and restart.
+
+## 4. When the N-ATLaS tunnel URL changes
+The N-ATLaS gateway currently runs behind a temporary tunnel, so its URL can change. The URL lives only in `.env`. It is never in the code, the image or the repo.
+
+1. On the host, edit `.env` and set `OPENATLAS_BASE_URL=<new URL>`. A trailing `/v1` is fine: the app strips it.
+2. Restart so the server reads `.env` again:
+   - Docker: `docker restart opencivic`. The mounted `.env` is re-read, so no rebuild is needed.
+   - Compose: `docker compose restart`.
+   - Node: stop the process and run `npm start` again.
+3. Check that N-ATLaS is answering (this counts as one user against the licence cap):
+   ```sh
+   curl -s -X POST http://127.0.0.1:8787/api/ask \
+     -H "Content-Type: application/json" \
+     -H "X-OC-Session: $(uuidgen)" \
+     -d '{"question":"What time do polling units open and close?","language":"en","detail":"simple"}' \
+     | grep -o '"natlas":[a-z]*'
+   ```
+   `"natlas":true` means N-ATLaS wrote the answer. `"natlas":false` means a fallback answered or N-ATLaS is unreachable. Check the URL, then look in `docker logs opencivic` for lines starting `N-ATLaS chat unavailable:`. They give the HTTP status, or "connection failed" or "timed out", never the URL. HTTP 404 usually means a stale or mistyped URL; 401 or 403 means a wrong key.
+4. Don't paste the URL into chat, issues, commits or logs you share.
+
+**While the tunnel is down,** the app keeps working: answers come from the fallback models (labelled with their real names), or as official passages only. Voice input and audio need N-ATLaS and are hidden until it's back (`/api/health` → `speech`).
+
+## 5. Run without Docker (Node)
+```sh
+npm ci
+npm run build              # builds the web app into dist/web
+npm start                  # reads .env; serves API and web app
+```
+`npm start` listens on `HOST`/`PORT` from `.env` (default `127.0.0.1:8787`). Put the same reverse proxy in front.
+
+## 6. Health and updates
+- **Health:** `GET /api/health` returns `ok`, the library version and passage count, providers, speech availability, the cap band and draft-translation status. The Docker image has a built-in healthcheck on it.
+- **Updating the app or the source library:** pull the new commit, then `docker build -t opencivic .` and run it again with the same volume. The source library is baked into the image, so a new library means a new image. Check `library.version` in `/api/health` afterwards.
+- **Logs** record each request's method, path, status and timing. They do not record question text, bodies, headers or IP addresses. Model-failure lines name the provider and the cause, never keys or URLs.
+
+## 7. Verified, and not verified
+- **Verified on 5 Dec 2026 without Docker:** a clean copy holding exactly the runtime files, installed with `npm ci --omit=dev`, starts and passes these checks:
+  - `/api/health` reports the full library: 3 documents, 458 passages;
+  - the web app is served with the security policy header;
+  - `/api/ask` answers (passages only, with no model configured).
+- **Not verified:** `docker build` itself. Docker isn't installed on the development machine. Build the image once on the chosen host, then repeat section 4, step 3.

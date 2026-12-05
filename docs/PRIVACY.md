@@ -18,7 +18,7 @@ We do not ask for or keep names, phone numbers, voter card numbers or locations.
 - **N-ATLaS (primary).** Questions, the retrieved official passages and voice recordings go to N-ATLaS through the OpenAtlas gateway. [TO BE CONFIRMED: the gateway's own retention of requests.]
 - **First fallback (only if N-ATLaS is unavailable or at capacity).** Your question and the retrieved official passages are sent to **Google**, which runs Gemma 4 (`gemma-4-26b-a4b-it`) through the Gemini API. Answers written this way are labelled with the model's name and host. Voice is never sent to a fallback.
 - **Second fallback (only if the first fallback is also unavailable).** Your question and the retrieved passages are sent to **OpenRouter**, which passes them to the model's provider. For the model used (`google/gemma-4-31b-it:free`), OpenRouter lists one provider: **Google AI Studio**. Answers are labelled with the model and the host, e.g. "OpenRouter / Google AI Studio".
-- **Checks.** After an answer is written, a model is asked whether the answer addresses your question (yes/no). This sends your question and the draft answer to the same providers listed above.
+- **Checks.** After an answer is written, a model checks each sentence of the draft answer against the official passages, and is asked whether the answer addresses your question (yes/no). This sends the draft answer, the passages and your question to the same providers listed above.
 
 ### What the providers' own terms say (checked 2026-12-05)
 

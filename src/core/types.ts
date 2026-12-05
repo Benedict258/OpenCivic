@@ -105,6 +105,10 @@ export interface AskResult {
   provenance: Provenance;
   /** Model that ran the relevance check on an answered result (may differ from the one that wrote it). */
   relevanceCheckedBy?: string;
+  /** Model that ran the claim-support check on an answered result. */
+  claimsCheckedBy?: string;
+  /** Translate mode: the model that translated the checked English answer (notice "translated"). */
+  translatedBy?: string;
   libraryVersion: string;
   /** Short machine-readable notices the UI renders as labels (e.g. "experimental_language", "capacity"). */
   notices: string[];

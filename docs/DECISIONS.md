@@ -201,3 +201,20 @@ The grounding check now counts the cited passage's heading (document title and s
 **Status:** Accepted (2026-12-04)
 
 The submission and demo run on the real source library and a real model. `MODEL_MODE=mock` exists only so tests run offline and deterministically; the server prints a warning when started in mock mode, and its answers are labelled "Test mode". In `auto` mode the mock is never used: with no model available the app shows official passages only.
+
+## D-025 · Claim-support check
+**Status:** Accepted (2026-12-05; Benedict: "new priority")
+
+After grounding, a second model call reads each sentence of the drafted answer against the passages it was written from and marks it SUPPORTED or UNSUPPORTED (`src/core/claims.ts`). Unsupported sentences are removed; if nothing cited is left, the answer is rejected (`not_confirmed` / `grounding_failed`, with the related passages). If the check cannot run, or its reply cannot be read, the official passages are shown instead (`retrieval_only` + `claim_check_unavailable`): never unchecked model text. A sentence without a readable verdict counts as unsupported. The relevance check now runs after this check, on the text that would be shown. On by default (`CLAIM_CHECK=on`).
+
+Why: the grounding check catches invented numbers and missing citations, but not unsupported claims without numbers. Two were seen live: the polling-unit answer cited to s.58 ("on your Voter's Card or by checking with local electoral officials") and "provide proof of residency" added to a correct s.13 transfer answer. Both are regression tests (`tests/claims.test.ts`, pipeline behaviour) and live checks against the real model (`npm run eval:claims`).
+
+## D-026 · English-first-then-translate mode (behind a flag)
+**Status:** Built, off by default (2026-12-05). Not enabled until Benedict decides.
+
+With `TRANSLATE_MODE=on`, Hausa, Yoruba and Igbo answers are written in English from the passages, checked in English (grounding, claim support, relevance, contested routing), then translated by the model chain (`src/core/translate.ts`). The translation must keep every citation marker and every number exactly; otherwise it is not used, and the checked English answer is shown with the notice `translation_unavailable` (to be confirmed by Benedict: English answer vs passages only). Translated answers carry the notice `translated` and `translatedBy`. Translations are machine output and unreviewed, like all non-English answers.
+
+## D-027 · Container image and deployment runbook
+**Status:** Accepted (2026-12-05). Nothing deployed; the host is not chosen.
+
+One Docker image serves the API and the web app from the same origin (`Dockerfile`, `docs/DEPLOYMENT.md`). Keys and the N-ATLaS URL are never in the image: `.dockerignore` excludes `.env`, and configuration is read at run time from a `.env` file mounted read-only, so a new tunnel URL needs only an edit and a restart. State (`var/`: licence-cap counter, consented reports) lives on a volume; one instance only, because the cap counter and rate limits are per process. New setting `TRUST_PROXY` for running behind a reverse proxy. N-ATLaS chat errors other than the licence cap (including 401/403/404 from a wrong key or a stale URL) now count as "unavailable", so the next provider answers instead of the request failing; each is logged with its status only, never the URL.

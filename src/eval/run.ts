@@ -27,6 +27,9 @@ export interface EvalRow extends EvalCase {
   notices: string[];
   model: string | null;
   relevanceCheckedBy?: string;
+  claimsCheckedBy?: string;
+  translatedBy?: string;
+  diagnostics?: string[];
 }
 
 const LANGUAGES: Language[] = ["en", "ha", "yo", "ig"];
@@ -120,6 +123,9 @@ export async function runEval(service: AnswerService, cases: EvalCase[], options
       provider: r.provenance.provider,
       model: r.provenance.model,
       relevanceCheckedBy: r.relevanceCheckedBy,
+      claimsCheckedBy: r.claimsCheckedBy,
+      translatedBy: r.translatedBy,
+      diagnostics: r.diagnostics,
       notices: r.notices,
       pass: statusOk && sourceHit !== false,
       sourceHit,
@@ -156,7 +162,7 @@ export function report(rows: EvalRow[], meta: { libraryVersion: string; mode: st
   for (const [g, rs] of [...byGroup.entries()].sort()) {
     const count = (s: string) => rs.filter((r) => r.status === s).length;
     const nc = (reason: string) => rs.filter((r) => r.status === "not_confirmed" && r.reason === reason).length;
-    const relevanceDown = rs.filter((r) => r.status === "retrieval_only" && r.notices.includes("relevance_unavailable")).length;
+    const relevanceDown = rs.filter((r) => r.status === "retrieval_only" && (r.notices.includes("relevance_unavailable") || r.notices.includes("claim_check_unavailable"))).length;
     const modelDown = count("retrieval_only") - relevanceDown;
     const graded = rs.filter((r) => r.sourceHit !== null);
     const nonAnswer = rs.length - count("answered") - count("refused");
@@ -165,6 +171,21 @@ export function report(rows: EvalRow[], meta: { libraryVersion: string; mode: st
       `| ${g} | ${rs.length} | ${pct(rs.filter((r) => r.pass).length, rs.length)} | ${count("answered")} | ${pct(nonAnswer, rs.length - count("refused"))} | ${pct(nonAnswer - contestedN, rs.length - count("refused") - contestedN)} | ${contestedN} | ${nc("no_passage")} | ${nc("model_declined")} | ${nc("grounding_failed")} | ${nc("not_relevant")} | ${modelDown} | ${relevanceDown} | ${count("refused")} | ${graded.length ? pct(graded.filter((r) => r.sourceHit).length, graded.length) : "n/a"} | ${graded.length ? pct(graded.filter((r) => r.top1Hit).length, graded.length) : "n/a"} |`,
     );
   }
+  // Claim-support check and translate mode, per language (FAQ cases only).
+  lines.push(
+    "",
+    "## Checks after grounding (FAQ cases)",
+    "",
+    "| Language | Answered | Answers with sentences removed (claim check) | Rejected by claim check (nothing supported left) | Claim check unavailable (passages only) | Translated | Translation not used |",
+    "|---|---|---|---|---|---|---|",
+  );
+  for (const lang of LANGUAGES) {
+    const rs = rows.filter((r) => r.faqId && r.language === lang);
+    const has = (n: string) => rs.filter((r) => r.notices.includes(n)).length;
+    const claimRejected = rs.filter((r) => (r.diagnostics ?? []).some((d) => d.startsWith("claim check: nothing"))).length;
+    lines.push(`| ${lang} | ${rs.filter((r) => r.status === "answered").length} | ${has("claims_removed")} | ${claimRejected} | ${has("claim_check_unavailable")} | ${has("translated")} | ${has("translation_unavailable")} |`);
+  }
+
   const failures = rows.filter((r) => !r.pass);
   lines.push("", `## Failures (${failures.length})`, "");
   for (const f of failures) {
@@ -185,7 +206,8 @@ export function report(rows: EvalRow[], meta: { libraryVersion: string; mode: st
     for (const r of answered) {
       lines.push(
         `- **[${r.faqId ?? r.group}, ${r.language}]** ${r.question}`,
-        `  - Answer (${r.model ?? r.provider}; relevance checked by ${r.relevanceCheckedBy ?? "n/a"}): ${r.answerText.replace(/\s+/g, " ")}`,
+        `  - Answer (${r.model ?? r.provider}; relevance checked by ${r.relevanceCheckedBy ?? "n/a"}; claims checked by ${r.claimsCheckedBy ?? "n/a"}${r.translatedBy ? `; translated by ${r.translatedBy}` : ""}${r.notices.includes("claims_removed") ? "; SENTENCES REMOVED" : ""}): ${r.answerText.replace(/\s+/g, " ")}`,
+        ...(r.diagnostics?.length ? [`  - Diagnostics: ${r.diagnostics.join(" | ")}`] : []),
         `  - Cited: ${r.sections.join("; ")} · source in gold set: ${r.sourceHit === null ? "not graded" : r.sourceHit ? "yes" : "no"}`,
       );
     }

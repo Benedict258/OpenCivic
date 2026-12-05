@@ -53,7 +53,7 @@ export class OpenAtlasProvider implements ModelProvider {
           { role: "system", content: req.system },
           { role: "user", content: req.user },
         ],
-        language: req.task === "compose" ? req.language : "en",
+        language: req.task === "compose" || req.task === "translate" ? req.language : "en",
         user: req.userId,
         max_tokens: req.maxTokens ?? 512,
         temperature: 0.1,
@@ -147,9 +147,13 @@ export class OpenAtlasProvider implements ModelProvider {
     } catch (err) {
       if (err instanceof OpenAtlasAPIError) {
         if (err.code === "license_cap_reached" || err.code === "key_user_share_reached") throw new LicenceCapError();
-        if (err.status >= 500 || err.status === 429) throw new ProviderUnavailableError("openatlas", err);
+        // Any other API error (5xx, 429, and also 401/403/404 from a wrong key or a stale tunnel URL) means N-ATLaS
+        // cannot answer: fall through to the next provider instead of failing the request. Logged without the URL.
+        console.error(`N-ATLaS chat unavailable: HTTP ${err.status}${err.code ? ` (${err.code})` : ""}`);
+        throw new ProviderUnavailableError("openatlas", err);
       }
       if (err instanceof OpenAtlasConnectionError || err instanceof OpenAtlasTimeoutError) {
+        console.error(`N-ATLaS chat unavailable: ${err instanceof OpenAtlasTimeoutError ? "timed out" : "connection failed"}`);
         throw new ProviderUnavailableError("openatlas", err);
       }
       throw err;

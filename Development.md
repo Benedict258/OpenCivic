@@ -185,3 +185,54 @@ Every change to this repository, and why. Newest entries at the bottom. Architec
 **Docs.** `docs/API.md` v1.1 (non-breaking notes); `docs/testing/USER_TESTING_PROTOCOL.md`; `docs/testing/ACCESSIBILITY_CHECK_PLAN.md`. Submission drafts are in `docs/submission/`, kept out of git until Benedict approves them.
 
 **Tests**: 130 passing.
+
+---
+
+## 2026-12-05 · Design hand-off pack (not committed; Benedict to approve)
+
+**What:** `docs/design-handoff/`, one flat folder for Claude Design, plus `docs/design-handoff.zip` with exactly the same files (the zip is git-ignored).
+
+| File | Contents |
+|---|---|
+| `01_PRODUCT_BRIEF.md` | Product brief |
+| `02_SCREEN_AND_STATE_CATALOG.md` | Screen and state catalog |
+| `03_REAL_EXAMPLES.json` | 32 real examples: 27 live API captures, 5 evaluation records |
+| `04_UI_COPY_INVENTORY.md` | UI copy inventory, generated from `web/` and the server texts |
+| `05_API_SUMMARY.md` | API summary for designers |
+| `05b_API.md` | Copy of `docs/API.md` |
+| `06_CONSTRAINTS.md` | Constraints |
+| `07_SOURCES_LIST.md` | Sources list |
+| `08_DESIGN_TOKENS_TODO.md` | OpenAtlas design source not found in the workspace |
+| `README.md` | Index |
+
+**How:**
+- Live examples were captured from two local servers: one with N-ATLaS primary plus fallbacks, one with no model configured (for the passages-only state). The question containing personal data was anonymised.
+- The pack was scanned for keys, the gateway host and local addresses: none found.
+- `web/` was read only (unchanged since `750b8cb`). No code changed. The web build was run once to measure size; `dist/` is git-ignored.
+
+**Found while capturing (flagged to Benedict):**
+- A live N-ATLaS answer to "How do I find my polling unit?" stated things not in its cited section (s.58). It passed the grounding and relevance checks because it contains no number and is on topic. It's included in the pack labelled as a known failure.
+- The in-app privacy page doesn't yet mention OpenRouter or human review on free tiers.
+- "Report … will be reviewed by a person" promises review while roles are unnamed.
+
+---
+
+## 2026-12-05 · Claim-support check, translate mode (off), Docker image and runbook
+
+**Decisions from Benedict:** claim-support check is the new priority; English-first-then-translate behind a flag, off by default; Dockerfile and runbook for any host, no deployment; keep the contested response for lost-PVC answers; design pack stays uncommitted.
+
+**Claim-support check** (`src/core/claims.ts`, D-025; on by default, `CLAIM_CHECK`)
+- After grounding, a second model call marks each sentence SUPPORTED or UNSUPPORTED against the passages. Unsupported sentences are removed (line layout kept). If nothing cited is left: `not_confirmed` / `grounding_failed`. If the check can't run or can't be read: passages only + `claim_check_unavailable`.
+- The relevance check now runs after it, on the text that would be shown.
+- Regression tests from real recorded drafts: polling unit (s.58) and "proof of residency" (s.13), with the real library; the test fails if the section is not retrieved. Live check against the real model: `npm run eval:claims` (N-ATLaS: 3/3; it also marked the correct opening sentence of the s.13 draft unsupported).
+
+**Translate mode** (`src/core/translate.ts`, D-026; off, `TRANSLATE_MODE`)
+- ha/yo/ig answers written and checked in English, then translated. A translation that changes a citation marker or a number is not used: the checked English answer is shown with `translation_unavailable`. Translated answers carry `translated` and `translatedBy`.
+
+**Deployment** (D-027): `Dockerfile` (multi-stage, non-root, healthcheck, `.env` mounted read-only at run time), `.dockerignore` (excludes `.env`, `var/`), `docs/DEPLOYMENT.md` (incl. changing the N-ATLaS tunnel URL), `TRUST_PROXY` setting. Docker is not installed here: the image build is not verified; the runtime file set was verified with a clean `npm ci --omit=dev` install (health, web app with CSP, ask).
+
+**Fix:** N-ATLaS chat errors other than the licence cap (incl. 401/403/404 from a wrong key or stale tunnel URL) now count as unavailable, so the next provider answers instead of HTTP 500. Logged with status only, never the URL.
+
+**API:** contract v1.2, additive only (`claimsCheckedBy`, `translatedBy`; notices `claims_removed`, `claim_check_unavailable`, `translated`, `translation_unavailable`). **Privacy note:** the checks section now says the draft answer is also sent to the providers.
+
+**Tests:** 156 passing. Evaluation (claim check off / on / translate on) in progress; results to follow in `docs/evaluation/`.

@@ -24,7 +24,8 @@ class Scripted implements ModelProvider {
   }
   async chat(req: ChatRequest): Promise<ChatResult> {
     this.calls.push(req.task);
-    const reply = this.script[req.task] ?? (req.task === "guard" ? "ALLOWED" : req.task === "restate" ? "" : req.task === "relevance" ? "YES" : GOOD);
+    const defaults: Record<string, string> = { guard: "ALLOWED", restate: "", relevance: "YES", claims: "1 SUPPORTED\n2 SUPPORTED\n3 SUPPORTED\n4 SUPPORTED", translate: req.user };
+    const reply = this.script[req.task] ?? defaults[req.task] ?? GOOD;
     if (reply === "down") throw new ProviderUnavailableError(this.model);
     const provenance: Provenance = { provider: "fallback", model: this.model, host: `${this.model}-host`, attribution: null, natlas: false };
     return { text: reply, provenance };

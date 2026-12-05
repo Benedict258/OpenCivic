@@ -17,7 +17,8 @@
     "eval": "node --env-file-if-exists=.env src/eval/cli.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "sources:check": "node src/ingest/check.ts"
+    "sources:check": "node src/ingest/check.ts",
+    "eval:claims": "node --env-file-if-exists=.env src/eval/claims-regression.ts"
   },
   "dependencies": {
     "@fastify/rate-limit": "^11.3.0",

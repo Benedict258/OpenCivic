@@ -34,6 +34,8 @@ export interface AppDeps {
   reviewStatus?: Record<string, { interface: boolean; messages: boolean; glossary: boolean; answers: boolean }>;
   webRoot?: string;
   logger?: boolean;
+  /** Behind a reverse proxy: take the client IP from X-Forwarded-For so rate limits are per user. */
+  trustProxy?: boolean;
 }
 
 const Language = z.enum(LANGUAGES);
@@ -65,6 +67,7 @@ const FeedbackBody = z.object({
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({
     bodyLimit: 1_600_000,
+    trustProxy: deps.trustProxy ?? false,
     logger: deps.logger
       ? {
           // Log method, path and status only: no IP addresses, headers or bodies.

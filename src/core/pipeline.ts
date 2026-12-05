@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { NoModelAvailableError, type ModelRouter } from "../models/router.ts";
-import { RELEVANCE_SYSTEM_PROMPT, RESTATE_SYSTEM_PROMPT, checkGrounding, composeSystemPrompt, labelPassages, parseRelevanceReply } from "./compose.ts";
+import { CLAIMS_SYSTEM_PROMPT, claimsUserMessage, parseClaimsReply, removeSentences, splitSentences } from "./claims.ts";
+import { RELEVANCE_SYSTEM_PROMPT, RESTATE_SYSTEM_PROMPT, checkGrounding, composeSystemPrompt, labelPassages, parseRelevanceReply, type PromptPassage } from "./compose.ts";
+import { checkTranslation, translateSystemPrompt } from "./translate.ts";
 import type { ContestedTopics } from "./contested.ts";
 import { expandQuery, type Glossary } from "./glossary.ts";
 import { GUARD_SYSTEM_PROMPT, parseGuardReply, ruleCheck } from "./guard.ts";
@@ -29,13 +31,27 @@ export class AnswerService {
   private readonly index: Bm25Index;
 
   private readonly contested: ContestedTopics | null;
+  private readonly claimCheck: boolean;
+  private readonly translateMode: boolean;
 
-  constructor(library: LibraryIndex, glossary: Glossary, router: ModelRouter, contested: ContestedTopics | null = null) {
+  /**
+   * options.claimCheck (default true): check each sentence against its passages before showing it.
+   * options.translate (default false): for Hausa, Yoruba and Igbo, write and check the answer in English, then translate.
+   */
+  constructor(
+    library: LibraryIndex,
+    glossary: Glossary,
+    router: ModelRouter,
+    contested: ContestedTopics | null = null,
+    options: { claimCheck?: boolean; translate?: boolean } = {},
+  ) {
     this.library = library;
     this.glossary = glossary;
     this.router = router;
     this.index = new Bm25Index(library.passages);
     this.contested = contested;
+    this.claimCheck = options.claimCheck ?? true;
+    this.translateMode = options.translate ?? false;
     for (const p of library.passages) {
       const key = `${p.documentId}|${p.section}`;
       this.sections.set(key, [...(this.sections.get(key) ?? []), p]);
@@ -98,17 +114,18 @@ export class AnswerService {
       return { ...base, status: "not_confirmed", reason: "conflicting_sources", text: message(language, "conflicting_sources"), citations: this.cite(results.map((r) => r.passage.id), sectionText), provenance: NO_PROVENANCE, notices };
     }
 
-    // 4. Compose from the retrieved passages only.
+    // 4. Compose from the retrieved passages only. In translate mode, non-English answers are written in English first.
     if (!this.router.hasModel) return this.retrievalOnly(base, results, notices, false);
     const passages = labelPassages(results, this.library);
+    const writeIn: Language = this.translateMode && language !== "en" ? "en" : language;
     let reply;
     try {
       reply = await this.router.chat(
         {
           task: "compose",
-          system: composeSystemPrompt(this.library, passages, language, detail),
-          user: question,
-          language,
+          system: composeSystemPrompt(this.library, passages, writeIn, detail),
+          user: writeIn !== language && restated ? `${question}\n(In English: ${restated})` : question,
+          language: writeIn,
           userId: input.userId,
           maxTokens: detail === "simple" ? 256 : 512,
           passages: passages.map((p) => ({ id: p.label, text: p.text })),
@@ -132,24 +149,49 @@ export class AnswerService {
       return { ...base, status: "not_confirmed", reason: "grounding_failed", text: message(language, "not_confirmed"), citations: this.cite(results.map((r) => r.passage.id), sectionText), provenance: reply.provenance, notices: [...providerNotices, "related_passages"], diagnostics: grounding.problems };
     }
 
-    // 6. Relevance check: does the grounded answer address the question? If the check cannot run or its reply is
-    // unclear, show the official passages only (never unchecked model text).
-    const { verdict: relevance, checkedBy } = await this.checkRelevance(question, grounding.displayText, input);
+    // 6. Claim support: every sentence must be supported by its passages. Unsupported sentences are removed; if nothing
+    // cited is left, the answer is rejected. If the check cannot run or its reply cannot be read, show the official
+    // passages only (never unchecked model text).
+    let checked = grounding;
+    const extraNotices: string[] = [];
+    const diagnostics: string[] = [];
+    let claimsCheckedBy: string | undefined;
+    if (this.claimCheck) {
+      const claims = await this.checkClaims(reply.text, passages, input);
+      if (claims.verdict === "unavailable" || claims.verdict === "capacity") {
+        const passagesOnly = this.retrievalOnly(base, results, notices, claims.verdict === "capacity");
+        return { ...passagesOnly, notices: [...passagesOnly.notices, "claim_check_unavailable"] };
+      }
+      claimsCheckedBy = claims.checkedBy;
+      if (claims.removed.length > 0) {
+        diagnostics.push(`claim check removed ${claims.removed.length} of ${claims.total} sentences: ${claims.removed.map((s) => JSON.stringify(s)).join("; ")}`);
+        checked = checkGrounding(removeSentences(reply.text, claims.removed), passages);
+        if (claims.kept.length === 0 || !checked.ok || checked.cited.length === 0) {
+          return { ...base, status: "not_confirmed", reason: "grounding_failed", text: message(language, "not_confirmed"), citations: this.cite(results.map((r) => r.passage.id), sectionText), provenance: reply.provenance, notices: [...providerNotices, "related_passages"], diagnostics: [...diagnostics, "claim check: nothing supported and cited left"] };
+        }
+        extraNotices.push("claims_removed");
+      }
+    }
+
+    // 7. Relevance check on the text the user would see: does it address the question? If the check cannot run or its
+    // reply is unclear, show the official passages only.
+    const relevanceQuestion = writeIn !== language && restated ? `${question}\n(In English: ${restated})` : question;
+    const { verdict: relevance, checkedBy } = await this.checkRelevance(relevanceQuestion, checked.displayText, input);
     // "The documents don't explain this" with nothing else is a non-answer (Hausa review, FAQ-020): counted as a decline.
     if (relevance === "none") {
-      return { ...base, status: "not_confirmed", reason: "model_declined", text: message(language, "not_confirmed"), citations: [], provenance: reply.provenance, notices: providerNotices, diagnostics: ["declined in prose (relevance check: NONE)"] };
+      return { ...base, status: "not_confirmed", reason: "model_declined", text: message(language, "not_confirmed"), citations: [], provenance: reply.provenance, notices: providerNotices, diagnostics: [...diagnostics, "declined in prose (relevance check: NONE)"] };
     }
     if (relevance === "no") {
-      return { ...base, status: "not_confirmed", reason: "not_relevant", text: message(language, "not_confirmed"), citations: this.cite(results.map((r) => r.passage.id), sectionText), provenance: reply.provenance, notices: [...providerNotices, "related_passages"] };
+      return { ...base, status: "not_confirmed", reason: "not_relevant", text: message(language, "not_confirmed"), citations: this.cite(results.map((r) => r.passage.id), sectionText), provenance: reply.provenance, notices: [...providerNotices, "related_passages"], ...(diagnostics.length ? { diagnostics } : {}) };
     }
     if (relevance !== "yes") {
       const passagesOnly = this.retrievalOnly(base, results, notices, relevance === "capacity");
       return { ...passagesOnly, notices: [...passagesOnly.notices, "relevance_unavailable"] };
     }
 
-    // 7. An answer that strays into a contested subject (e.g. alternatives to the PVC) gets the contested-topic response
+    // 8. An answer that strays into a contested subject (e.g. alternatives to the PVC) gets the contested-topic response
     // instead (Hausa review, FAQ-003).
-    const strayed = this.contested?.matchAnswer(grounding.displayText);
+    const strayed = this.contested?.matchAnswer(checked.displayText);
     if (strayed) {
       return {
         ...base,
@@ -162,7 +204,73 @@ export class AnswerService {
         diagnostics: [`answer routed to contested topic ${strayed.topic.id}`],
       };
     }
-    return { ...base, status: "answered", text: grounding.displayText, citations: this.cite(grounding.cited, sectionText), provenance: reply.provenance, relevanceCheckedBy: checkedBy, notices: providerNotices };
+
+    // 9. Translate mode: translate the checked English answer, keeping citation markers and numbers exactly.
+    let text = checked.displayText;
+    let translatedBy: string | undefined;
+    if (writeIn !== language) {
+      const t = await this.translateAnswer(text, language, input);
+      if (t.ok) {
+        text = t.text;
+        translatedBy = t.model;
+        extraNotices.push("translated");
+      } else {
+        extraNotices.push("translation_unavailable");
+        diagnostics.push(`translation not used: ${t.problems.join("; ")}`);
+      }
+    }
+    return {
+      ...base,
+      status: "answered",
+      text,
+      citations: this.cite(checked.cited, sectionText),
+      provenance: reply.provenance,
+      relevanceCheckedBy: checkedBy,
+      ...(claimsCheckedBy ? { claimsCheckedBy } : {}),
+      ...(translatedBy ? { translatedBy } : {}),
+      notices: [...providerNotices, ...extraNotices],
+      ...(diagnostics.length ? { diagnostics } : {}),
+    };
+  }
+
+  private async checkClaims(
+    raw: string,
+    passages: PromptPassage[],
+    input: AskInput,
+  ): Promise<{ verdict: "checked" | "unavailable" | "capacity"; kept: string[]; removed: string[]; total: number; checkedBy?: string }> {
+    const sentences = splitSentences(raw);
+    const none = { kept: [], removed: [], total: sentences.length };
+    try {
+      const reply = await this.router.chat(
+        { task: "claims", system: CLAIMS_SYSTEM_PROMPT, user: claimsUserMessage(sentences, passages), language: input.language, userId: input.userId, maxTokens: 12 * sentences.length + 24 },
+        { skipNatlas: input.skipNatlas },
+      );
+      const verdicts = parseClaimsReply(reply.text, sentences.length);
+      if (!verdicts) return { verdict: "unavailable", ...none };
+      return {
+        verdict: "checked",
+        kept: sentences.filter((_, i) => verdicts[i] === "supported"),
+        removed: sentences.filter((_, i) => verdicts[i] === "unsupported"),
+        total: sentences.length,
+        checkedBy: reply.provenance.model ?? undefined,
+      };
+    } catch (err) {
+      if (err instanceof NoModelAvailableError && err.capReached) return { verdict: "capacity", ...none };
+      return { verdict: "unavailable", ...none };
+    }
+  }
+
+  private async translateAnswer(english: string, language: Language, input: AskInput): Promise<{ ok: boolean; text: string; model?: string; problems: string[] }> {
+    try {
+      const reply = await this.router.chat(
+        { task: "translate", system: translateSystemPrompt(language), user: english, language, userId: input.userId, maxTokens: 700 },
+        { skipNatlas: input.skipNatlas },
+      );
+      const problems = checkTranslation(english, reply.text.trim());
+      return { ok: problems.length === 0, text: reply.text.trim(), model: reply.provenance.model ?? undefined, problems };
+    } catch {
+      return { ok: false, text: "", problems: ["translation model unavailable"] };
+    }
   }
 
   /**

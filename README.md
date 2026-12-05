@@ -26,14 +26,17 @@ npm start                   # http://127.0.0.1:8787
 - **No model available:** with `MODEL_MODE=auto` the app runs **retrieval-only**: it shows the matching official passages and writes no text of its own.
 - **`MODEL_MODE=mock` is for automated tests only.** It returns canned extractive answers labelled "Test mode" and must not be used for demos or the submission.
 
+Deployment (Docker or Node, any host; nothing deployed yet): `docs/DEPLOYMENT.md`.
+
 Development: `npm run dev` (API, restarts on change) and `npm run dev:web` (web app with hot reload, proxies `/api`).
 
 ## Test and evaluate
 
 ```bash
-npm test                    # unit, API and source-library tests (58)
+npm test                    # unit, API and source-library tests
 npm run typecheck
 npm run eval                # evaluation report into var/eval/ (uses MODEL_MODE)
+npm run eval:claims         # live claim-check regression on recorded unsupported answers
 ```
 
 The evaluation uses the hackathon's `voter_info_faq_multilingual.csv` (20 questions × English, Hausa, Yoruba, Igbo) graded against a gold set of correct sources (`eval/expected.json`), plus partisan, personal-data, legal-advice, results/validity and out-of-scope cases (`eval/cases.json`).
@@ -65,6 +68,7 @@ question (text, or speech → transcript the user can correct)
   → licence-cap guard               keeps N-ATLaS within 1,000 users / 30 days
   → answer from passages only       N-ATLaS via the OpenAtlas SDK → Gemma 4 → second fallback (Llama slot) → passages only
   → grounding check                 must cite; no number missing from the cited passage
+  → claim-support check             each sentence checked against its passages; unsupported ones removed (if it can't run: passages only)
   → relevance check                 does the answer address the question? (if it can't run: passages only)
   → answer + source passage + provenance label (+ audio on request)
 ```

@@ -1,6 +1,6 @@
 # OpenCivic API contract
 
-**Contract version 1.1 · 5 December 2026.** This is the stable contract for the frontend. Breaking changes (removing or renaming a field, route, status, reason or notice, or changing a type) are announced to the team lead before they are made. New optional fields and new notice values may be added; clients must ignore fields and notices they do not know.
+**Contract version 1.2 · 5 December 2026.** This is the stable contract for the frontend. Breaking changes (removing or renaming a field, route, status, reason or notice, or changing a type) are announced to the team lead before they are made. New optional fields and new notice values may be added; clients must ignore fields and notices they do not know.
 
 Source of truth in code: `src/server/app.ts` (routes, validation), `src/core/types.ts` (types), `src/core/messages.ts` (fixed texts), `data/contested.json` (contested-topic texts).
 
@@ -220,6 +220,8 @@ interface AskResult {
   citations: Citation[];
   provenance: Provenance;           // who wrote `text`
   relevanceCheckedBy?: string;      // model that ran the relevance check (answered only)
+  claimsCheckedBy?: string;         // model that ran the claim-support check (answered only)
+  translatedBy?: string;            // translate mode only: model that translated the checked English answer
   libraryVersion: string;
   notices: string[];
   diagnostics?: string[];           // for operators and evaluation; do not show to users
@@ -303,6 +305,10 @@ A drafted answer that only says "the documents do not explain this" is returned 
 | `contested` | Contested topic | "Official documents disagree on this" |
 | `related_passages` | Citations are related passages, not sources of an answer | "Related official passages" |
 | `relevance_unavailable` | An answer was written but could not be checked, so only passages are shown | "We couldn't check the answer, so here are the official passages." |
+| `claim_check_unavailable` | An answer was written but its sentences could not be checked against the passages, so only passages are shown (`status: retrieval_only`) | Same as `relevance_unavailable` |
+| `claims_removed` | Sentences the passages did not support were removed from the answer before it was shown | "Parts of the answer that the official passages did not support were removed." |
+| `translated` | Translate mode (off by default): written and checked in English, then machine-translated | "Written in English from the official documents, then machine-translated." |
+| `translation_unavailable` | Translate mode: the translation was missing or changed a number or citation, so the checked English answer is shown | "Translation is not available, so the answer is shown in English." |
 
 ### Provider labels (rules the UI must keep)
 
@@ -351,3 +357,4 @@ From live evaluation runs (`docs/evaluation/`); only `answerId` values are rando
 |---|---|---|
 | 1 | 2026-12-05 | First published contract. |
 | 1.1 | 2026-12-05 | Non-breaking: speech output always requests MMS (header names the real engine); contested responses can also come from answer routing; prose declines reported as `model_declined`. No field, route, status, reason or notice changed. |
+| 1.2 | 2026-12-05 | Non-breaking (additive): claim-support check on every drafted answer. New optional fields `claimsCheckedBy`, `translatedBy`; new notices `claims_removed`, `claim_check_unavailable`, `translated`, `translation_unavailable`. An answer the claim check empties is reported as `not_confirmed` / `grounding_failed` (existing reason). No field, route, status or reason removed or renamed. |

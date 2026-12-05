@@ -18,7 +18,11 @@ if (!existsSync(libraryPath)) {
 const library = JSON.parse(readFileSync(libraryPath, "utf8")) as LibraryIndex;
 const router = createRouter(config);
 const glossary = loadGlossary(config.GLOSSARY_PATH);
-const service = new AnswerService(library, glossary, router, ContestedTopics.load("data/contested.json", glossary, library));
+const service = new AnswerService(library, glossary, router, ContestedTopics.load("data/contested.json", glossary, library), {
+  claimCheck: config.CLAIM_CHECK === "on",
+  translate: config.TRANSLATE_MODE === "on",
+});
+console.error(`claim check: ${config.CLAIM_CHECK}, translate mode: ${config.TRANSLATE_MODE}`);
 // The gold set describes the real library; it is not used for other libraries (e.g. the test fixture).
 const expected = libraryPath === "sources/index/library.json" ? "eval/expected.json" : undefined;
 // EVAL_DELAY_MS paces requests to stay within the model provider's rate limits.
@@ -31,6 +35,6 @@ const date = new Date().toISOString();
 mkdirSync("var/eval", { recursive: true });
 const stamp = date.slice(0, 19).replace(/[:T]/g, "-");
 writeFileSync(`var/eval/${stamp}.json`, JSON.stringify(rows, null, 2));
-const md = report(rows, { libraryVersion: library.version, mode: config.MODEL_MODE, date, providers: router.chain.map((p) => p.name).join(" > ") });
+const md = report(rows, { libraryVersion: library.version, mode: `${config.MODEL_MODE}; claim check ${config.CLAIM_CHECK}; translate mode ${config.TRANSLATE_MODE}`, date, providers: router.chain.map((p) => p.name).join(" > ") });
 writeFileSync(`var/eval/${stamp}.md`, md);
 console.log(md);
