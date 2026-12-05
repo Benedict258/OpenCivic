@@ -128,6 +128,12 @@ describe("grounding check", () => {
     expect(r.displayText).toBe(display);
   });
 
+  it("accepts a number from the cited document's title or section label (seen live: 'Electoral Act 2026')", () => {
+    const withHeader = [{ ...passages[0]!, header: "Electoral Act, 2026, Section 30 (Hour of poll)" }];
+    expect(checkGrounding("Under the Electoral Act 2026, section 30, polls open at 8.30 a.m. [P1]", withHeader).ok).toBe(true);
+    expect(checkGrounding("Under the Electoral Act 2026, polls open at 7.00 a.m. [P1]", withHeader).ok).toBe(false);
+  });
+
   it("does not treat a subsection number inside a citation as a claim", () => {
     const r = checkGrounding("They close at 2.30 p.m. [P1(2)]", passages);
     expect(r.problems).toEqual([]);

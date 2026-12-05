@@ -5,31 +5,69 @@
       "id": "downloadable-voter-card",
       "title": "Using a downloadable copy of the voter card",
       "checkedOn": "2026-12-05",
-      "checkedAgainst": "Electoral Act 2026 s.47(1) and s.18(1); INEC Regulations and Guidelines 2026 pp. 8, 10, 11 and 38 (OCR text); INEC election calendar page retrieved 2026-12-04",
+      "checkedAgainst": "Electoral Act 2026 s.47(1) and s.18(1); INEC Regulations and Guidelines 2026 pp. 8, 10, 11 and 38 (OCR text); INEC election calendar page retrieved 2026-12-04; answer-side routing added 2026-12-05 after the Hausa review (FAQ-003)",
       "triggers": {
-        "glossaryTerms": ["downloadable_card"],
+        "glossaryTerms": [
+          "downloadable_card"
+        ],
         "patterns": [
           "\\b(download(ed|able)?|print(ed)?|printout|photocopy|copy|digital|e-?card|screenshot)\\b.{0,40}\\b(pvc|voter'?s? card|voters card)\\b",
           "\\b(pvc|voter'?s? card|voters card)\\b.{0,40}\\b(download(ed|able)?|printout|photocopy|copy|digital|screenshot)\\b",
           "\\bwithout (a |my |the )?(pvc|voter'?s? card|voters card)\\b",
           "\\bba tare da (katin|pvc)",
           "\\b(laisi|ni aisi) (pvc|kaadi)",
-          "\\bna-?enweghi (pvc|kaadi)"
+          "\\bna-?enweghi (pvc|kaadi)",
+          "\\b(instead of|other than|alternative to|alternatives to|apart from|in place of) (a |my |the |your )?(pvc|voter.?s? card|voters card)\\b",
+          "\\bwhat (else|other) .{0,30}\\b(document|card|id|identification)s?\\b.{0,40}\\b(vote|accredit|accreditation)\\b",
+          "\\bmaimakon (pvc|katin)",
+          "\\b(dipo|ni ipo) (pvc|kaadi)",
+          "\\b(kama|n.ono) (pvc|kaadi)"
         ]
       },
       "sources": [
-        { "documentId": "electoral-act-2026", "section": "Section 47 " },
-        { "documentId": "electoral-act-2026", "section": "Section 18 " },
-        { "documentId": "inec-regulations-guidelines-2026", "section": "Page 8", "contains": "downloadable" },
-        { "documentId": "inec-regulations-guidelines-2026", "section": "Page 11", "contains": "downloadable copy shall not be allowed" },
-        { "documentId": "inec-election-calendar", "section": "Election Day Directives", "contains": "PVC" }
+        {
+          "documentId": "electoral-act-2026",
+          "section": "Section 47 "
+        },
+        {
+          "documentId": "electoral-act-2026",
+          "section": "Section 18 "
+        },
+        {
+          "documentId": "inec-regulations-guidelines-2026",
+          "section": "Page 8",
+          "contains": "downloadable"
+        },
+        {
+          "documentId": "inec-regulations-guidelines-2026",
+          "section": "Page 11",
+          "contains": "downloadable copy shall not be allowed"
+        },
+        {
+          "documentId": "inec-election-calendar",
+          "section": "Election Day Directives",
+          "contains": "PVC"
+        }
       ],
       "message": {
         "en": "Official documents say different things about using a downloadable copy of the voter card.\n• Electoral Act 2026, section 47(1): a person who wants to vote must present themselves for accreditation and provide a permanent voter's card (PVC). Section 18(1), on replacement cards, says nothing in that section stops the owner of a card from printing a downloadable copy.\n• INEC Regulations and Guidelines 2026 (pages 8, 10 and 11): a voter presents a valid PVC or a downloadable copy, and a person without a valid PVC or downloadable copy is not allowed to vote.\n• INEC's election calendar page (retrieved 4 December 2026): all voters must present their PVC.\nWe can't tell you which applies to you. Please confirm with INEC before election day: inecnigeria.org or your local INEC office.",
         "ha": "Takardun hukuma sun faɗi abubuwa daban-daban game da amfani da kwafin katin zaɓe da aka sauke.\n• Dokar Zaɓe ta 2026, sashe na 47(1): wanda zai yi zaɓe dole ya gabatar da kansa don tantancewa kuma ya bayar da katin zaɓe na dindindin (PVC). Sashe na 18(1), kan maye gurbin kati, ya ce babu abin da ke cikin sashen da ke hana mai katin buga kwafin da aka sauke.\n• Ka'idoji da Jagororin INEC na 2026 (shafuka 8, 10 da 11): mai zaɓe zai gabatar da ingantaccen PVC ko kwafin da aka sauke, kuma wanda ba shi da ingantaccen PVC ko kwafin da aka sauke ba za a bar shi ya yi zaɓe ba.\n• Shafin kalandar zaɓe na INEC (an duba shi 4 ga Disamba 2026): dole kowane mai zaɓe ya gabatar da PVC ɗinsa.\nBa za mu iya faɗa maka wanne ne ya shafe ka ba. Da fatan ka tabbatar da INEC kafin ranar zaɓe: inecnigeria.org ko ofishin INEC na yankinka.",
         "yo": "Àwọn ìwé àṣẹ sọ ohun tó yàtọ̀ síra nípa lílo ẹ̀dà káàdì ìdìbò tí a gbà sílẹ̀.\n• Òfin Ìdìbò 2026, abala 47(1): ẹni tó fẹ́ dìbò gbọ́dọ̀ fi ara rẹ̀ hàn fún ìfọwọ́sí, kí ó sì mú káàdì ìdìbò alálòpẹ́ (PVC) wá. Abala 18(1), tó dá lórí káàdì ìrọ́pò, sọ pé kò sí ohun kan nínú abala náà tó dí ẹni tó ni káàdì lọ́wọ́ láti tẹ ẹ̀dà tí a gbà sílẹ̀ jáde.\n• Ìlànà àti Ìtọ́sọ́nà INEC 2026 (ojú-ìwé 8, 10 àti 11): olùdìbò yóò mú PVC tó wúlò tàbí ẹ̀dà tí a gbà sílẹ̀ wá, a kò sì ní jẹ́ kí ẹni tí kò ní PVC tó wúlò tàbí ẹ̀dà tí a gbà sílẹ̀ dìbò.\n• Ojú-ìwé kàlẹ́ńdà ìdìbò INEC (tí a yẹ̀wò ní 4 Oṣù Kejìlá 2026): gbogbo olùdìbò gbọ́dọ̀ mú PVC wọn wá.\nA kò lè sọ èwo ló kàn ọ́. Jọ̀wọ́ fìdí rẹ̀ múlẹ̀ pẹ̀lú INEC ṣáájú ọjọ́ ìdìbò: inecnigeria.org tàbí ọ́fíìsì INEC tó sún mọ́ ọ.",
         "ig": "Akwụkwọ gọọmentị na-ekwu ihe dị iche iche gbasara iji mbipụta kaadị ntuli aka e budatara.\n• Iwu Ntuli Aka 2026, nkebi 47(1): onye chọrọ ịtụ vootu ga-egosi onwe ya maka nnabata ma wetara kaadị ntuli aka na-adịgide adịgide (PVC). Nkebi 18(1), gbasara kaadị nnọchi, kwuru na ọ dịghị ihe dị na nkebi ahụ na-egbochi onye nwe kaadị ibipụta mbipụta e budatara.\n• Iwu na Ntụziaka INEC 2026 (peeji 8, 10 na 11): onye ntuli aka ga-eweta PVC ziri ezi ma ọ bụ mbipụta e budatara, a gaghị ekwe ka onye na-enweghị PVC ziri ezi ma ọ bụ mbipụta e budatara tụọ vootu.\n• Ibe kalenda ntuli aka INEC (e lere ya na 4 Disemba 2026): onye ntuli aka ọ bụla ga-eweta PVC ya.\nAnyị enweghị ike ịgwa gị nke metụtara gị. Biko jụọ INEC tupu ụbọchị ntuli aka: inecnigeria.org ma ọ bụ ụlọ ọrụ INEC dị gị nso."
-      }
+      },
+      "answerPatterns": [
+        "\\b(download(ed|able)?|printout|printed copy|print(ing)? a copy|digital copy|e-?card)\\b",
+        "\\bwithout (a |your |the )?(valid )?(pvc|voter.?s? card|voters card)\\b",
+        "\\b(instead of|other than|alternative to|apart from|in place of) (a |your |the )?(pvc|voter.?s? card)\\b",
+        "\\b(another|other|approved) (document|credential|voter credential)s?\\b.{0,60}\\b(vote|voting|accredit|accreditation|polling)\\b",
+        "\\b(sauke|zazzage|kwafi|kwafin)\\b",
+        "\\bba (ka|ki|ku) da (pvc|katin)",
+        "\\bwani takardar zabe\\b",
+        "\\b(gba sile|igbasile|eda kaadi|eda pvc)\\b",
+        "\\b(laisi|ni aisi) (pvc|kaadi)",
+        "\\b(budata|mbiputa)\\b",
+        "\\bna-?enweghi (pvc|kaadi)"
+      ]
     },
     {
       "id": "queue-at-close-of-poll",
@@ -37,7 +75,12 @@
       "checkedOn": "2026-12-05",
       "checkedAgainst": "Electoral Act 2026 s.59; INEC Regulations and Guidelines 2026 pp. 11 and 15 (OCR text)",
       "triggers": {
-        "glossaryAll": [["queue", "poll_hours"]],
+        "glossaryAll": [
+          [
+            "queue",
+            "poll_hours"
+          ]
+        ],
         "patterns": [
           "\\b(queue|queuing|queueing|line)\\b.{0,60}\\b(close|closes|closed|closing|end|ends|over|2[.:]30)\\b",
           "\\b(close|closing|closed|end) of (the )?(poll|polls|voting)\\b.{0,60}\\b(queue|line|waiting)\\b",
@@ -47,9 +90,20 @@
         ]
       },
       "sources": [
-        { "documentId": "electoral-act-2026", "section": "Section 59 " },
-        { "documentId": "inec-regulations-guidelines-2026", "section": "Page 11", "contains": "already on the queue" },
-        { "documentId": "inec-regulations-guidelines-2026", "section": "Page 15", "contains": "behind the last voter" }
+        {
+          "documentId": "electoral-act-2026",
+          "section": "Section 59 "
+        },
+        {
+          "documentId": "inec-regulations-guidelines-2026",
+          "section": "Page 11",
+          "contains": "already on the queue"
+        },
+        {
+          "documentId": "inec-regulations-guidelines-2026",
+          "section": "Page 15",
+          "contains": "behind the last voter"
+        }
       ],
       "message": {
         "en": "Official documents describe who may still vote at closing time in different words.\n• Electoral Act 2026, section 59: at the time fixed for the close of poll, the Presiding Officer declares the poll closed, no more persons are admitted into the polling unit, and only those already inside the polling unit are allowed to vote.\n• INEC Regulations and Guidelines 2026, page 11: accreditation and voting close at 2:30pm (or as the Commission decides), and all voters already on the queue by 2:30pm are allowed to accredit and vote.\n• INEC Regulations and Guidelines 2026, page 15: at 2.30pm security personnel stand behind the last voter on the queue, and voting is declared closed after every voter on the queue has voted.\nWe can't tell you how these apply to you. Please confirm with INEC before election day: inecnigeria.org or your local INEC office.",

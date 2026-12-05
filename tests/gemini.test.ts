@@ -106,7 +106,7 @@ describe("Gemma fallback via the Gemini API", () => {
     const ok = fakeFetch((_u, body) =>
       instructions(body).includes("Reply with exactly one word")
         ? reply({ text: "ALLOWED" })
-        : instructions(body).includes("Reply with YES or NO")
+        : instructions(body).includes("Reply with YES")
           ? reply({ text: "YES" })
           : reply({ text: "Polling units open at 8.30 a.m. and close at 2.30 p.m. [P1]" }),
     );

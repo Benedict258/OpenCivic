@@ -1,0 +1,64 @@
+OpenCivic licensing
+===================
+
+This repository contains material under different terms. Read all three parts.
+
+1. Code: MIT License
+--------------------
+
+Applies to the OpenCivic source code: src/, web/, tests/, scripts/, and the
+configuration files package.json, tsconfig.json, vite.config.ts and .env.example.
+
+MIT License
+
+Copyright (c) 2026 OpenCivic contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+2. OpenCivic documentation and authored content: CC BY 4.0
+---------------------------------------------------------
+
+Applies to documentation and content written for OpenCivic: README.md,
+PRD.md, ARCHITECTURE.md, DEVELOPMENT_PLAN.md, Development.md, docs/API.md,
+docs/DECISIONS.md, docs/PRIVACY.md, docs/HUMAN_OVERSIGHT.md, docs/design/,
+docs/evaluation/, docs/reviews/, docs/testing/, data/glossary.json,
+data/contested.json, data/review-status.json, eval/, and sources/README.md
+and sources/manifest.json.
+
+Copyright (c) 2026 OpenCivic contributors. Licensed under the Creative Commons
+Attribution 4.0 International License (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+3. Not relicensed
+-----------------
+
+- Official source documents and text extracted from them: everything under
+  sources/raw/ (not committed), sources/text/ and sources/index/. These are
+  public documents of the National Assembly of Nigeria (Electoral Act, 2026,
+  Official Gazette) and the Independent National Electoral Commission
+  (Regulations and Guidelines for the Conduct of Elections, 2026; election
+  calendar web page). OpenCivic does not own them and grants no licence to
+  them. Their status is described in the data sheet. Generated evaluation
+  reports quote passages from them for the same reason.
+- Hackathon template material from the #AI4Elections Hackathon repository
+  (Rise Networks): docs/01_technical_briefs/ to docs/05_templates/,
+  data/synthetic/, notebooks/, src/ai4elections/, tools/ and requirements.txt.
+  It remains under the terms its authors set (their README states MIT for code
+  and CC BY 4.0 for documentation and synthetic data, unless otherwise stated).
+- Third-party packages in package.json are under their own licences.

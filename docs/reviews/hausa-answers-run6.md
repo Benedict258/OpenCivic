@@ -4,6 +4,12 @@ Generated 5 December 2026 by the live evaluation (`docs/evaluation/2026-12-05-ge
 
 **For the reviewer:** for each answer, check (1) is the Hausa correct and natural, (2) does it say the same as the cited passage (English), (3) is anything missing or misleading (especially numbers, dates and conditions such as "not later than 90 days before"). Record the outcome with `docs/reviews/REVIEW_REPORT_TEMPLATE.md`.
 
+## Flags from the first read (5 December 2026)
+
+- **FAQ-014: flagged for Benedict's review, not edited.** "open secret ballot" is rendered *"ta hanyar sirri wanda kowa zai iya gani"*, which may read as "a secret that everyone can see". Please judge whether this misleads.
+- **FAQ-003: fixed in code.** The answer drifted into what voters can present instead of a PVC without the contested-topic framing. Answers like this are now replaced by the contested-topic response (downloadable voter card).
+- **FAQ-020: fixed in code.** An answer that only says the documents do not explain the question is now counted as a non-answer, not shown as an answer.
+
 ## Answered (5)
 
 ### FAQ-002

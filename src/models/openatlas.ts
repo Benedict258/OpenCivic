@@ -15,20 +15,34 @@ const ASR_LANGUAGE: Record<Language, "en-ng" | "ha" | "yo" | "ig"> = { en: "en-n
 
 /**
  * N-ATLaS through the OpenAtlas SDK (`@openatlas/sdk`). The gateway URL and key come from configuration only.
- * Speech output (`speak`) is rendered by SoroTTS / Meta MMS-TTS, not by N-ATLaS, so its provenance says so.
+ *
+ * Chat uses the SDK. Speech uses direct HTTP to the same gateway, because the self-hosted gateway tested on
+ * 2026-12-05 differs from SDK 0.1.2: speech output returns `audio_base64` (the SDK reads `audio` and loses it), and
+ * speech-to-text takes a multipart upload (the SDK's JSON body gets HTTP 422). Both shapes are accepted here.
+ * Speech output always requests the Meta MMS-TTS engine (Benedict, 2026-12-05: never SoroTTS; SoroTTS took 58 s to over
+ * 100 s and hit the tunnel timeout). Speech output is not N-ATLaS, so its provenance names the real TTS model.
  */
 export class OpenAtlasProvider implements ModelProvider {
   readonly name = "openatlas" as const;
   private readonly client: OpenAtlas;
+  private readonly base: string;
+  private readonly apiKey: string;
+  private readonly fetchImpl: typeof fetch;
+  private readonly timeoutMs: number;
 
-  constructor(options: { apiKey: string; baseURL?: string; timeoutMs?: number }) {
+  constructor(options: { apiKey: string; baseURL?: string; timeoutMs?: number; fetch?: typeof fetch }) {
+    // The SDK adds "/v1/..." itself; a base URL that already ends in /v1 produced HTTP 404 (seen 2026-12-05).
+    this.base = options.baseURL ? options.baseURL.replace(/\/+$/, "").replace(/\/v1$/, "") : "https://api.getopenatlas.xyz";
+    this.apiKey = options.apiKey;
+    this.fetchImpl = options.fetch ?? fetch;
+    this.timeoutMs = options.timeoutMs ?? 120_000;
     this.client = new OpenAtlas({
       apiKey: options.apiKey,
-      // The SDK adds "/v1/..." itself; a base URL that already ends in /v1 produced HTTP 404 (seen 2026-12-05).
-      baseURL: options.baseURL ? options.baseURL.replace(/\/+$/, "").replace(/\/v1$/, "") : undefined,
-      timeoutMs: options.timeoutMs ?? 120_000,
+      baseURL: this.base,
+      timeoutMs: this.timeoutMs,
       maxRetries: 1,
       normalize: true,
+      fetch: options.fetch,
     });
   }
 
@@ -49,21 +63,67 @@ export class OpenAtlasProvider implements ModelProvider {
   }
 
   async transcribe(req: { audio: Uint8Array; language: Language; userId: string }): Promise<TranscribeResult> {
-    const res = await this.call(() =>
-      this.client.transcribe({ audio: req.audio, language: ASR_LANGUAGE[req.language], user: req.userId }),
-    );
-    return { text: res.text, provenance: natlas(res.model, res.attribution) };
+    const language = ASR_LANGUAGE[req.language];
+    const { mime, ext } = sniffAudio(req.audio);
+    const form = () => {
+      const f = new FormData();
+      f.append("audio", new Blob([new Uint8Array(req.audio)], { type: mime }), `question.${ext}`);
+      f.append("language", language);
+      f.append("user", req.userId);
+      return f;
+    };
+    let res = await this.request("/v1/audio/transcriptions", form());
+    // Gateways that take the SDK's JSON body reject multipart: retry in that shape.
+    if (res.status === 415 || res.status === 422) {
+      res = await this.request("/v1/audio/transcriptions", JSON.stringify({ audio: Buffer.from(req.audio).toString("base64"), language, user: req.userId }));
+    }
+    const data = (await this.json(res)) as { text?: string; model?: string; attribution?: string };
+    const text = (data.text ?? "").trim();
+    if (!text) throw new ProviderUnavailableError("openatlas", new Error("empty transcript"));
+    return { text: this.client.normalizeText(text, { language }), provenance: natlas(data.model ?? "n-atlas-asr", data.attribution) };
   }
 
   async speak(req: { text: string; language: Language; userId: string }): Promise<SpeakResult> {
-    const res = await this.call(() =>
-      this.client.speak({ text: req.text.slice(0, 1000), language: req.language, user: req.userId }),
-    );
+    const res = await this.request("/v1/audio/speech", JSON.stringify({ text: req.text.slice(0, 1000), language: req.language, engine: "mms", user: req.userId }));
+    const data = (await this.json(res)) as { audio_base64?: string; audio?: string; model?: string; attribution?: string; engine?: string };
+    const b64 = data.audio_base64 ?? data.audio;
+    if (!b64) throw new ProviderUnavailableError("openatlas", new Error("speech response had no audio"));
+    const model = data.model ?? data.engine ?? "unknown";
     return {
-      audio: res.audio,
+      audio: new Uint8Array(Buffer.from(b64.replace(/^data:[^,]+,/, ""), "base64")),
       mime: "audio/wav",
-      provenance: { provider: "openatlas", model: res.model, host: "OpenAtlas gateway", attribution: res.attribution, natlas: false },
+      // Not N-ATLaS: credit the speech engine that actually rendered the audio (the gateway may substitute one).
+      provenance: { provider: "openatlas", model, host: "OpenAtlas gateway", attribution: data.attribution || speechCredit(model), natlas: false },
     };
+  }
+
+  /** POST to the gateway (JSON string or multipart form). Outages, timeouts and 5xx (incl. tunnel 524) → unavailable. */
+  private async request(path: string, body: string | FormData): Promise<Response> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    try {
+      const headers: Record<string, string> = { Authorization: `Bearer ${this.apiKey}` };
+      if (typeof body === "string") headers["Content-Type"] = "application/json";
+      return await this.fetchImpl(`${this.base}${path}`, { method: "POST", headers, body, signal: controller.signal });
+    } catch (err) {
+      console.error(`N-ATLaS ${path} unavailable: connection failed or timed out`);
+      throw new ProviderUnavailableError("openatlas", err);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  private async json(res: Response): Promise<unknown> {
+    if (res.ok) return res.json();
+    let code = "";
+    try {
+      code = String(((await res.json()) as { error?: { code?: string } }).error?.code ?? "");
+    } catch {
+      /* not JSON */
+    }
+    if (code === "license_cap_reached" || code === "key_user_share_reached") throw new LicenceCapError();
+    console.error(`N-ATLaS speech request failed: HTTP ${res.status}${code ? ` (${code})` : ""}`);
+    throw new ProviderUnavailableError("openatlas", new Error(`HTTP ${res.status}`));
   }
 
   async reportIssue(report: IssueReport): Promise<{ id: string }> {
@@ -95,6 +155,24 @@ export class OpenAtlasProvider implements ModelProvider {
       throw err;
     }
   }
+}
+
+/** Detects the audio container from its first bytes, for the multipart upload. Browsers record webm or mp4. */
+export function sniffAudio(bytes: Uint8Array): { mime: string; ext: string } {
+  const head = Buffer.from(bytes.subarray(0, 12));
+  if (head.toString("latin1", 0, 4) === "RIFF") return { mime: "audio/wav", ext: "wav" };
+  if (head.toString("latin1", 0, 4) === "OggS") return { mime: "audio/ogg", ext: "ogg" };
+  if (head[0] === 0x1a && head[1] === 0x45 && head[2] === 0xdf && head[3] === 0xa3) return { mime: "audio/webm", ext: "webm" };
+  if (head.toString("latin1", 4, 8) === "ftyp") return { mime: "audio/mp4", ext: "m4a" };
+  if (head.toString("latin1", 0, 3) === "ID3" || (head[0] === 0xff && (head[1]! & 0xe0) === 0xe0)) return { mime: "audio/mpeg", ext: "mp3" };
+  return { mime: "application/octet-stream", ext: "bin" };
+}
+
+/** Credit line for the speech engine when the gateway sends none. */
+function speechCredit(model: string): string {
+  if (/mms/i.test(model)) return `Meta MMS-TTS (${model})`;
+  if (/soro/i.test(model)) return `SoroTTS (${model})`;
+  return model;
 }
 
 /** The N-ATLaS terms require this credit wherever N-ATLaS output appears. */

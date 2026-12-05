@@ -9,10 +9,16 @@ export interface PromptPassage {
   label: string;
   passageId: string;
   text: string;
+  /** "Electoral Act, 2026, Section 18 (…)": shown to the model with the passage, so numbers in it are supported. */
+  header?: string;
 }
 
-export function labelPassages(results: ScoredPassage[]): PromptPassage[] {
-  return results.map((r, i) => ({ label: `P${i + 1}`, passageId: r.passage.id, text: r.passage.text }));
+export function labelPassages(results: ScoredPassage[], library?: LibraryIndex): PromptPassage[] {
+  return results.map((r, i) => {
+    const doc = library?.documents.find((d) => d.id === r.passage.documentId);
+    const header = [doc?.title, r.passage.section].filter(Boolean).join(", ");
+    return { label: `P${i + 1}`, passageId: r.passage.id, text: r.passage.text, header: header || undefined };
+  });
 }
 
 export function composeSystemPrompt(
@@ -24,7 +30,7 @@ export function composeSystemPrompt(
   const lines = passages.map((p) => {
     const passage = library.passages.find((x) => x.id === p.passageId);
     const doc = library.documents.find((d) => d.id === passage?.documentId);
-    const where = [doc?.title, passage?.section].filter(Boolean).join(", ");
+    const where = p.header ?? [doc?.title, passage?.section].filter(Boolean).join(", ");
     return `[${p.label}] (${where})\n${p.text}`;
   });
   return [
@@ -56,14 +62,17 @@ export const RELEVANCE_SYSTEM_PROMPT = [
   "You check answers given by an election information service.",
   "You get a voter's QUESTION and the service's ANSWER. Either may be in English, Hausa, Yoruba or Igbo.",
   "Decide only whether the ANSWER directly responds to what the QUESTION asks. Do not judge whether it is true.",
-  "Reply YES if it responds to the question. Reply NO if it is about something else, or only loosely related.",
-  "Reply with YES or NO only.",
+  "Reply YES if it gives information that responds to the question, even partly.",
+  "Reply NONE if the answer only says that the documents do not cover or explain the question, and gives no other information.",
+  "Reply NO if it is about something else, or only loosely related.",
+  "Reply with YES, NONE or NO only.",
 ].join("\n");
 
-export function parseRelevanceReply(reply: string): "yes" | "no" | "unclear" {
+export function parseRelevanceReply(reply: string): "yes" | "no" | "none" | "unclear" {
   const word = reply.trim().split(/\s+/)[0]?.toUpperCase().replace(/[^A-Z]/g, "");
   if (word === "YES") return "yes";
   if (word === "NO") return "no";
+  if (word === "NONE") return "none";
   return "unclear";
 }
 
@@ -103,7 +112,9 @@ export function checkGrounding(answer: string, passages: PromptPassage[]): Groun
   if (unknown.length) problems.push(`unknown citation ${[...new Set(unknown)].join(", ")}`);
 
   const citedLabels = [...new Set(labels.filter((l) => byLabel.has(l)))];
-  const citedText = citedLabels.map((l) => byLabel.get(l)!.text).join(" ");
+  // The header (document title, section) is part of what the model was shown: "Electoral Act 2026" is not an invented
+  // number (seen live with N-ATLaS: Hausa and Yoruba answers naming the Act were rejected).
+  const citedText = citedLabels.map((l) => `${byLabel.get(l)!.header ?? ""} ${byLabel.get(l)!.text}`).join(" ");
   // Numbers inside citation brackets (e.g. the "2" in [P2(2)]) are references, not claims.
   const body = answer.replace(CITE, " ");
   const numbers = body.match(/\d+(?:[.,:/]\d+)*/g) ?? [];

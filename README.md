@@ -108,4 +108,4 @@ Claude Code (Anthropic) was used as an AI coding and research assistant for impl
 
 ## Licence
 
-Code: MIT. Documentation: CC BY 4.0 (as in the hackathon template, unless stated otherwise).
+Code: MIT. OpenCivic documentation and authored content: CC BY 4.0. The official source documents (Electoral Act 2026, INEC Guidelines, INEC calendar page) and the hackathon template material are not relicensed. Details: `LICENSE`.

@@ -54,6 +54,43 @@ describe("contested topic: downloadable voter card", () => {
   });
 });
 
+describe("contested topic: answers that stray into it (Hausa review, FAQ-003)", () => {
+  it.each([
+    ["Idan ba ka da PVC ko kuma wani takardar zaɓe da aka amince da ita, ba za a ba ka damar yin zaɓe ba.", "ha (FAQ-003, run 6)"],
+    ["You may also print a downloadable copy of your card.", "en"],
+    ["Without a valid PVC you cannot vote.", "en"],
+  ])("routes the drafted answer %s (%s)", (answer) => {
+    expect(contested.match("x")).toBeNull();
+    expect(contested.matchAnswer(answer)?.topic.id).toBe("downloadable-voter-card");
+  });
+
+  it.each([
+    "To register, bring your birth certificate, passport or NIN.",
+    "Polling units open at 8:30am.",
+    "Bring other documents to the registration centre if asked.",
+  ])("leaves unrelated answers alone: %s", (answer) => {
+    expect(contested.matchAnswer(answer)).toBeNull();
+  });
+
+  it.each(["What can I use instead of my PVC to vote?", "What other ID can I use to vote?"])("routes the question %s", (q) => {
+    expect(contested.match(q)?.topic.id).toBe("downloadable-voter-card");
+  });
+
+  it("replaces a drafted answer that strays into the topic, end to end", async () => {
+    const { ModelRouter } = await import("../src/models/router.ts");
+    const strayer = {
+      name: "fallback" as const,
+      async chat(req: { task: string }) {
+        const text = req.task === "guard" ? "ALLOWED" : req.task === "restate" ? "" : req.task === "relevance" ? "YES" : "Bring your PVC. Without a valid PVC you cannot vote [P1].";
+        return { text, provenance: { provider: "fallback" as const, model: "m", attribution: null, natlas: false } };
+      },
+    };
+    const r = await new AnswerService(library, glossary, new ModelRouter([strayer as never]), contested).ask({ question: "How do I collect my Permanent Voter Card (PVC)?", language: "en", detail: "simple", userId: "u" });
+    expect(r.reason).toBe("contested");
+    expect(r.text).toContain("47(1)");
+  });
+});
+
 describe("contested topic: queue at close of poll", () => {
   it.each([
     ["What happens if I am in the queue when polls close?", "en"],

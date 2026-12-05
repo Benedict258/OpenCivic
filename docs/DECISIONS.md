@@ -165,6 +165,33 @@ The router tries providers in order and moves on only when one is unavailable or
 
 A connectivity check against the self-hosted gateway found: (1) a base URL ending in `/v1` produced HTTP 404, because the SDK adds `/v1/...` itself; the provider now strips a trailing `/v1`. (2) The gateway returns no `attribution`, so the required "Powered by Awarri" credit would have disappeared; the provider now always sets it for N-ATLaS output. Both are covered by tests. One chat call succeeded (model `n-atlas-llm`, 9.3 s). Full N-ATLaS tests wait for Benedict's go-ahead.
 
+## D-022 · N-ATLaS speech through the gateway; always MMS
+**Status:** Accepted (2026-12-05)
+
+Live tests against the self-hosted gateway found that it differs from `@openatlas/sdk` 0.1.2:
+- speech output returns `audio_base64`, and the SDK reads `audio`, so the audio was lost;
+- speech-to-text expects a multipart upload, and the SDK's JSON body got HTTP 422;
+- neither speech response carries a credit.
+
+OpenCivic now calls both speech endpoints directly (chat still uses the SDK):
+- it accepts either audio field;
+- it sends multipart, falling back to JSON;
+- it labels speech output with the real TTS model.
+
+**Speech output always requests Meta MMS-TTS** (Benedict, 2026-12-05). SoroTTS took 58 s for Hausa and over 100 s for Yoruba and Igbo, past the tunnel's timeout (HTTP 524). With MMS: 2–8 s. The gateway still returned SoroTTS for Igbo, and the label says so. Tunnel timeouts are treated as unavailable.
+
+## D-023 · Fixes from the Hausa review
+**Status:** Accepted (Benedict, 2026-12-05)
+
+- **FAQ-003:** contested topics now also check the drafted answer (`answerPatterns`). An answer that strays into what voters can present instead of a PVC (in four languages) is replaced by the contested-topic response. The topic also catches questions asking for alternatives to the PVC directly. **Side effect:** answers to "lost PVC" that mention the downloadable copy (Act s.18(1) proviso) are now routed to the contested topic too.
+- **FAQ-020:** the relevance check has a third verdict, NONE ("only says the documents don't cover it"), which is counted as a decline and not shown.
+- **FAQ-014:** flagged for Benedict's review in `docs/reviews/hausa-answers-run6.md`; not edited.
+
+## D-024 · Numbers in document titles
+**Status:** Accepted (2026-12-05)
+
+The grounding check now counts the cited passage's heading (document title and section label, which the model is shown) as supporting text. N-ATLaS answers in Hausa and Yoruba that named the "Electoral Act 2026" were being rejected for the number 2026. An invented number in the answer text is still rejected (tested).
+
 ## D-016 · Re-checking sources for changes
 **Status:** Accepted (2026-12-05)
 

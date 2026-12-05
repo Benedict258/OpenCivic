@@ -1,6 +1,6 @@
 # OpenCivic API contract
 
-**Contract version 1 · 5 December 2026.** This is the stable contract for the frontend. Breaking changes (removing or renaming a field, route, status, reason or notice, or changing a type) are announced to the team lead before they are made. New optional fields and new notice values may be added; clients must ignore fields and notices they do not know.
+**Contract version 1.1 · 5 December 2026.** This is the stable contract for the frontend. Breaking changes (removing or renaming a field, route, status, reason or notice, or changing a type) are announced to the team lead before they are made. New optional fields and new notice values may be added; clients must ignore fields and notices they do not know.
 
 Source of truth in code: `src/server/app.ts` (routes, validation), `src/core/types.ts` (types), `src/core/messages.ts` (fixed texts), `data/contested.json` (contested-topic texts).
 
@@ -167,7 +167,7 @@ Response 200: `Content-Type: audio/wav` (16-bit mono PCM) bytes, plus headers:
 
 | Header | Meaning |
 |---|---|
-| `X-OC-Speech-Model` | Text-to-speech model that rendered the audio (SoroTTS or Meta MMS-TTS; **not** N-ATLaS) |
+| `X-OC-Speech-Model` | Text-to-speech model that rendered the audio (**not** N-ATLaS). OpenCivic always requests Meta MMS-TTS (e.g. `facebook/mms-tts-hau`); the gateway was seen substituting SoroTTS for Igbo, so always show this header. |
 | `X-OC-Speech-Attribution` | URI-encoded credit for that model. Show it under the audio player. |
 
 Errors: 400, 503 `speech_unavailable`. Load audio only when the user taps Listen (2G). Spoken audio outside English is experimental: label it.
@@ -288,6 +288,10 @@ Answers contain markers such as `[1]` or `[1, 2]`. The numbers are 1-based posit
 
 The text states what each source says and ends with "Please confirm with INEC before election day: inecnigeria.org or your local INEC office." Texts are in `data/contested.json`.
 
+A contested response can come from the question (it matches the topic) or from the drafted answer: if a model's answer strays into a contested subject (e.g. what voters can present instead of a PVC), the topic response replaces it. Both look the same to the client.
+
+A drafted answer that only says "the documents do not explain this" is returned as `not_confirmed` / `model_declined`, never as `answered`.
+
 ### Notices
 
 | Notice | Meaning | Suggested label (English) |
@@ -346,3 +350,4 @@ From live evaluation runs (`docs/evaluation/`); only `answerId` values are rando
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-05 | First published contract. |
+| 1.1 | 2026-12-05 | Non-breaking: speech output always requests MMS (header names the real engine); contested responses can also come from answer routing; prose declines reported as `model_declined`. No field, route, status, reason or notice changed. |

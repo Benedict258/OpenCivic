@@ -69,6 +69,13 @@ describe("relevance check (after grounding)", () => {
     expect(r.text).not.toContain("documents do not explain");
   });
 
+  it("counts a cited 'the documents don't explain this' reply as a decline (Hausa review, FAQ-020)", async () => {
+    const r = await ask(new Scripted("gemma", { compose: "The documents do not explain this [P1].", relevance: "NONE" }));
+    expect(r.status).toBe("not_confirmed");
+    expect(r.reason).toBe("model_declined");
+    expect(r.citations).toEqual([]);
+  });
+
   it("does not run when grounding already failed", async () => {
     const p = new Scripted("gemma", { compose: "Polls open at 7.00 a.m. [P1]" });
     const r = await ask(p);

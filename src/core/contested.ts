@@ -19,6 +19,12 @@ export interface ContestedTopic {
    * patterns: regexes on folded text (lowercase, no tone marks).
    */
   triggers: { glossaryTerms?: string[]; glossaryAll?: string[][]; patterns?: string[] };
+  /**
+   * Patterns (folded text) that route a drafted ANSWER to this topic: if a model answer to any question strays into the
+   * contested subject (e.g. "if you don't have a PVC or another approved document"), the fixed topic response is shown
+   * instead (Benedict, 2026-12-05, from the Hausa review of FAQ-003).
+   */
+  answerPatterns?: string[];
   sources: Array<{ documentId: string; section: string; contains?: string }>;
   message: Record<Language, string>;
 }
@@ -29,12 +35,16 @@ export interface ContestedMatch {
 }
 
 export class ContestedTopics {
-  private readonly topics: Array<ContestedTopic & { res: RegExp[] }>;
+  private readonly topics: Array<ContestedTopic & { res: RegExp[]; answerRes: RegExp[] }>;
   private readonly glossary: Glossary;
   private readonly library: LibraryIndex;
 
   constructor(topics: ContestedTopic[], glossary: Glossary, library: LibraryIndex) {
-    this.topics = topics.map((t) => ({ ...t, res: (t.triggers.patterns ?? []).map((p) => new RegExp(p, "i")) }));
+    this.topics = topics.map((t) => ({
+      ...t,
+      res: (t.triggers.patterns ?? []).map((p) => new RegExp(p, "i")),
+      answerRes: (t.answerPatterns ?? []).map((p) => new RegExp(p, "i")),
+    }));
     this.glossary = glossary;
     this.library = library;
   }
@@ -52,6 +62,15 @@ export class ContestedTopics {
       const byAll = (topic.triggers.glossaryAll ?? []).some((group) => group.every((t) => termIds.includes(t)));
       const byPattern = topic.res.some((re) => re.test(folded));
       if (byTerm || byAll || byPattern) return { topic, passages: this.resolve(topic) };
+    }
+    return null;
+  }
+
+  /** Checks a drafted answer: returns the contested topic it strays into, if any. */
+  matchAnswer(answer: string): ContestedMatch | null {
+    const folded = fold(answer);
+    for (const topic of this.topics) {
+      if (topic.answerRes.some((re) => re.test(folded))) return { topic, passages: this.resolve(topic) };
     }
     return null;
   }

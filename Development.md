@@ -165,3 +165,23 @@ Every change to this repository, and why. Newest entries at the bottom. Architec
 - OpenRouter free variant: rate-limited upstream by Google AI Studio on every live call (D-020).
 
 **Tests**: 115 passing.
+
+---
+
+## 2026-12-05 · Phase 7: N-ATLaS live, review fixes, licence, testing plans
+
+**N-ATLaS (endpoint up, Benedict 2026-12-05).**
+- Chat worked in four languages.
+- Speech needed adapter changes, because gateway and SDK disagree (D-022): direct speech calls, multipart speech-to-text, always MMS. Tunnel timeout (524) is treated as unavailable.
+- Grounding check: numbers in cited document titles are now accepted (D-024).
+- Full evaluation run on N-ATLaS: see `docs/evaluation/` [results added after the run].
+
+**Hausa review fixes (D-023).** Answer-side contested routing (FAQ-003); NONE verdict for prose declines (FAQ-020); FAQ-014 flagged, not edited.
+
+**Bug found and fixed:** regex patterns added to `data/contested.json` through a shell one-liner held backspace characters instead of `\b` and would not have matched. They were repaired with a script, and all patterns compile. Pattern edits now go through files, not inline shell.
+
+**Licence.** `LICENSE` added: MIT for code, CC BY 4.0 for OpenCivic docs and authored content. Official source documents and template material are not relicensed. README updated.
+
+**Docs.** `docs/API.md` v1.1 (non-breaking notes); `docs/testing/USER_TESTING_PROTOCOL.md`; `docs/testing/ACCESSIBILITY_CHECK_PLAN.md`. Submission drafts are in `docs/submission/`, kept out of git until Benedict approves them.
+
+**Tests**: 130 passing.

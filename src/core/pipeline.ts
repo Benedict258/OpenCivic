@@ -100,7 +100,7 @@ export class AnswerService {
 
     // 4. Compose from the retrieved passages only.
     if (!this.router.hasModel) return this.retrievalOnly(base, results, notices, false);
-    const passages = labelPassages(results);
+    const passages = labelPassages(results, this.library);
     let reply;
     try {
       reply = await this.router.chat(
@@ -135,12 +135,32 @@ export class AnswerService {
     // 6. Relevance check: does the grounded answer address the question? If the check cannot run or its reply is
     // unclear, show the official passages only (never unchecked model text).
     const { verdict: relevance, checkedBy } = await this.checkRelevance(question, grounding.displayText, input);
+    // "The documents don't explain this" with nothing else is a non-answer (Hausa review, FAQ-020): counted as a decline.
+    if (relevance === "none") {
+      return { ...base, status: "not_confirmed", reason: "model_declined", text: message(language, "not_confirmed"), citations: [], provenance: reply.provenance, notices: providerNotices, diagnostics: ["declined in prose (relevance check: NONE)"] };
+    }
     if (relevance === "no") {
       return { ...base, status: "not_confirmed", reason: "not_relevant", text: message(language, "not_confirmed"), citations: this.cite(results.map((r) => r.passage.id), sectionText), provenance: reply.provenance, notices: [...providerNotices, "related_passages"] };
     }
     if (relevance !== "yes") {
       const passagesOnly = this.retrievalOnly(base, results, notices, relevance === "capacity");
       return { ...passagesOnly, notices: [...passagesOnly.notices, "relevance_unavailable"] };
+    }
+
+    // 7. An answer that strays into a contested subject (e.g. alternatives to the PVC) gets the contested-topic response
+    // instead (Hausa review, FAQ-003).
+    const strayed = this.contested?.matchAnswer(grounding.displayText);
+    if (strayed) {
+      return {
+        ...base,
+        status: "not_confirmed",
+        reason: "contested",
+        text: strayed.topic.message[language],
+        citations: this.cite(strayed.passages.map((p) => p.id)),
+        provenance: NO_PROVENANCE,
+        notices: [...notices, "contested"],
+        diagnostics: [`answer routed to contested topic ${strayed.topic.id}`],
+      };
     }
     return { ...base, status: "answered", text: grounding.displayText, citations: this.cite(grounding.cited, sectionText), provenance: reply.provenance, relevanceCheckedBy: checkedBy, notices: providerNotices };
   }
@@ -187,7 +207,7 @@ export class AnswerService {
     question: string,
     answer: string,
     input: AskInput,
-  ): Promise<{ verdict: "yes" | "no" | "unclear" | "unavailable" | "capacity"; checkedBy?: string }> {
+  ): Promise<{ verdict: "yes" | "no" | "none" | "unclear" | "unavailable" | "capacity"; checkedBy?: string }> {
     try {
       const reply = await this.router.chat(
         { task: "relevance", system: RELEVANCE_SYSTEM_PROMPT, user: `QUESTION:\n${question}\n\nANSWER:\n${answer}`, language: input.language, userId: input.userId, maxTokens: 8 },
