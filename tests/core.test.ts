@@ -117,6 +117,26 @@ describe("grounding check", () => {
     expect(checkGrounding("They open early. [P4]", passages).ok).toBe(false);
   });
 
+  it.each([
+    ["Polling units open at 8.30 a.m. [P1, P2]", "Polling units open at 8.30 a.m. [1, 2]"],
+    ["Polling units open at 8.30 a.m. [P1(1)]", "Polling units open at 8.30 a.m. [1]"],
+    ["Polling units open at 8.30 a.m. [P2; P1]", "Polling units open at 8.30 a.m. [1, 2]"],
+  ])("accepts the citation form in %s (seen live)", (answer, display) => {
+    const two = [...passages, { label: "P2", passageId: "a#2", text: "Voting is by secret ballot." }];
+    const r = checkGrounding(answer, two);
+    expect(r.ok).toBe(true);
+    expect(r.displayText).toBe(display);
+  });
+
+  it("does not treat a subsection number inside a citation as a claim", () => {
+    const r = checkGrounding("They close at 2.30 p.m. [P1(2)]", passages);
+    expect(r.problems).toEqual([]);
+  });
+
+  it("still rejects an invented number next to a multi-citation", () => {
+    expect(checkGrounding("They open at 7.00 a.m. [P1, P1]", passages).ok).toBe(false);
+  });
+
   it("treats the refusal marker as a decline", () => {
     expect(checkGrounding("NOT_IN_SOURCES", passages).declined).toBe(true);
   });

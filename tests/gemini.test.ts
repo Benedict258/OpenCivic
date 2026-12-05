@@ -32,7 +32,7 @@ describe("Gemma fallback via the Gemini API", () => {
     const { impl, calls } = fakeFetch(() => reply({ text: "At 8.30 a.m. [P1]" }));
     const r = await new GeminiProvider({ apiKey: "test-key", model: "gemma-test", fetch: impl }).chat(req);
     expect(r.text).toBe("At 8.30 a.m. [P1]");
-    expect(r.provenance).toEqual({ provider: "fallback", model: "gemma-test", attribution: null, natlas: false });
+    expect(r.provenance).toEqual({ provider: "fallback", model: "gemma-test", host: "Google Gemini API", attribution: null, natlas: false });
     const call = calls[0]!;
     expect(call.url).toContain("/models/gemma-test:generateContent");
     expect(call.url).not.toContain("test-key");
@@ -81,11 +81,18 @@ describe("Gemma fallback via the Gemini API", () => {
     await expect(new GeminiProvider({ apiKey: "k", model: "m", fetch: impl, retryDelayMs: 0 }).chat(req)).rejects.toBeInstanceOf(ProviderUnavailableError);
   });
 
-  it("retries once after an overload (503) and then succeeds", async () => {
+  it("retries after overloads (503 twice in a row, as seen live) and then succeeds", async () => {
     let n = 0;
-    const { impl } = fakeFetch(() => (++n === 1 ? { status: 503 } : reply({ text: "ok [P1]" })));
+    const { impl } = fakeFetch(() => (++n <= 2 ? { status: 503 } : reply({ text: "ok [P1]" })));
     expect((await new GeminiProvider({ apiKey: "k", model: "m", fetch: impl, retryDelayMs: 0 }).chat(req)).text).toBe("ok [P1]");
-    expect(n).toBe(2);
+    expect(n).toBe(3);
+  });
+
+  it("gives up after the configured retries", async () => {
+    let n = 0;
+    const { impl } = fakeFetch(() => (++n, { status: 503 }));
+    await expect(new GeminiProvider({ apiKey: "k", model: "m", fetch: impl, retryDelayMs: 0, retries: 2 }).chat(req)).rejects.toBeInstanceOf(ProviderUnavailableError);
+    expect(n).toBe(3);
   });
 
   it("treats a blocked reply as unavailable", async () => {
@@ -97,7 +104,11 @@ describe("Gemma fallback via the Gemini API", () => {
     const library = buildLibrary("tests/fixtures/sources/manifest.json");
     const glossary = loadGlossary("data/glossary.json");
     const ok = fakeFetch((_u, body) =>
-      instructions(body).includes("Reply with exactly one word") ? reply({ text: "ALLOWED" }) : reply({ text: "Polling units open at 8.30 a.m. and close at 2.30 p.m. [P1]" }),
+      instructions(body).includes("Reply with exactly one word")
+        ? reply({ text: "ALLOWED" })
+        : instructions(body).includes("Reply with YES or NO")
+          ? reply({ text: "YES" })
+          : reply({ text: "Polling units open at 8.30 a.m. and close at 2.30 p.m. [P1]" }),
     );
     const answered = await new AnswerService(library, glossary, new ModelRouter([new GeminiProvider({ apiKey: "k", model: "gemma-test", fetch: ok.impl })])).ask({ question: "What time do polling units open and close?", language: "en", detail: "simple", userId: "u" });
     expect(answered.status).toBe("answered");

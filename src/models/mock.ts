@@ -17,6 +17,7 @@ export class MockProvider implements ModelProvider {
   async chat(req: ChatRequest): Promise<ChatResult> {
     if (req.task === "guard") return { text: "ALLOWED", provenance: PROVENANCE };
     if (req.task === "restate") return { text: "", provenance: PROVENANCE };
+    if (req.task === "relevance") return { text: "YES", provenance: PROVENANCE };
     const first = req.passages?.[0];
     if (!first) return { text: "NOT_IN_SOURCES", provenance: PROVENANCE };
     // Drop the leading section number ("30. (1)") and split only where a sentence end is followed by a capital,

@@ -1,6 +1,7 @@
 import type { Config } from "../config.ts";
 import { GeminiProvider } from "./gemini.ts";
 import { MockProvider } from "./mock.ts";
+import { OpenAICompatibleProvider } from "./openai-compatible.ts";
 import { OpenAtlasProvider } from "./openatlas.ts";
 import { ModelRouter } from "./router.ts";
 import type { ModelProvider } from "./types.ts";
@@ -24,7 +25,32 @@ export function createRouter(config: Config): ModelRouter {
     const fallback = createFallback(config);
     if (fallback) chain.push(fallback);
   }
+  if (wantFallback && config.FALLBACK2_PROVIDER) {
+    const second = createSecondFallback(config);
+    if (second) chain.push(second);
+  }
   return new ModelRouter(chain);
+}
+
+/** Second fallback slot: tried when N-ATLaS and the first fallback are unavailable. */
+function createSecondFallback(config: Config): ModelProvider | null {
+  switch (config.FALLBACK2_PROVIDER) {
+    case "llama":
+    case "openai-compatible":
+      if (!config.FALLBACK2_API_KEY || !config.FALLBACK2_MODEL || !config.FALLBACK2_BASE_URL) {
+        console.warn("FALLBACK2_PROVIDER needs FALLBACK2_API_KEY, FALLBACK2_MODEL and FALLBACK2_BASE_URL; continuing without it.");
+        return null;
+      }
+      return new OpenAICompatibleProvider({
+        apiKey: config.FALLBACK2_API_KEY,
+        model: config.FALLBACK2_MODEL,
+        baseURL: config.FALLBACK2_BASE_URL,
+        host: config.FALLBACK2_HOST,
+      });
+    default:
+      console.warn(`Unknown FALLBACK2_PROVIDER "${config.FALLBACK2_PROVIDER}"; continuing without it.`);
+      return null;
+  }
 }
 
 /** Fallback providers are swappable: add a case here (e.g. a Meta Llama provider) and select it with FALLBACK_PROVIDER. */
@@ -40,6 +66,7 @@ function createFallback(config: Config): ModelProvider | null {
         model: config.FALLBACK_MODEL,
         baseURL: config.FALLBACK_BASE_URL,
         thinkingLevel: config.FALLBACK_THINKING_LEVEL,
+        retries: config.FALLBACK_RETRIES,
       });
     default:
       console.warn(`Unknown FALLBACK_PROVIDER "${config.FALLBACK_PROVIDER}"; continuing without a fallback.`);

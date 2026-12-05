@@ -31,6 +31,7 @@ export class GeminiProvider implements ModelProvider {
   private readonly timeoutMs: number;
   private readonly thinkingLevel: string;
   private readonly retryDelayMs: number;
+  private readonly retries: number;
   private inlineInstructions = false;
 
   constructor(options: {
@@ -41,8 +42,10 @@ export class GeminiProvider implements ModelProvider {
     timeoutMs?: number;
     /** "minimal" (default), "low", "medium", "high", or "" to leave the model's default. */
     thinkingLevel?: string;
-    /** Wait before the single retry on HTTP 503/429. */
+    /** Base wait before retrying on HTTP 503/429 (multiplied by the attempt number). */
     retryDelayMs?: number;
+    /** Retries on HTTP 503/429 (default 2). */
+    retries?: number;
   }) {
     if (!options.apiKey || !options.model) throw new Error("Gemini fallback needs FALLBACK_API_KEY and FALLBACK_MODEL");
     this.apiKey = options.apiKey;
@@ -52,13 +55,15 @@ export class GeminiProvider implements ModelProvider {
     this.timeoutMs = options.timeoutMs ?? 60_000;
     this.thinkingLevel = options.thinkingLevel ?? "minimal";
     this.retryDelayMs = options.retryDelayMs ?? 2000;
+    this.retries = options.retries ?? 2;
   }
 
   async chat(req: ChatRequest): Promise<ChatResult> {
     let res = await this.post(this.body(req));
-    // One retry on overload or rate limit (seen live: HTTP 503 "model overloaded" is transient).
-    if (res.status === 503 || res.status === 429) {
-      await new Promise((r) => setTimeout(r, this.retryDelayMs));
+    // Retries on overload or rate limit with growing waits (seen live: HTTP 503 "overloaded" comes in bursts,
+    // often twice in a row).
+    for (let attempt = 1; attempt <= this.retries && (res.status === 503 || res.status === 429); attempt++) {
+      await new Promise((r) => setTimeout(r, this.retryDelayMs * attempt));
       res = await this.post(this.body(req));
     }
     if (res.status === 400 && !this.inlineInstructions) {
@@ -80,7 +85,14 @@ export class GeminiProvider implements ModelProvider {
     };
     const parts = data.candidates?.[0]?.content?.parts ?? [];
     const text = parts.filter((p) => !p.thought).map((p) => p.text ?? "").join("").trim();
-    if (!text || data.promptFeedback?.blockReason) throw new ProviderUnavailableError("fallback", new Error("empty or blocked reply"));
+    if (!text || data.promptFeedback?.blockReason) {
+      // Log why (never the content), so outages and empty replies are distinguishable in evaluation and operations.
+      const why = data.promptFeedback?.blockReason
+        ? `blocked (${data.promptFeedback.blockReason})`
+        : `empty reply (finishReason ${data.candidates?.[0]?.finishReason ?? "none"}, ${parts.length} parts, ${parts.filter((p) => p.thought).length} thought)`;
+      console.error(`Fallback model unavailable [${req.task}]: ${why}`);
+      throw new ProviderUnavailableError("fallback", new Error(why));
+    }
     return { text, provenance: this.provenance() };
   }
 
@@ -116,10 +128,12 @@ export class GeminiProvider implements ModelProvider {
         clearTimeout(timer);
       }
     }
+    const cause = lastError as { name?: string; cause?: { code?: string } } | undefined;
+    console.error(`Fallback model unavailable: connection failed (${cause?.cause?.code ?? cause?.name ?? "unknown"})`);
     throw new ProviderUnavailableError("fallback", lastError);
   }
 
   private provenance(): Provenance {
-    return { provider: "fallback", model: this.model, attribution: null, natlas: false };
+    return { provider: "fallback", model: this.model, host: "Google Gemini API", attribution: null, natlas: false };
   }
 }

@@ -61,7 +61,7 @@ export class OpenAtlasProvider implements ModelProvider {
     return {
       audio: res.audio,
       mime: "audio/wav",
-      provenance: { provider: "openatlas", model: res.model, attribution: res.attribution, natlas: false },
+      provenance: { provider: "openatlas", model: res.model, host: "OpenAtlas gateway", attribution: res.attribution, natlas: false },
     };
   }
 
@@ -97,5 +97,5 @@ export class OpenAtlasProvider implements ModelProvider {
 }
 
 function natlas(model: string, attribution: string): Provenance {
-  return { provider: "openatlas", model, attribution, natlas: true };
+  return { provider: "openatlas", model, host: "OpenAtlas gateway", attribution, natlas: true };
 }

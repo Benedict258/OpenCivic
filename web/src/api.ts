@@ -16,6 +16,7 @@ export interface Citation {
 export interface Provenance {
   provider: "openatlas" | "fallback" | "mock" | "none";
   model: string | null;
+  host?: string;
   attribution: string | null;
   natlas: boolean;
 }

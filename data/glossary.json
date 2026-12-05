@@ -31,6 +31,46 @@
       ]
     },
     {
+      "id": "check_registration",
+      "en": "Checking your registration",
+      "explain_en": "Finding out whether your name is on the register of voters.",
+      "local": {
+        "ha": [
+          "duba ko na yi rajista",
+          "duba rajista",
+          "ko na yi rajista"
+        ],
+        "yo": [
+          "mọ bóyá mo ti fukọsilẹ",
+          "bóyá mo ti forúkọsílẹ̀",
+          "mo ti fukọsilẹ"
+        ],
+        "ig": [
+          "mara ma m edebanyela aha",
+          "edebanyela aha"
+        ]
+      },
+      "match_en": [
+        "check if i am registered",
+        "am i registered",
+        "check my registration",
+        "check my name",
+        "voters register",
+        "voter register",
+        "voters list",
+        "voter list"
+      ],
+      "expand": [
+        "display of the copies of the voters list",
+        "voters register",
+        "displayed",
+        "public scrutiny",
+        "claims",
+        "objections",
+        "name omitted"
+      ]
+    },
+    {
       "id": "pvc",
       "en": "Permanent Voter Card (PVC)",
       "explain_en": "The card INEC issues to registered voters.",

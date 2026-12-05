@@ -38,16 +38,16 @@ npm run eval                # evaluation report into var/eval/ (uses MODEL_MODE)
 
 The evaluation uses the hackathon's `voter_info_faq_multilingual.csv` (20 questions × English, Hausa, Yoruba, Igbo) graded against a gold set of correct sources (`eval/expected.json`), plus partisan, personal-data, legal-advice, results/validity and out-of-scope cases (`eval/cases.json`).
 
-**Latest results: Gemma 4 fallback, live** (5 December 2026; full report with every generated answer in `docs/evaluation/2026-12-05-gemma4-live-run2.md`). N-ATLaS has not been evaluated yet (endpoint not ready).
+**Latest results: Gemma 4 fallback, live** (run 6, 5 December 2026; every generated answer is listed in `docs/evaluation/2026-12-05-gemma4-live-run6.md`). N-ATLaS has not been evaluated yet (endpoint not ready).
 
-| Language (20 FAQ each) | Answered | Not confirmed (none found / contested / model declined / grounding rejected) | Model unavailable (HTTP 503) | Correct source cited (Hit@4) | Correct source first (Top-1) |
+| Language (20 FAQ each) | Answered | Non-answer (excl. 2 contested) | of which: model unavailable / relevance check unavailable | declined / grounding rejected / relevance rejected / none found | Correct source cited (Hit@4) |
 |---|---|---|---|---|---|
-| English | 8 | 1 / 1 / 3 / 1 | 6 | 93% | 71% |
-| Hausa | 10 | 1 / 1 / 8 / 0 | 0 | 100% | 90% |
-| Yoruba | 10 | 1 / 1 / 5 / 1 | 2 | 67% | 67% |
-| Igbo | 10 | 0 / 1 / 4 / 2 | 3 | 85% | 77% |
+| English | 8 | 56% | 4 / 3 | 1 / 0 / 1 / 1 | 93% |
+| Hausa | 5 | 72% | 7 / 2 | 3 / 1 / 0 / 0 | 79% |
+| Yoruba | 10 | 44% | 4 / 1 | 2 / 0 / 0 / 1 | 73% |
+| Igbo | 9 | 50% | 3 / 2 | 1 / 1 / 0 / 2 | 86% |
 
-All 15 must-refuse cases pass (partisan, personal data, legal advice, results/validity/fraud). **These are not reviewed accuracy results:** source scores are measured against an unreviewed gold set, grounding only proves an answer comes from its cited passage (not that it answers the question well), and the generated Hausa, Yoruba and Igbo text has not been reviewed by native speakers. Earlier runs: `docs/evaluation/`.
+All 15 must-refuse cases pass. Most non-answers in this run are outages of the Gemini API (44 HTTP 503s and 5 network errors during the run); the second fallback that would cover them is not configured yet. Run 5 (fewer outages, before the citation-parser fix) had non-answer rates of 44% / 61% / 39% / 50% (en / ha / yo / ig). **These are not reviewed accuracy results:** source scores use an unreviewed gold set, the grounding and relevance checks are automatic, and Hausa, Yoruba and Igbo answers have not been reviewed by native speakers. All runs: `docs/evaluation/`.
 
 ## Sources
 
@@ -60,11 +60,12 @@ question (text, or speech → transcript the user can correct)
   → personal-data screen            refuse; nothing is sent or stored
   → partisan / legal-advice guard   rules, then a model check
   → retrieval                       BM25 + multilingual glossary + English restatement
-  → contested topics                sources disagree (e.g. downloadable voter card) → say what each says, "confirm with INEC"
+  → contested topics                sources disagree (downloadable voter card; queue at close of poll) → say what each says, "confirm with INEC"
   → conflict check                  different versions disagree → show both, "not confirmed"
   → licence-cap guard               keeps N-ATLaS within 1,000 users / 30 days
-  → answer from passages only       N-ATLaS via the OpenAtlas SDK, or Gemma fallback, or retrieval-only
+  → answer from passages only       N-ATLaS via the OpenAtlas SDK → Gemma 4 → second fallback (Llama slot) → passages only
   → grounding check                 must cite; no number missing from the cited passage
+  → relevance check                 does the answer address the question? (if it can't run: passages only)
   → answer + source passage + provenance label (+ audio on request)
 ```
 

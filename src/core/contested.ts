@@ -14,7 +14,11 @@ export interface ContestedTopic {
   title: string;
   checkedOn: string;
   checkedAgainst: string;
-  triggers: { glossaryTerms?: string[]; patterns?: string[] };
+  /**
+   * glossaryTerms: any one term matches. glossaryAll: any group whose terms ALL appear (e.g. queue + closing time).
+   * patterns: regexes on folded text (lowercase, no tone marks).
+   */
+  triggers: { glossaryTerms?: string[]; glossaryAll?: string[][]; patterns?: string[] };
   sources: Array<{ documentId: string; section: string; contains?: string }>;
   message: Record<Language, string>;
 }
@@ -45,8 +49,9 @@ export class ContestedTopics {
     const { termIds } = expandQuery(this.glossary, question);
     for (const topic of this.topics) {
       const byTerm = (topic.triggers.glossaryTerms ?? []).some((t) => termIds.includes(t));
+      const byAll = (topic.triggers.glossaryAll ?? []).some((group) => group.every((t) => termIds.includes(t)));
       const byPattern = topic.res.some((re) => re.test(folded));
-      if (byTerm || byPattern) return { topic, passages: this.resolve(topic) };
+      if (byTerm || byAll || byPattern) return { topic, passages: this.resolve(topic) };
     }
     return null;
   }

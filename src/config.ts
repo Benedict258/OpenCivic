@@ -11,6 +11,15 @@ const EnvSchema = z.object({
   FALLBACK_BASE_URL: z.string().default(""),
   /** Gemma 4 thinking level. "minimal" avoids reasoning output and is fastest; "" leaves the model default. */
   FALLBACK_THINKING_LEVEL: z.string().default("minimal"),
+  /** Retries on HTTP 503/429 for the first fallback, with growing waits (2 s, 4 s, ...). */
+  FALLBACK_RETRIES: z.coerce.number().int().min(0).max(4).default(2),
+  /** Second fallback, tried after the first one: "llama" (OpenAI-compatible endpoint, e.g. a hosted Meta Llama). */
+  FALLBACK2_PROVIDER: z.string().default(""),
+  FALLBACK2_MODEL: z.string().default(""),
+  FALLBACK2_API_KEY: z.string().default(""),
+  FALLBACK2_BASE_URL: z.string().default(""),
+  /** Shown with answers, e.g. "Meta Llama API" or "Groq". */
+  FALLBACK2_HOST: z.string().default(""),
   PORT: z.coerce.number().int().default(8787),
   HOST: z.string().default("127.0.0.1"),
   SESSION_HASH_SECRET: z.string().default(""),

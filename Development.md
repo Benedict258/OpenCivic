@@ -128,3 +128,24 @@ Every change to this repository, and why. Newest entries at the bottom. Architec
 - Igbo answers contain unnatural phrasing (needs native review).
 
 **Tests**: 82 passing.
+
+---
+
+## 2026-12-05 · Phase 5: queue contested topic, relevance check, provider chain, resilience
+
+**Decisions applied (Benedict, 2026-12-05)**
+- Queue at close of poll added as the second contested topic (`data/contested.json`, D-015): fixed four-language message setting out Act s.59 and Guidelines pp. 11 and 15, no interpretation, "confirm with INEC". New trigger type `glossaryAll` (queue + closing-time terms) so unrelated queue questions are not captured. Tests in four languages, plus exclusions.
+- Relevance check after grounding (`RELEVANCE_SYSTEM_PROMPT`, `pipeline.ts`, D-017): NO → "not confirmed" with related passages (`not_relevant`); unclear or cannot run → passages only (`relevance_unavailable`). The checker's model is recorded (`relevanceCheckedBy`). Tests cover yes, no, unclear, unavailable, and "not run after a grounding failure".
+- Provider chain (D-018): N-ATLaS → Gemma 4 → second fallback → passages only. Second slot: `src/models/openai-compatible.ts` (OpenAI-compatible `/chat/completions`, the API shape of hosted Meta Llama services), configured by `FALLBACK2_*`; not filled because no Llama key is available. Every provenance now carries `host`. No caching or pre-generated answers.
+- Gemini key: stays in `.env` only (Benedict is rotating it).
+
+**Resilience and observability**
+- Run 3 showed 45 of 80 FAQ cases with no model output, but only one logged HTTP error: unavailable outcomes (empty replies, connection failures) were not logged. The Gemma provider now logs the reason for every unavailable outcome (never the content). A replay showed consecutive HTTP 503s; Gemma now retries up to `FALLBACK_RETRIES` (default 2) with growing waits (2 s, 4 s).
+- Eval report: non-answer rate per language (with and without contested topics), relevance rejected and relevance-check-unavailable counted separately from model unavailable, the model that wrote and the one that checked each answer, and a list of relevance rejections.
+
+**Fewer wrong declines (D-019)**
+- Run 4 (clean, 2 model-unavailable cases) showed the model declining 25 of 80 FAQ cases; two declines were wrong (s.13 transfer, s.19 checking registration). Causes and fixes: whole sections instead of chunks (`wholeSections` in `pipeline.ts`, citations show the same text); composer prompt allows partial answers from legal text and declines only when no passage is about the question; glossary term `check_registration`. Regression test: the s.13 citation now includes the application rule and the 90-day limit.
+
+**Citation parsing (found in run 5).** Grounding rejections rose to 14 after the partial-answer change. Replays showed two causes: (1) citation forms the parser did not accept, `[P1, P2, P3, P4]` and `[P2(2)]`, so answers looked uncited and the subsection "2" was treated as an invented number; (2) declines written in prose without the marker or any citation. The parser now accepts multi- and subsection citations and ignores numbers inside citation brackets (an invented number in the answer text is still rejected). Uncited replies are counted as declines (`model_declined`), never shown. Rejected results now carry `diagnostics` (grounding problems) for evaluation; users do not see them.
+
+**Tests**: 111 passing.

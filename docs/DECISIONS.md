@@ -124,6 +124,31 @@ A guard reason `results_validity` refuses questions asking who won, whether an e
 
 **Why.** The automatic conflict check (D-008) only compares versions of one document; these sources are different documents. A model asked this question would have to pick a side.
 
+**Second topic: voters queuing when the poll closes** (Benedict, 2026-12-05). Checked against the source text:
+- Act s.59: "the Presiding Officer shall declare the poll closed and no more person shall be admitted into the Polling unit and only those already inside the polling unit shall be allowed to vote."
+- Guidelines p.11: "all voters already on the queue by 2:30pm shall be allowed to accredit and vote."
+- Guidelines p.15: at 2.30pm security "stand behind the last voter on the queue"; voting is declared closed "after every voter on the queue has voted".
+The message sets out all three and does not decide how they relate. Triggered by queue + closing-time terms (so "separate queues for men and women" is not captured). Found because a live answer stated both rules side by side.
+
+## D-017 · Relevance check after grounding
+**Status:** Accepted (2026-12-05)
+
+Grounding proves an answer comes from its cited passages; it does not prove it answers the question (live runs showed off-question answers passing grounding). After grounding, a model is asked YES/NO whether the answer responds to the question. NO: "not confirmed" with the related passages (counted as "relevance rejected"). Unclear reply or the check cannot run (e.g. HTTP 503): official passages only, never unchecked model text (counted as "relevance check unavailable"). The model that ran the check is recorded with the answer (`relevanceCheckedBy`). Cost: one extra model call per answered question.
+
+## D-018 · Provider chain: N-ATLaS, Gemma, second fallback, passages only
+**Status:** Accepted (2026-12-05); second slot not filled (no key yet)
+
+The router tries providers in order and moves on only when one is unavailable or capped. The second fallback is an OpenAI-compatible chat provider (`src/models/openai-compatible.ts`), the API shape used by hosted Meta Llama services, configured with `FALLBACK2_*`. Every answer carries the provenance of the provider that wrote it (`provider`, `model`, `host`), and the relevance checker is recorded separately when it differs. No answers are cached or pre-generated.
+
+## D-019 · Whole sections and partial answers
+**Status:** Accepted (2026-12-05)
+
+**Finding (live run 4).** The model declined 25 of 80 FAQ cases. Most were honest (the documents do not explain PVC collection, finding a polling unit, reporting procedures or spotting fake messages), but two were not: "Can I transfer my registration?" (Act s.13 answers it) and "How do I check if I am registered?" (s.19). In both, the right section reached the model. Causes: (1) long sections are stored in chunks, and the model received a later chunk of s.13 without the rule itself; (2) the prompt pushed the model to decline whenever the passages did not answer in plain words.
+
+**Decision.** (1) Each retrieved chunk is replaced by its whole section (all chunks of the same section in order, capped at about 3,000 characters around the hit, preferring earlier chunks); the user's citation shows the same text. (2) The composer is told the passages are legal text: explain a passage that addresses the question even partly, say what the documents do not cover, and decline only when no passage is about the question. (3) A glossary entry maps "check if I am registered" (four languages) to the Act's wording (display of the voters' list, voters' register).
+
+**Safety.** Partial answers still pass the grounding check (citations, numbers) and the relevance check before being shown.
+
 ## D-016 · Re-checking sources for changes
 **Status:** Accepted (2026-12-05)
 

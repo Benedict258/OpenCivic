@@ -31,7 +31,9 @@ export function composeSystemPrompt(
     "You answer questions about Nigerian election procedure for a nonpartisan public information service.",
     "Rules:",
     "- Use ONLY the numbered passages below. Do not use any other knowledge.",
-    `- If the passages do not answer the question, reply with exactly: ${NOT_IN_SOURCES}`,
+    "- Passages are written in legal language. If a passage addresses what the user asked, even partly, explain what it says in plain words.",
+    "- If the passages answer only part of the question, answer that part and say that the documents do not cover the rest.",
+    `- Only if no passage is about what the user asked, reply with exactly: ${NOT_IN_SOURCES}`,
     "- Never advise who to vote for. Never give opinions on candidates, parties or results.",
     `- Write the answer in ${LANGUAGE_NAME[language]}.`,
     detail === "simple"
@@ -44,6 +46,25 @@ export function composeSystemPrompt(
     "PASSAGES:",
     ...lines,
   ].join("\n");
+}
+
+/**
+ * Relevance check, run after the grounding check. Grounding proves an answer comes from its passages; this asks
+ * whether it actually addresses the question. Only a clear YES lets the answer through.
+ */
+export const RELEVANCE_SYSTEM_PROMPT = [
+  "You check answers given by an election information service.",
+  "You get a voter's QUESTION and the service's ANSWER. Either may be in English, Hausa, Yoruba or Igbo.",
+  "Decide only whether the ANSWER directly responds to what the QUESTION asks. Do not judge whether it is true.",
+  "Reply YES if it responds to the question. Reply NO if it is about something else, or only loosely related.",
+  "Reply with YES or NO only.",
+].join("\n");
+
+export function parseRelevanceReply(reply: string): "yes" | "no" | "unclear" {
+  const word = reply.trim().split(/\s+/)[0]?.toUpperCase().replace(/[^A-Z]/g, "");
+  if (word === "YES") return "yes";
+  if (word === "NO") return "no";
+  return "unclear";
 }
 
 /** Prompt that turns a question in any supported language into a short English search query. */
@@ -72,7 +93,10 @@ export function checkGrounding(answer: string, passages: PromptPassage[]): Groun
   if (answer.includes(NOT_IN_SOURCES)) {
     return { ok: false, declined: true, cited: [], displayText: "", problems: ["model declined"] };
   }
-  const labels = [...answer.matchAll(/\[(P\d+)\]/g)].map((m) => m[1]!);
+  // Citation brackets in the forms models actually produce (seen live): [P1], [P1, P2], [P2(2)], [P1; P3].
+  const CITE = /\[\s*P\d+(?:\s*\([^)\]]*\))?(?:\s*[,;&]\s*P\d+(?:\s*\([^)\]]*\))?)*\s*\]/g;
+  const brackets = [...answer.matchAll(CITE)].map((m) => m[0]);
+  const labels = brackets.flatMap((b) => b.match(/P\d+/g) ?? []);
   const byLabel = new Map(passages.map((p) => [p.label, p]));
   const unknown = labels.filter((l) => !byLabel.has(l));
   if (labels.length === 0) problems.push("no citation");
@@ -80,18 +104,22 @@ export function checkGrounding(answer: string, passages: PromptPassage[]): Groun
 
   const citedLabels = [...new Set(labels.filter((l) => byLabel.has(l)))];
   const citedText = citedLabels.map((l) => byLabel.get(l)!.text).join(" ");
-  const body = answer.replace(/\[P\d+\]/g, " ");
+  // Numbers inside citation brackets (e.g. the "2" in [P2(2)]) are references, not claims.
+  const body = answer.replace(CITE, " ");
   const numbers = body.match(/\d+(?:[.,:/]\d+)*/g) ?? [];
   const citedDigits = citedText.replace(/,/g, "");
   for (const n of numbers) {
     if (!citedDigits.includes(n.replace(/,/g, ""))) problems.push(`number not in cited passages: ${n}`);
   }
 
-  let displayText = answer;
-  citedLabels.forEach((label, i) => {
-    displayText = displayText.replaceAll(`[${label}]`, `[${i + 1}]`);
-  });
-  displayText = displayText.replace(/\[P\d+\]/g, "").replace(/\s+/g, " ").trim();
+  const index = new Map(citedLabels.map((l, i) => [l, i + 1]));
+  const displayText = answer
+    .replace(CITE, (b) => {
+      const nums = [...new Set((b.match(/P\d+/g) ?? []).map((l) => index.get(l)).filter((n): n is number => n !== undefined))];
+      return nums.length ? `[${nums.join(", ")}]` : "";
+    })
+    .replace(/\s+/g, " ")
+    .trim();
 
   return {
     ok: problems.length === 0,

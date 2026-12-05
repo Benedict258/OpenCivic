@@ -64,12 +64,14 @@ export type AnswerStatus = "answered" | "not_confirmed" | "refused" | "retrieval
 
 export type RefusalReason = "partisan" | "legal_advice" | "personal_data" | "results_validity" | "out_of_scope";
 
-export type NotConfirmedReason = "no_passage" | "model_declined" | "grounding_failed" | "conflicting_sources" | "contested";
+export type NotConfirmedReason = "no_passage" | "model_declined" | "grounding_failed" | "not_relevant" | "conflicting_sources" | "contested";
 
 /** Who produced a piece of model output. Only `natlas: true` output may carry the N-ATLaS attribution. */
 export interface Provenance {
   provider: "openatlas" | "fallback" | "mock" | "none";
   model: string | null;
+  /** Who served the model (e.g. "Google Gemini API"), shown with the answer. */
+  host?: string;
   /** The attribution string that must be shown with this output (e.g. "Powered by Awarri"), or null. */
   attribution: string | null;
   natlas: boolean;
@@ -101,7 +103,11 @@ export interface AskResult {
   reason?: RefusalReason | NotConfirmedReason;
   citations: Citation[];
   provenance: Provenance;
+  /** Model that ran the relevance check on an answered result (may differ from the one that wrote it). */
+  relevanceCheckedBy?: string;
   libraryVersion: string;
   /** Short machine-readable notices the UI renders as labels (e.g. "experimental_language", "capacity"). */
   notices: string[];
+  /** Why an answer was rejected (e.g. grounding problems), for evaluation and operators; not shown to users. */
+  diagnostics?: string[];
 }

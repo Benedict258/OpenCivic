@@ -1,6 +1,6 @@
 import type { Language, Provenance } from "../core/types.ts";
 
-export type ChatTask = "guard" | "restate" | "compose";
+export type ChatTask = "guard" | "restate" | "compose" | "relevance";
 
 export interface ChatRequest {
   task: ChatTask;

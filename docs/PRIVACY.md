@@ -16,7 +16,9 @@ We do not ask for or keep names, phone numbers, voter card numbers or locations.
 ## Who processes your question
 
 - **N-ATLaS (primary).** Questions, the retrieved official passages and voice recordings go to N-ATLaS through the OpenAtlas gateway. [TO BE CONFIRMED: the gateway's own retention of requests.]
-- **Fallback model (only if N-ATLaS is unavailable or at capacity).** Your question and the retrieved official passages are sent to **Google**, which runs the fallback model (a Gemma model via the Gemini API). Answers written this way are labelled with the model's name. Voice is never sent to the fallback.
+- **Fallback model (only if N-ATLaS is unavailable or at capacity).** Your question and the retrieved official passages are sent to **Google**, which runs the fallback model (Gemma 4 via the Gemini API). Answers written this way are labelled with the model's name and host. Voice is never sent to the fallback.
+- **Second fallback (only if the first fallback is also unavailable; not configured yet).** Your question and the retrieved passages are sent to the host of the second model (intended: a hosted Meta Llama model) [TO BE CONFIRMED: host name]. Answers are labelled with that model and host.
+- **Checks.** After an answer is written, a model is asked whether the answer addresses your question (yes/no). This sends your question and the draft answer to the same providers listed above.
 - **Speech output.** Answer text is turned into audio by the speech engine named under the audio player (SoroTTS or Meta MMS-TTS, through the OpenAtlas gateway).
 - **Problem reports about N-ATLaS answers.** If you tick the consent box, your question and the answer are also shared with the OpenAtlas correction dataset, used to improve the models.
 

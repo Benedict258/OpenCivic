@@ -36,6 +36,19 @@ describe("approved source library", () => {
     expect(g.some((p) => p.text.includes("downIoadable"))).toBe(false);
   });
 
+  it("gives the whole section when a later chunk of a long section is retrieved (s.13 transfer steps)", async () => {
+    const { AnswerService } = await import("../src/core/pipeline.ts");
+    const { loadGlossary } = await import("../src/core/glossary.ts");
+    const { ModelRouter } = await import("../src/models/router.ts");
+    const svc = new AnswerService(library, loadGlossary("data/glossary.json"), new ModelRouter([]));
+    const r = await svc.ask({ question: "Can I transfer my registration to a new location?", language: "en", detail: "simple", userId: "u" });
+    const s13 = r.citations.find((c) => c.section.startsWith("Section 13 "));
+    expect(s13).toBeDefined();
+    expect(s13!.text).toContain("may apply to the Resident");
+    expect(s13!.text).toContain("not later than 90 days");
+    expect(r.citations.filter((c) => c.section.startsWith("Section 13 ")).length).toBe(1);
+  });
+
   it.runIf(existsSync("sources/raw/electoral-act-2026.nass.pdf"))("raw files still match their recorded SHA-256", () => {
     for (const d of manifest.documents) {
       const hash = createHash("sha256").update(readFileSync(`sources/${d.retrieval.rawFile}`)).digest("hex");

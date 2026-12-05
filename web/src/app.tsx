@@ -252,7 +252,9 @@ function AnswerCard({ result, question, t, headingRef, speechOut }: { result: As
       <p class="answer-text" lang={lang}>{result.text}</p>
       <ul class="notices">
         {result.notices.includes("demo_mode") && <li>{t.demoMode}</li>}
-        {result.notices.includes("fallback_model") && <li>{t.fallback.replace("{model}", result.provenance.model ?? "")}</li>}
+        {result.notices.includes("fallback_model") && (
+          <li>{t.fallback.replace("{model}", [result.provenance.model, result.provenance.host].filter(Boolean).join(", "))}</li>
+        )}
         {result.notices.includes("limited_testing") && <li>{t.limitedTesting}</li>}
         {result.notices.includes("capacity") && <li>{t.capacity}</li>}
       </ul>

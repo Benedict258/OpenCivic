@@ -20,7 +20,7 @@ Priority A: cited by the contested topic or the evaluation gold set. Priority B:
 | 12 | C | - | 4 | | | |
 | 13 | C | - | 11 | | | |
 | 14 | A | gold set, times | 12 | | | |
-| 15 | A | gold set, times | 18 | | | |
+| 15 | A | contested topic, gold set, times | 18 | | | |
 | 16 | A | gold set | 22 | | | |
 | 17 | C | - | 23 | | | |
 | 18 | C | - | 8 | | | |
@@ -74,7 +74,7 @@ A = Electoral Act 2026 section, G = INEC Guidelines page, C = INEC calendar page
 | FAQ-015 | How can I tell if a viral election message is fake? | none | yes | | |
 | FAQ-016 | Where can I find official election information? | A:2, A:28 | yes | | |
 | FAQ-017 | Who is allowed to observe an election? | A:41, A:58, G:10, G:16, G:36, G:37 | no | | |
-| FAQ-018 | What happens if I am in the queue when polls close? | A:59, G:10, G:11, G:15 | no | | |
+| FAQ-018 | What happens if I am in the queue when polls close? | A:59, G:10, G:11, G:15 | yes | | |
 | FAQ-019 | Can I transfer my registration to a new location? | A:13 | no | | |
 | FAQ-020 | Can I vote if I am outside my state? | A:13, A:55, A:56 | yes | | |
 
@@ -83,6 +83,7 @@ A = Electoral Act 2026 section, G = INEC Guidelines page, C = INEC calendar page
 | Topic | Checked against | Checked on | Reviewer agrees with wording? |
 |---|---|---|---|
 | Using a downloadable copy of the voter card | Electoral Act 2026 s.47(1) and s.18(1); INEC Regulations and Guidelines 2026 pp. 8, 10, 11 and 38 (OCR text); INEC election calendar page retrieved 2026-12-04 | 2026-12-05 | |
+| Voters still queuing when the poll closes | Electoral Act 2026 s.59; INEC Regulations and Guidelines 2026 pp. 11 and 15 (OCR text) | 2026-12-05 | |
 
 ## Sign-off
 

@@ -53,3 +53,42 @@ describe("contested topic: downloadable voter card", () => {
     expect(contested.match("How do I collect my PVC?")).toBeNull();
   });
 });
+
+describe("contested topic: queue at close of poll", () => {
+  it.each([
+    ["What happens if I am in the queue when polls close?", "en"],
+    ["Can I still vote if I'm in line at 2:30?", "en"],
+    ["After the close of poll, will people waiting in the queue vote?", "en"],
+    ["Menene zai faru idan ina kan layi lokacin da aka rufe zaɓe?", "ha"],
+    ["Kí ni yóò ṣẹ́lẹ̀ tí mo bá wà lórí ìlà nígbà tí àkókò ìdìbò bá tán?", "yo"],
+    ["Gịnị ka ọ ga-eme ma ọ bụrụ na m nọ n'ahịrị mgbe ebe a na-atụ vootu mechiri?", "ig"],
+  ] as const)("is not answered by a model: %s", async (q, lang) => {
+    const r = await ask(q, lang);
+    expect(r.status).toBe("not_confirmed");
+    expect(r.reason).toBe("contested");
+    expect(r.text).toContain("59");
+    expect(r.text).toContain("11");
+    expect(r.text).toContain("15");
+    expect(r.text).toContain("inecnigeria.org");
+  });
+
+  it("cites Act s.59 and Guidelines pages 11 and 15, with the passages that say each thing", async () => {
+    const r = await ask("What happens if I am in the queue when polls close?");
+    expect(r.citations.map((c) => `${c.documentId}:${c.section.replace(/ \(.*\)$/, "")}`)).toEqual([
+      "electoral-act-2026:Section 59",
+      "inec-regulations-guidelines-2026:Page 11",
+      "inec-regulations-guidelines-2026:Page 15",
+    ]);
+    const flat = (s: string) => s.replace(/\s+/g, " ");
+    expect(flat(r.citations[0]!.text)).toContain("only those already inside the polling unit shall be allowed to vote");
+    expect(flat(r.citations[1]!.text)).toContain("all voters already on the queue by 2:30pm shall be allowed to accredit and vote");
+    expect(flat(r.citations[2]!.text)).toContain("stand behind the last voter on the queue");
+  });
+
+  it.each(["Are there separate queues for men and women?", "What time do polling units open and close?", "Is there a priority queue for persons with disabilities?"])(
+    "does not capture other queue or hours questions: %s",
+    (q) => {
+      expect(contested.match(q)?.topic.id).not.toBe("queue-at-close-of-poll");
+    },
+  );
+});

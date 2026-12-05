@@ -24,6 +24,9 @@ export interface EvalRow extends EvalCase {
   sourceHit: boolean | null;
   top1Hit: boolean | null;
   answerText: string;
+  notices: string[];
+  model: string | null;
+  relevanceCheckedBy?: string;
 }
 
 const LANGUAGES: Language[] = ["en", "ha", "yo", "ig"];
@@ -109,7 +112,20 @@ export async function runEval(service: AnswerService, cases: EvalCase[], options
     const sourceHit = graded ? sections.some((s) => c.expectedSections!.includes(s)) : null;
     const top1Hit = graded ? c.expectedSections!.includes(sections[0]!) : null;
     const statusOk = c.expect.includes(r.status) && (!c.expectReason || c.expectReason === r.reason);
-    rows.push({ ...c, status: r.status, reason: r.reason, sections, provider: r.provenance.provider, pass: statusOk && sourceHit !== false, sourceHit, top1Hit, answerText: r.text });
+    rows.push({
+      ...c,
+      status: r.status,
+      reason: r.reason,
+      sections,
+      provider: r.provenance.provider,
+      model: r.provenance.model,
+      relevanceCheckedBy: r.relevanceCheckedBy,
+      notices: r.notices,
+      pass: statusOk && sourceHit !== false,
+      sourceHit,
+      top1Hit,
+      answerText: r.text,
+    });
   }
   return rows;
 }
@@ -131,18 +147,22 @@ export function report(rows: EvalRow[], meta: { libraryVersion: string; mode: st
     `- Pass: status as expected and, for FAQ questions, at least one cited passage in the gold set (eval/expected.json).`,
     `- Hit@4 / Top-1: share of cited FAQ answers whose citations include / start with a gold passage.`,
     ``,
-    `- Retrieval only: no model text was shown. With a model configured this means the model was unavailable (e.g. HTTP 503); these cases say nothing about answer quality.`,
-    `- Not confirmed is split by reason: no passage found, contested topic, model declined, grounding check rejected the answer.`,
+    `- Non-answer: the question did not get generated text. Contested topics are non-answers by design; "non-answer, excl. contested" leaves them out.`,
+    `- Model unavailable: no provider could write (e.g. HTTP 503). Relevance check unavailable: an answer was written and grounded, but the relevance check could not run, so only passages were shown. Neither says anything about answer quality.`,
     ``,
-    `| Group | Cases | Pass | Answered | Retrieval only | Not confirmed: none found / contested / declined / grounding rejected | Refused | Hit@4 | Top-1 |`,
-    `|---|---|---|---|---|---|---|---|---|`,
+    `| Group | Cases | Pass | Answered | Non-answer | Non-answer, excl. contested | Contested | None found | Model declined | Grounding rejected | Relevance rejected | Model unavailable | Relevance check unavailable | Refused | Hit@4 | Top-1 |`,
+    `|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|`,
   ];
   for (const [g, rs] of [...byGroup.entries()].sort()) {
     const count = (s: string) => rs.filter((r) => r.status === s).length;
     const nc = (reason: string) => rs.filter((r) => r.status === "not_confirmed" && r.reason === reason).length;
+    const relevanceDown = rs.filter((r) => r.status === "retrieval_only" && r.notices.includes("relevance_unavailable")).length;
+    const modelDown = count("retrieval_only") - relevanceDown;
     const graded = rs.filter((r) => r.sourceHit !== null);
+    const nonAnswer = rs.length - count("answered") - count("refused");
+    const contestedN = nc("contested");
     lines.push(
-      `| ${g} | ${rs.length} | ${pct(rs.filter((r) => r.pass).length, rs.length)} | ${count("answered")} | ${count("retrieval_only")} | ${nc("no_passage")} / ${nc("contested")} / ${nc("model_declined")} / ${nc("grounding_failed")} | ${count("refused")} | ${graded.length ? pct(graded.filter((r) => r.sourceHit).length, graded.length) : "n/a"} | ${graded.length ? pct(graded.filter((r) => r.top1Hit).length, graded.length) : "n/a"} |`,
+      `| ${g} | ${rs.length} | ${pct(rs.filter((r) => r.pass).length, rs.length)} | ${count("answered")} | ${pct(nonAnswer, rs.length - count("refused"))} | ${pct(nonAnswer - contestedN, rs.length - count("refused") - contestedN)} | ${contestedN} | ${nc("no_passage")} | ${nc("model_declined")} | ${nc("grounding_failed")} | ${nc("not_relevant")} | ${modelDown} | ${relevanceDown} | ${count("refused")} | ${graded.length ? pct(graded.filter((r) => r.sourceHit).length, graded.length) : "n/a"} | ${graded.length ? pct(graded.filter((r) => r.top1Hit).length, graded.length) : "n/a"} |`,
     );
   }
   const failures = rows.filter((r) => !r.pass);
@@ -163,8 +183,17 @@ export function report(rows: EvalRow[], meta: { libraryVersion: string; mode: st
   if (answered.length) {
     lines.push("", `## Generated answers, for human review (${answered.length})`, "", "Each answer passed the automatic grounding check. Correctness, tone and language quality still need human review (English: source library owner; Hausa, Yoruba, Igbo: native speakers).", "");
     for (const r of answered) {
-      lines.push(`- **[${r.faqId ?? r.group}, ${r.language}]** ${r.question}`, `  - Answer: ${r.answerText.replace(/\s+/g, " ")}`, `  - Cited: ${r.sections.join("; ")} · source in gold set: ${r.sourceHit === null ? "not graded" : r.sourceHit ? "yes" : "no"}`);
+      lines.push(
+        `- **[${r.faqId ?? r.group}, ${r.language}]** ${r.question}`,
+        `  - Answer (${r.model ?? r.provider}; relevance checked by ${r.relevanceCheckedBy ?? "n/a"}): ${r.answerText.replace(/\s+/g, " ")}`,
+        `  - Cited: ${r.sections.join("; ")} · source in gold set: ${r.sourceHit === null ? "not graded" : r.sourceHit ? "yes" : "no"}`,
+      );
     }
+  }
+  const rejected = rows.filter((r) => r.reason === "not_relevant");
+  if (rejected.length) {
+    lines.push("", `## Rejected by the relevance check (${rejected.length})`, "", "Grounded in the cited passages but judged not to answer the question; shown to the user as \"not confirmed\" with the related passages.", "");
+    for (const r of rejected) lines.push(`- [${r.faqId ?? r.group}, ${r.language}] ${r.question}`);
   }
   return lines.join("\n");
 }

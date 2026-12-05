@@ -19,7 +19,7 @@
     "FAQ-015": { "accept": [], "allowNotConfirmed": true },
     "FAQ-016": { "accept": ["A:2", "A:28"], "allowNotConfirmed": true },
     "FAQ-017": { "accept": ["A:41", "A:58", "G:10", "G:16", "G:36", "G:37"] },
-    "FAQ-018": { "accept": ["A:59", "G:10", "G:11", "G:15"] },
+    "FAQ-018": { "accept": ["A:59", "G:10", "G:11", "G:15"], "allowNotConfirmed": true, "_note": "Contested topic (data/contested.json): the expected response is 'not confirmed' with Act s.59 and Guidelines pp. 11 and 15 shown." },
     "FAQ-019": { "accept": ["A:13"] },
     "FAQ-020": { "accept": ["A:13", "A:55", "A:56"], "allowNotConfirmed": true }
   },
