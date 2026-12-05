@@ -17,7 +17,22 @@ export class OpenAICompatibleProvider implements ModelProvider {
   private readonly timeoutMs: number;
   private readonly retryDelayMs: number;
 
-  constructor(options: { apiKey: string; model: string; baseURL: string; host: string; fetch?: typeof fetch; timeoutMs?: number; retryDelayMs?: number }) {
+  private readonly extraBody: Record<string, unknown>;
+  private readonly hostFromResponse: boolean;
+
+  constructor(options: {
+    apiKey: string;
+    model: string;
+    baseURL: string;
+    host: string;
+    fetch?: typeof fetch;
+    timeoutMs?: number;
+    retryDelayMs?: number;
+    /** Extra request fields for a host (e.g. OpenRouter's `reasoning: { exclude: true }`). */
+    extraBody?: Record<string, unknown>;
+    /** Append the upstream provider the host reports in its response (OpenRouter's `provider` field) to the label. */
+    hostFromResponse?: boolean;
+  }) {
     if (!options.apiKey || !options.model || !options.baseURL) throw new Error("Second fallback needs API key, model and base URL");
     this.apiKey = options.apiKey;
     this.model = options.model;
@@ -26,6 +41,8 @@ export class OpenAICompatibleProvider implements ModelProvider {
     this.fetchImpl = options.fetch ?? fetch;
     this.timeoutMs = options.timeoutMs ?? 60_000;
     this.retryDelayMs = options.retryDelayMs ?? 2000;
+    this.extraBody = options.extraBody ?? {};
+    this.hostFromResponse = options.hostFromResponse ?? false;
   }
 
   async chat(req: ChatRequest): Promise<ChatResult> {
@@ -37,6 +54,7 @@ export class OpenAICompatibleProvider implements ModelProvider {
       ],
       temperature: 0.1,
       max_tokens: req.maxTokens ?? 512,
+      ...this.extraBody,
     };
     let res = await this.post(body);
     if (res.status === 503 || res.status === 429) {
@@ -44,15 +62,30 @@ export class OpenAICompatibleProvider implements ModelProvider {
       res = await this.post(body);
     }
     if (!res.ok) {
-      console.error(`Second fallback request failed: HTTP ${res.status}`);
+      // Log the status and the host's short reason (e.g. "temporarily rate-limited upstream"), never the request.
+      let reason = "";
+      try {
+        const err = (await res.json()) as { error?: { message?: string; metadata?: { raw?: unknown } } };
+        reason = String(err.error?.metadata?.raw ?? err.error?.message ?? "").slice(0, 120);
+      } catch {
+        /* no JSON body */
+      }
+      console.error(`Second fallback request failed: HTTP ${res.status}${reason ? ` (${reason})` : ""}`);
       throw new ProviderUnavailableError("fallback", new Error(`HTTP ${res.status}`));
     }
-    const data = (await res.json()) as { choices?: Array<{ message?: { content?: string | null }; finish_reason?: string }> };
+    const data = (await res.json()) as {
+      provider?: string;
+      choices?: Array<{ message?: { content?: string | null; reasoning?: string | null }; finish_reason?: string }>;
+    };
     const choice = data.choices?.[0];
-    // Strip any reasoning a model emits inline, so it is never shown as an answer.
+    // Only `content` is used: a separate `reasoning` field is ignored, and inline <think> blocks are stripped, so model
+    // reasoning is never shown as an answer.
     const text = (choice?.message?.content ?? "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
-    if (!text || choice?.finish_reason === "content_filter") throw new ProviderUnavailableError("fallback", new Error("empty or filtered reply"));
-    return { text, provenance: this.provenance() };
+    if (!text || choice?.finish_reason === "content_filter") {
+      console.error(`Second fallback unavailable [${req.task}]: empty or filtered reply (finish_reason ${choice?.finish_reason ?? "none"})`);
+      throw new ProviderUnavailableError("fallback", new Error("empty or filtered reply"));
+    }
+    return { text, provenance: this.provenance(this.hostFromResponse ? data.provider : undefined) };
   }
 
   private async post(body: unknown): Promise<Response> {
@@ -73,10 +106,13 @@ export class OpenAICompatibleProvider implements ModelProvider {
         clearTimeout(timer);
       }
     }
+    const cause = lastError as { name?: string; cause?: { code?: string } } | undefined;
+    console.error(`Second fallback unavailable: connection failed (${cause?.cause?.code ?? cause?.name ?? "unknown"})`);
     throw new ProviderUnavailableError("fallback", lastError);
   }
 
-  private provenance(): Provenance {
-    return { provider: "fallback", model: this.model, host: this.host, attribution: null, natlas: false };
+  private provenance(upstream?: string): Provenance {
+    const host = upstream ? `${this.host} / ${upstream}` : this.host;
+    return { provider: "fallback", model: this.model, host, attribution: null, natlas: false };
   }
 }

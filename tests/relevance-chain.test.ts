@@ -128,6 +128,33 @@ describe("OpenAI-compatible provider (second fallback slot, e.g. hosted Meta Lla
     expect((await make(impl).chat(req)).text).toBe("At 8.30 [P1]");
   });
 
+  it("OpenRouter profile: excludes reasoning, ignores a reasoning field, and labels the upstream provider", async () => {
+    const { impl, calls } = fake(() => ({
+      status: 200,
+      json: { provider: "Google AI Studio", choices: [{ message: { content: "At 8.30 [P1]", reasoning: "internal thoughts" }, finish_reason: "stop" }] },
+    }));
+    const p = new OpenAICompatibleProvider({
+      apiKey: "k",
+      model: "google/gemma-4-31b-it:free",
+      baseURL: "https://openrouter.ai/api/v1",
+      host: "OpenRouter",
+      extraBody: { reasoning: { exclude: true } },
+      hostFromResponse: true,
+      fetch: impl,
+      retryDelayMs: 0,
+    });
+    const r = await p.chat(req);
+    expect(r.text).toBe("At 8.30 [P1]");
+    expect(r.provenance).toEqual({ provider: "fallback", model: "google/gemma-4-31b-it:free", host: "OpenRouter / Google AI Studio", attribution: null, natlas: false });
+    expect(calls[0]!.url).toBe("https://openrouter.ai/api/v1/chat/completions");
+    expect(calls[0]!.body.reasoning).toEqual({ exclude: true });
+  });
+
+  it("treats an upstream rate limit (429, seen live on the free variant) as unavailable", async () => {
+    const { impl } = fake(() => ({ status: 429, json: { error: { message: "Provider returned error", metadata: { raw: "temporarily rate-limited upstream" } } } }));
+    await expect(make(impl).chat(req)).rejects.toBeInstanceOf(ProviderUnavailableError);
+  });
+
   it("retries once on 503, then reports unavailable", async () => {
     let n = 0;
     const { impl } = fake(() => (++n, { status: 503 }));

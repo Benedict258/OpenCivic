@@ -24,7 +24,8 @@ export class OpenAtlasProvider implements ModelProvider {
   constructor(options: { apiKey: string; baseURL?: string; timeoutMs?: number }) {
     this.client = new OpenAtlas({
       apiKey: options.apiKey,
-      baseURL: options.baseURL || undefined,
+      // The SDK adds "/v1/..." itself; a base URL that already ends in /v1 produced HTTP 404 (seen 2026-12-05).
+      baseURL: options.baseURL ? options.baseURL.replace(/\/+$/, "").replace(/\/v1$/, "") : undefined,
       timeoutMs: options.timeoutMs ?? 120_000,
       maxRetries: 1,
       normalize: true,
@@ -96,6 +97,10 @@ export class OpenAtlasProvider implements ModelProvider {
   }
 }
 
-function natlas(model: string, attribution: string): Provenance {
-  return { provider: "openatlas", model, host: "OpenAtlas gateway", attribution, natlas: true };
+/** The N-ATLaS terms require this credit wherever N-ATLaS output appears. */
+export const NATLAS_ATTRIBUTION = "Powered by Awarri";
+
+function natlas(model: string, attribution: string | undefined): Provenance {
+  // A self-hosted gateway returned no attribution (seen 2026-12-05); the required credit is never dropped.
+  return { provider: "openatlas", model, host: "OpenAtlas gateway", attribution: attribution || NATLAS_ATTRIBUTION, natlas: true };
 }

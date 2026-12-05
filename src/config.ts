@@ -18,8 +18,10 @@ const EnvSchema = z.object({
   FALLBACK2_MODEL: z.string().default(""),
   FALLBACK2_API_KEY: z.string().default(""),
   FALLBACK2_BASE_URL: z.string().default(""),
-  /** Shown with answers, e.g. "Meta Llama API" or "Groq". */
+  /** Shown with answers, e.g. "OpenRouter" (the upstream provider is appended from OpenRouter's response). */
   FALLBACK2_HOST: z.string().default(""),
+  /** OpenRouter key, used when FALLBACK2_PROVIDER=openrouter and FALLBACK2_API_KEY is empty. */
+  OPENROUTER_API_KEY: z.string().default(""),
   PORT: z.coerce.number().int().default(8787),
   HOST: z.string().default("127.0.0.1"),
   SESSION_HASH_SECRET: z.string().default(""),

@@ -32,9 +32,28 @@ export function createRouter(config: Config): ModelRouter {
   return new ModelRouter(chain);
 }
 
-/** Second fallback slot: tried when N-ATLaS and the first fallback are unavailable. */
+/**
+ * Second fallback slot: tried when N-ATLaS and the first fallback are unavailable. Hosts are profiles of one
+ * OpenAI-compatible provider, so another host can be swapped in by configuration.
+ */
 function createSecondFallback(config: Config): ModelProvider | null {
   switch (config.FALLBACK2_PROVIDER) {
+    case "openrouter": {
+      const apiKey = config.FALLBACK2_API_KEY || config.OPENROUTER_API_KEY;
+      if (!apiKey || !config.FALLBACK2_MODEL) {
+        console.warn("FALLBACK2_PROVIDER=openrouter needs OPENROUTER_API_KEY (or FALLBACK2_API_KEY) and FALLBACK2_MODEL; continuing without it.");
+        return null;
+      }
+      return new OpenAICompatibleProvider({
+        apiKey,
+        model: config.FALLBACK2_MODEL,
+        baseURL: config.FALLBACK2_BASE_URL || "https://openrouter.ai/api/v1",
+        host: config.FALLBACK2_HOST || "OpenRouter",
+        // Do not return reasoning; the provider also ignores any `reasoning` field and <think> blocks.
+        extraBody: { reasoning: { exclude: true } },
+        hostFromResponse: true,
+      });
+    }
     case "llama":
     case "openai-compatible":
       if (!config.FALLBACK2_API_KEY || !config.FALLBACK2_MODEL || !config.FALLBACK2_BASE_URL) {

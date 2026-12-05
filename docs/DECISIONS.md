@@ -149,6 +149,22 @@ The router tries providers in order and moves on only when one is unavailable or
 
 **Safety.** Partial answers still pass the grounding check (citations, numbers) and the relevance check before being shown.
 
+## D-020 · Second fallback: Gemma 4 31B via OpenRouter
+**Status:** Accepted (Benedict, 2026-12-05)
+
+**Decision.** The second slot of the provider chain is OpenRouter (`FALLBACK2_PROVIDER=openrouter`) with `google/gemma-4-31b-it:free` (exact ID from OpenRouter's model list, 2026-12-05). It is a host profile of the generic OpenAI-compatible provider, so another host can be swapped in by configuration. The key is read from `OPENROUTER_API_KEY`. Reasoning is excluded (`reasoning: { exclude: true }`), and any `reasoning` field or `<think>` block is ignored. The label is "OpenRouter / <upstream provider>" from OpenRouter's response.
+
+**Facts checked 2026-12-05.** OpenRouter lists one provider for this model: Google AI Studio. Free variants: 20 requests/minute and 50/day (1,000/day after buying at least 10 credits). The key is on the free tier.
+
+**Live result.** Every call to the free variant returned HTTP 429, "temporarily rate-limited upstream" (Google AI Studio's shared free pool); our own daily counter stayed at 0 of 50. The chain mechanics work (it falls through to passages only), but this fallback depends on the same Google capacity as the first one, so it adds little resilience while Google is overloaded.
+
+**Options (decision pending).** Use the paid variant `google/gemma-4-31b-it` through OpenRouter with routing that avoids Google (OpenRouter lists other providers for it); or buy 10 OpenRouter credits (raises the daily cap, but not Google's upstream limit); or put the Google fallback on a paid Gemini API project.
+
+## D-021 · N-ATLaS gateway: base URL and attribution
+**Status:** Accepted (2026-12-05)
+
+A connectivity check against the self-hosted gateway found: (1) a base URL ending in `/v1` produced HTTP 404, because the SDK adds `/v1/...` itself; the provider now strips a trailing `/v1`. (2) The gateway returns no `attribution`, so the required "Powered by Awarri" credit would have disappeared; the provider now always sets it for N-ATLaS output. Both are covered by tests. One chat call succeeded (model `n-atlas-llm`, 9.3 s). Full N-ATLaS tests wait for Benedict's go-ahead.
+
 ## D-016 · Re-checking sources for changes
 **Status:** Accepted (2026-12-05)
 

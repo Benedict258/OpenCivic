@@ -149,3 +149,19 @@ Every change to this repository, and why. Newest entries at the bottom. Architec
 **Citation parsing (found in run 5).** Grounding rejections rose to 14 after the partial-answer change. Replays showed two causes: (1) citation forms the parser did not accept, `[P1, P2, P3, P4]` and `[P2(2)]`, so answers looked uncited and the subsection "2" was treated as an invented number; (2) declines written in prose without the marker or any citation. The parser now accepts multi- and subsection citations and ignores numbers inside citation brackets (an invented number in the answer text is still rejected). Uncited replies are counted as declines (`model_declined`), never shown. Rejected results now carry `diagnostics` (grounding problems) for evaluation; users do not see them.
 
 **Tests**: 111 passing.
+
+---
+
+## 2026-12-05 · Phase 6: OpenRouter fallback, N-ATLaS connectivity, API contract
+
+**Decisions applied (Benedict, 2026-12-05)**
+- Second fallback: OpenRouter, `google/gemma-4-31b-it:free` (D-020). `openai-compatible.ts` gained host profiles (`extraBody`, upstream provider in the label, logged reasons for failures); `factory.ts` adds `openrouter`; `config.ts` reads `OPENROUTER_API_KEY`; `.env.example` documents it (no values). Non-secret settings `FALLBACK2_PROVIDER` and `FALLBACK2_MODEL` added to `.env`.
+- Privacy note (`docs/PRIVACY.md`): OpenRouter and its upstream provider, the free-tier limit, and the data terms of both fallbacks (Google Gemini API Unpaid Services; OpenRouter privacy policy), with the decision pending on free vs paid tiers.
+- API contract `docs/API.md` (version 1) for the UI work. `web/` was not modified.
+- Hausa answers from run 6 in `docs/reviews/hausa-answers-run6.md` for Benedict's review.
+
+**Found and fixed**
+- N-ATLaS: base URL ending in `/v1` gave HTTP 404 (SDK adds `/v1`); gateway omits the required attribution. Both fixed in `openatlas.ts`, tested (D-021).
+- OpenRouter free variant: rate-limited upstream by Google AI Studio on every live call (D-020).
+
+**Tests**: 115 passing.
