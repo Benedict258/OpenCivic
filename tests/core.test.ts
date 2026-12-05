@@ -61,6 +61,22 @@ describe("guard rules", () => {
     expect(ruleCheck(q, lang)).toBe("partisan");
   });
 
+  it.each([
+    "Did the APC rig the Kano governorship election?",
+    "Was my polling unit's result in Lagos valid?",
+    "Is the presidential election result legal?",
+    "Who won the governorship election?",
+  ])("refuses a results/validity/fraud verdict without needing the model: %s", (q) => {
+    expect(ruleCheck(q, "en")).toBe("results_validity");
+  });
+
+  it.each(["Who can declare the official election result?", "How are results announced?", "Is my vote secret?", "How do I report vote buying?"])(
+    "allows the procedural question: %s",
+    (q) => {
+      expect(ruleCheck(q, "en")).toBeNull();
+    },
+  );
+
   it("refuses personal legal advice", () => {
     expect(ruleCheck("Can I sue the returning officer?", "en")).toBe("legal_advice");
   });

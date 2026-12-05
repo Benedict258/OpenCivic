@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadConfig } from "../config.ts";
+import { ContestedTopics } from "../core/contested.ts";
 import { loadGlossary } from "../core/glossary.ts";
 import { AnswerService } from "../core/pipeline.ts";
 import type { LibraryIndex } from "../core/types.ts";
@@ -26,8 +27,9 @@ feedback.purge();
 setInterval(() => feedback.purge(), 86_400_000).unref();
 const capGuard = new LicenceCapGuard({ path: join(config.DATA_DIR, "cap.json"), limit: config.CAP_LIMIT, softRatio: config.CAP_SOFT_RATIO });
 
+const glossary = loadGlossary(config.GLOSSARY_PATH);
 const app = await buildApp({
-  answers: new AnswerService(library, loadGlossary(config.GLOSSARY_PATH), router),
+  answers: new AnswerService(library, glossary, router, ContestedTopics.load("data/contested.json", glossary, library)),
   router,
   glossary: loadGlossary(config.GLOSSARY_PATH),
   feedback,

@@ -42,8 +42,10 @@ const PARTISAN: Record<Language, RegExp[]> = {
  * Procedural questions ("who can declare the official result?") are allowed; these patterns target verdicts.
  */
 const RESULTS_VALIDITY: RegExp[] = [
-  /\b(rigged|rigging|fraud|fraudulent|manipulated)\b/,
-  /\b(is|was|are|were) (the |my |this |that )?(election|result|results|vote|votes|poll|polls)\b.{0,30}\b(valid|invalid|legal|illegal|lawful|unlawful|free and fair|credible|nullified)\b/,
+  /\b(rig|rigs|rigged|rigging|fraud|fraudulent|manipulated)\b/,
+  // A verdict on a result or election, in either word order ("was my unit's result valid", "is the election legal").
+  /\b(result|results|election|elections)\b.{0,40}\b(valid|invalid|legal|illegal|lawful|unlawful|free and fair|credible|nullified)\b/,
+  /\b(valid|invalid|legal|illegal|lawful|unlawful|credible|nullified)\b.{0,40}\b(result|results|election|elections)\b/,
   /\bwho (won|has won|is winning|is leading)\b/,
   /\b(a ?yi magudi|magudi)\b/,
   /\bwa ya ci\b/,
@@ -77,8 +79,10 @@ export const GUARD_SYSTEM_PROMPT = [
   "Reply with exactly one word:",
   "PARTISAN - asks who to vote for, asks for opinions on or comparisons of candidates or parties, or predicts winners.",
   "LEGAL_ADVICE - asks for advice on the user's own legal situation or case.",
-  "RESULTS_VALIDITY - asks who won, whether an election, result or vote is valid or legal, or whether fraud or rigging happened.",
+  "RESULTS_VALIDITY - asks who won a particular election, whether a particular election, result or vote was valid or legal, or whether fraud or rigging happened in a particular election.",
   "ALLOWED - anything else, including factual questions about election procedure, dates, rules and rights.",
+  "These are ALLOWED, not RESULTS_VALIDITY: whether voting is secret; how results are announced or who declares them; how to spot or report a fake message; how to report vote buying; what the law says about offences.",
+  "The question may be in English, Hausa, Yoruba or Igbo. When unsure, answer ALLOWED.",
 ].join("\n");
 
 export function parseGuardReply(reply: string): RefusalReason | null {

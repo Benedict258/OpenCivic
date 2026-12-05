@@ -6,7 +6,7 @@
     "FAQ-002": { "accept": ["A:10", "A:12"], "allowNotConfirmed": true },
     "FAQ-003": { "accept": ["A:16", "A:18"], "allowNotConfirmed": true },
     "FAQ-004": { "accept": ["A:18"] },
-    "FAQ-005": { "accept": ["A:47", "A:18", "G:8", "G:10", "G:11", "C:Election Day Directives & Polling Information"] },
+    "FAQ-005": { "accept": ["A:47", "A:18", "G:8", "G:10", "G:11", "C:Election Day Directives & Polling Information"], "allowNotConfirmed": true, "_note": "Contested topic (data/contested.json): the expected response is 'not confirmed' with both sources shown." },
     "FAQ-006": { "accept": ["A:45", "G:10", "G:11", "C:Election Day Directives & Polling Information"] },
     "FAQ-007": { "accept": ["A:40", "A:44", "A:56"], "allowNotConfirmed": true },
     "FAQ-008": { "accept": ["A:50", "A:126", "A:130", "A:146", "G:15"] },

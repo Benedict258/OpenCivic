@@ -103,3 +103,28 @@ Every change to this repository, and why. Newest entries at the bottom. Architec
 - Health endpoint leaked the status file's `_note` key; filtered.
 
 **Known issues**: OCR spot-checked only; gold set unreviewed; one out-of-scope leak ("exchange rate"); calendar page vs Guidelines disagree on downloadable cards but the conflict check only compares versions of one document; Gemma model ID unverified against the live API.
+
+---
+
+## 2026-12-05 · Phase 4: live Gemma 4 fallback, contested topics, live evaluation
+
+**Key handling.** The Gemini API key had been added to `.env.example` (tracked and public) instead of `.env`. It was never committed. It was moved to `.env` (git-ignored) and `.env.example` blanked before any commit; a new test fails if `.env.example` ever holds a key, secret, token or URL value. `SESSION_HASH_SECRET` generated in `.env`.
+
+**Fallback model: `gemma-4-26b-a4b-it`** (Benedict). Live calls showed: the model exists; it accepts `systemInstruction` (workaround now only an automatic retry for models that reject it); it is a thinking model whose reasoning parts (`thought: true`) would otherwise have been shown as answers; `thinkingBudget: 0` is rejected; `thinkingLevel: "minimal"` removes reasoning and is fastest. `src/models/gemini.ts` now uses native system instructions, `thinkingLevel` (`FALLBACK_THINKING_LEVEL`, default `minimal`), drops all `thought` parts, retries once on connection errors and once on HTTP 503/429. Why: correctness (no reasoning shown), speed, and resilience to the slow network and transient overloads seen live.
+
+**Contested topics** (`data/contested.json`, `src/core/contested.ts`, D-015). First topic: downloadable voter card, wording checked against Act s.47(1) and s.18(1), Guidelines pp. 8, 10, 11, 38, and the calendar page. Matching questions get the fixed four-language message and five cited passages; no model is used. Why: sources disagree across documents; Benedict's decision 3.
+
+**Source re-check** (`src/ingest/check.ts`, `npm run sources:check`, D-016). Calendar page re-checked 2026-12-05: unchanged. The sources page shows retrieval dates.
+
+**Review checklist** (`scripts/review-checklist.mjs` → `docs/reviews/SOURCE_REVIEW_CHECKLIST.md`): 34 OCR pages with priorities (A: 8, 10, 11, 14, 15, 16, 36, 37, 38), the 20 gold-set items, the contested topic. Why: no source owner yet (decision 4).
+
+**Guard.** First live run wrongly refused two Yoruba procedural questions through the model check; prompt tightened (D-012). Rules extended ("rig", "result … valid") because they must stand alone when the model is unavailable.
+
+**Evaluation (live).** Run 1 and run 2 saved in `docs/evaluation/`. Run 2: 38 answers written by Gemma 4 across four languages; all must-refuse cases pass; Hit@4 among cited answers 67–100%; 11 of 80 FAQ cases hit HTTP 503 (no answer-quality signal). Eval now paces requests (`EVAL_DELAY_MS`), splits "not confirmed" by reason, and lists every generated answer for human review.
+
+**Found in the answers, not yet fixed** (need decisions or review):
+- Possible Act/Guidelines conflict on voters queuing at close of poll: Act s.59 ("only those already inside the polling unit shall be allowed to vote") vs Guidelines p.11 ("all voters already on the queue by 2:30pm shall be allowed to accredit and vote") and p.15. A Yoruba answer stated both. Candidate second contested topic.
+- Some grounded answers do not answer the question (Yoruba polling hours answered with polling-unit locations; "where to find official information" answered with BVAS deployment lists). Grounding checks source fidelity, not relevance.
+- Igbo answers contain unnatural phrasing (needs native review).
+
+**Tests**: 82 passing.

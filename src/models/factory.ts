@@ -35,7 +35,12 @@ function createFallback(config: Config): ModelProvider | null {
         console.warn("FALLBACK_PROVIDER=gemini needs FALLBACK_API_KEY and FALLBACK_MODEL; continuing without a fallback.");
         return null;
       }
-      return new GeminiProvider({ apiKey: config.FALLBACK_API_KEY, model: config.FALLBACK_MODEL, baseURL: config.FALLBACK_BASE_URL });
+      return new GeminiProvider({
+        apiKey: config.FALLBACK_API_KEY,
+        model: config.FALLBACK_MODEL,
+        baseURL: config.FALLBACK_BASE_URL,
+        thinkingLevel: config.FALLBACK_THINKING_LEVEL,
+      });
     default:
       console.warn(`Unknown FALLBACK_PROVIDER "${config.FALLBACK_PROVIDER}"; continuing without a fallback.`);
       return null;

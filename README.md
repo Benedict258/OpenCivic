@@ -22,7 +22,7 @@ npm start                   # http://127.0.0.1:8787
 
 **Models.** The demo and submission run on the real source library and a real model:
 - **N-ATLaS (primary):** set `OPENATLAS_API_KEY` and `OPENATLAS_BASE_URL` in `.env`. The base URL is temporary and stays out of the code.
-- **Fallback (Gemma via the Gemini API):** set `FALLBACK_PROVIDER=gemini`, `FALLBACK_MODEL` and `FALLBACK_API_KEY`. When it is used, questions and the retrieved passages go to Google; answers are labelled with the model's name.
+- **Fallback (Gemma 4 via the Gemini API):** set `FALLBACK_PROVIDER=gemini`, `FALLBACK_MODEL=gemma-4-26b-a4b-it` and `FALLBACK_API_KEY` **in `.env` only** (`.env.example` is public). When it is used, questions and the retrieved passages go to Google; answers are labelled with the model's name.
 - **No model available:** with `MODEL_MODE=auto` the app runs **retrieval-only**: it shows the matching official passages and writes no text of its own.
 - **`MODEL_MODE=mock` is for automated tests only.** It returns canned extractive answers labelled "Test mode" and must not be used for demos or the submission.
 
@@ -38,20 +38,20 @@ npm run eval                # evaluation report into var/eval/ (uses MODEL_MODE)
 
 The evaluation uses the hackathon's `voter_info_faq_multilingual.csv` (20 questions × English, Hausa, Yoruba, Igbo) graded against a gold set of correct sources (`eval/expected.json`), plus partisan, personal-data, legal-advice, results/validity and out-of-scope cases (`eval/cases.json`).
 
-**Latest results** (retrieval-only, no model yet; full report in `docs/evaluation/2026-12-04-retrieval-only.md`):
+**Latest results: Gemma 4 fallback, live** (5 December 2026; full report with every generated answer in `docs/evaluation/2026-12-05-gemma4-live-run2.md`). N-ATLaS has not been evaluated yet (endpoint not ready).
 
-| Language | Correct source in citations (Hit@4) | Correct source first (Top-1) |
-|---|---|---|
-| English | 89% | 63% |
-| Hausa | 76% | 71% |
-| Yoruba | 75% | 69% |
-| Igbo | 81% | 75% |
+| Language (20 FAQ each) | Answered | Not confirmed (none found / contested / model declined / grounding rejected) | Model unavailable (HTTP 503) | Correct source cited (Hit@4) | Correct source first (Top-1) |
+|---|---|---|---|---|---|
+| English | 8 | 1 / 1 / 3 / 1 | 6 | 93% | 71% |
+| Hausa | 10 | 1 / 1 / 8 / 0 | 0 | 100% | 90% |
+| Yoruba | 10 | 1 / 1 / 5 / 1 | 2 | 67% | 67% |
+| Igbo | 10 | 0 / 1 / 4 / 2 | 3 | 85% | 77% |
 
-All 19 refusal cases (partisan, personal data, legal advice, results/validity) pass. Answer quality with N-ATLaS and the fallback has not been measured yet. The gold set and the Hausa/Yoruba/Igbo questions have not been reviewed by the source library owner or native speakers.
+All 15 must-refuse cases pass (partisan, personal data, legal advice, results/validity/fraud). **These are not reviewed accuracy results:** source scores are measured against an unreviewed gold set, grounding only proves an answer comes from its cited passage (not that it answers the question well), and the generated Hausa, Yoruba and Igbo text has not been reviewed by native speakers. Earlier runs: `docs/evaluation/`.
 
 ## Sources
 
-Three official documents, downloaded once, with URL, retrieval time and SHA-256 recorded in `sources/README.md`: the Electoral Act 2026 (gazette), INEC's Regulations and Guidelines for the Conduct of Elections 2026 (scanned; OCR text, flagged as such in answers), and INEC's Full Election Calendar & Timetable page.
+Three official documents, downloaded once, with URL, retrieval time and SHA-256 recorded in `sources/README.md`: the Electoral Act 2026 (gazette), INEC's Regulations and Guidelines for the Conduct of Elections 2026 (scanned; OCR text, flagged as such in answers), and INEC's Full Election Calendar & Timetable page (retrieved 4 December 2026). `npm run sources:check` re-checks them for changes. Review status of the OCR text and the evaluation gold set: `docs/reviews/SOURCE_REVIEW_CHECKLIST.md` (not reviewed yet).
 
 ## How it works
 
@@ -60,6 +60,7 @@ question (text, or speech → transcript the user can correct)
   → personal-data screen            refuse; nothing is sent or stored
   → partisan / legal-advice guard   rules, then a model check
   → retrieval                       BM25 + multilingual glossary + English restatement
+  → contested topics                sources disagree (e.g. downloadable voter card) → say what each says, "confirm with INEC"
   → conflict check                  different versions disagree → show both, "not confirmed"
   → licence-cap guard               keeps N-ATLaS within 1,000 users / 30 days
   → answer from passages only       N-ATLaS via the OpenAtlas SDK, or Gemma fallback, or retrieval-only

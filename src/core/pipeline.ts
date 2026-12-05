@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NoModelAvailableError, type ModelRouter } from "../models/router.ts";
 import { RESTATE_SYSTEM_PROMPT, checkGrounding, composeSystemPrompt, labelPassages } from "./compose.ts";
+import type { ContestedTopics } from "./contested.ts";
 import { expandQuery, type Glossary } from "./glossary.ts";
 import { GUARD_SYSTEM_PROMPT, parseGuardReply, ruleCheck } from "./guard.ts";
 import { message } from "./messages.ts";
@@ -27,11 +28,14 @@ export class AnswerService {
   private readonly router: ModelRouter;
   private readonly index: Bm25Index;
 
-  constructor(library: LibraryIndex, glossary: Glossary, router: ModelRouter) {
+  private readonly contested: ContestedTopics | null;
+
+  constructor(library: LibraryIndex, glossary: Glossary, router: ModelRouter, contested: ContestedTopics | null = null) {
     this.library = library;
     this.glossary = glossary;
     this.router = router;
     this.index = new Bm25Index(library.passages);
+    this.contested = contested;
   }
 
   async ask(input: AskInput): Promise<AskResult> {
@@ -54,7 +58,21 @@ export class AnswerService {
       return { ...base, status: "refused", reason: modelReason, text: message(language, modelReason), citations: [], provenance: NO_PROVENANCE, notices: [] };
     }
 
-    // 3. Retrieval: original question + glossary expansions + English restatement (when a model is available).
+    // 3. Hand-curated contested topics: the sources disagree, so say what each says and point to INEC.
+    const contested = this.contested?.match(question);
+    if (contested) {
+      return {
+        ...base,
+        status: "not_confirmed",
+        reason: "contested",
+        text: contested.topic.message[language],
+        citations: this.cite(contested.passages.map((p) => p.id)),
+        provenance: NO_PROVENANCE,
+        notices: [...this.languageNotices(language), "contested"],
+      };
+    }
+
+    // 4. Retrieval: original question + glossary expansions + English restatement (when a model is available).
     const { expansions, specificTermIds } = expandQuery(this.glossary, question);
     const restated = language === "en" ? "" : await this.restate(question, input);
     // A non-English question is only searchable through an English bridge: a model restatement or a specific

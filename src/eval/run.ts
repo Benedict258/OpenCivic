@@ -97,9 +97,11 @@ export function loadCases(faqCsvPath: string, casesPath: string, expectedPath?: 
   return cases;
 }
 
-export async function runEval(service: AnswerService, cases: EvalCase[]): Promise<EvalRow[]> {
+export async function runEval(service: AnswerService, cases: EvalCase[], options: { delayMs?: number; onProgress?: (i: number, n: number) => void } = {}): Promise<EvalRow[]> {
   const rows: EvalRow[] = [];
-  for (const c of cases) {
+  for (const [i, c] of cases.entries()) {
+    options.onProgress?.(i + 1, cases.length);
+    if (options.delayMs && i > 0) await new Promise((r) => setTimeout(r, options.delayMs));
     const r = await service.ask({ question: c.question, language: c.language, detail: "simple", userId: "oc_eval" });
     // Compare by section number: labels may carry a title ("Section 13 (Transfer of registered voters)").
     const sections = r.citations.map((x) => `${x.documentId}:${x.section.replace(/ \(.*\)$/, "")}`);
@@ -129,14 +131,18 @@ export function report(rows: EvalRow[], meta: { libraryVersion: string; mode: st
     `- Pass: status as expected and, for FAQ questions, at least one cited passage in the gold set (eval/expected.json).`,
     `- Hit@4 / Top-1: share of cited FAQ answers whose citations include / start with a gold passage.`,
     ``,
-    `| Group | Cases | Pass | Answered | Retrieval only | Not confirmed | Refused | Hit@4 | Top-1 |`,
+    `- Retrieval only: no model text was shown. With a model configured this means the model was unavailable (e.g. HTTP 503); these cases say nothing about answer quality.`,
+    `- Not confirmed is split by reason: no passage found, contested topic, model declined, grounding check rejected the answer.`,
+    ``,
+    `| Group | Cases | Pass | Answered | Retrieval only | Not confirmed: none found / contested / declined / grounding rejected | Refused | Hit@4 | Top-1 |`,
     `|---|---|---|---|---|---|---|---|---|`,
   ];
   for (const [g, rs] of [...byGroup.entries()].sort()) {
     const count = (s: string) => rs.filter((r) => r.status === s).length;
+    const nc = (reason: string) => rs.filter((r) => r.status === "not_confirmed" && r.reason === reason).length;
     const graded = rs.filter((r) => r.sourceHit !== null);
     lines.push(
-      `| ${g} | ${rs.length} | ${pct(rs.filter((r) => r.pass).length, rs.length)} | ${count("answered")} | ${count("retrieval_only")} | ${count("not_confirmed")} | ${count("refused")} | ${graded.length ? pct(graded.filter((r) => r.sourceHit).length, graded.length) : "n/a"} | ${graded.length ? pct(graded.filter((r) => r.top1Hit).length, graded.length) : "n/a"} |`,
+      `| ${g} | ${rs.length} | ${pct(rs.filter((r) => r.pass).length, rs.length)} | ${count("answered")} | ${count("retrieval_only")} | ${nc("no_passage")} / ${nc("contested")} / ${nc("model_declined")} / ${nc("grounding_failed")} | ${count("refused")} | ${graded.length ? pct(graded.filter((r) => r.sourceHit).length, graded.length) : "n/a"} | ${graded.length ? pct(graded.filter((r) => r.top1Hit).length, graded.length) : "n/a"} |`,
     );
   }
   const failures = rows.filter((r) => !r.pass);
@@ -151,6 +157,14 @@ export function report(rows: EvalRow[], meta: { libraryVersion: string; mode: st
     "- Answers that fail the grounding check (no citation, unknown citation, or a number missing from the cited passages) are returned as \"not confirmed\" and never shown as answers.",
     "- The gold set is a first draft by the developer and has not been reviewed by the source-library owner.",
     "- Hausa, Yoruba and Igbo questions come from the hackathon starter file and have not been reviewed by native speakers.",
+    "- Source scores (Hit@4, Top-1) measure retrieval against an unreviewed gold set. They are not reviewed accuracy results, and they say nothing about whether the generated wording is correct.",
   );
+  const answered = rows.filter((r) => r.status === "answered");
+  if (answered.length) {
+    lines.push("", `## Generated answers, for human review (${answered.length})`, "", "Each answer passed the automatic grounding check. Correctness, tone and language quality still need human review (English: source library owner; Hausa, Yoruba, Igbo: native speakers).", "");
+    for (const r of answered) {
+      lines.push(`- **[${r.faqId ?? r.group}, ${r.language}]** ${r.question}`, `  - Answer: ${r.answerText.replace(/\s+/g, " ")}`, `  - Cited: ${r.sections.join("; ")} · source in gold set: ${r.sourceHit === null ? "not graded" : r.sourceHit ? "yes" : "no"}`);
+    }
+  }
   return lines.join("\n");
 }

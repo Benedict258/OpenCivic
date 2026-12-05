@@ -36,7 +36,13 @@ Each decision records what was chosen, why, and what was considered instead. Sta
 
 **Decision.** The fallback is a Gemma model served by the Gemini API (`src/models/gemini.ts`), chat only, called over HTTPS with `fetch` (no extra SDK). Provider, model ID, key and base URL come from `.env` (`FALLBACK_PROVIDER=gemini`, `FALLBACK_MODEL`, `FALLBACK_API_KEY`). The adapter stays provider-agnostic: another provider (e.g. Meta Llama) is added as one more case in `createFallback()`.
 
-**Details.** Gemma on the Gemini API does not take a separate system instruction, so the instructions go in the user turn. The API key is sent in a header, never in the URL. Any API failure (rate limit, outage, bad key, blocked reply) makes the fallback unavailable for that request, and the app answers retrieval-only. Fallback output is labelled with its real model name and goes through the same grounding check.
+**Model.** `gemma-4-26b-a4b-it` (Benedict, 2026-12-05), verified with live calls on 2026-12-05: the model exists ("Gemma 4 26B A4B IT", 262,144 input tokens) and answers `generateContent`.
+
+**Details (from the live calls).**
+- Gemma 4 accepts `systemInstruction`, so instructions are sent natively. The earlier workaround (instructions inside the user turn, needed for Gemma 3) is kept only as an automatic retry if a model rejects system instructions.
+- Gemma 4 is a thinking model: replies include reasoning parts marked `thought: true`, and `includeThoughts: false` does not stop them. `thinkingBudget: 0` is rejected (HTTP 400). `thinkingLevel: "minimal"` returned no reasoning and was the fastest (about 1.3 s against 3.8 s). The provider requests `minimal` (configurable) **and** drops every `thought` part, so model reasoning can never be shown as an answer.
+- HTTP 503 ("overloaded") happened in testing; the provider retries once after 2 s, then reports the fallback unavailable and the app answers retrieval-only.
+- The API key is sent in a header, never in the URL. Fallback output is labelled with its real model name and goes through the same grounding check.
 
 **Consequences.** When the fallback is used, the question and the retrieved passages are sent to Google (stated in `docs/PRIVACY.md` and in the app). The fallback never handles speech.
 
@@ -98,10 +104,30 @@ TypeScript on Node 22.18+ (run directly with Node's type stripping, no build ste
 
 A guard reason `results_validity` refuses questions asking who won, whether an election, result or vote is valid or legal, or whether rigging or fraud happened, with a fixed message pointing to INEC and the courts. Procedural questions ("who can declare the official result?") are still answered. Rules in four languages plus the model check.
 
+**Found in the first live run (2026-12-05).** The model check refused two legitimate Yoruba questions ("Is my vote secret?", "How do I tell if a message is fake?"). The guard prompt now limits RESULTS_VALIDITY to verdicts on a particular election, lists allowed procedural topics, and says "when unsure, ALLOWED"; both questions were then allowed in live re-tests and in the second run. The same tests showed the rules must stand alone when the model is unavailable (HTTP 503): they now catch "rig" and "result … valid" in either word order (unit-tested).
+
 ## D-013 · Evaluation with a gold set
 **Status:** Accepted (2026-12-04)
 
 `eval/expected.json` lists, for each starter-FAQ question, the sections or pages that count as a correct source, and which questions the documents may not answer (where "not confirmed" passes). Metrics: pass rate, Hit@4 (a correct source among the citations) and Top-1, per language. The gold set is a first draft by the developer and needs review by the source library owner. Reports: `docs/evaluation/`.
+
+## D-015 · Hand-curated contested topics
+**Status:** Accepted (2026-12-05)
+
+**Decision.** `data/contested.json` lists questions where approved sources say different things. A matching question (by glossary term or pattern, in four languages) is not answered by a model: it gets a fixed message that states what each source says, draws no conclusion, and asks the user to confirm with INEC, plus the cited passages. Each topic records what it was checked against and when.
+
+**First topic: downloadable voter card.** Checked on 2026-12-05 against the source text:
+- Electoral Act 2026 s.47(1): a person intending to vote "shall provide permanent voters card (PVC)".
+- Act s.18(1) (replacement cards), proviso: "nothing in this section shall prevent the owner of such card from printing a downloadable copy".
+- INEC Guidelines 2026 p.8 (eligibility: "a valid Permanent Voter's Card (PVC)/ a downloadable copy (Section 18(1) …)"), p.10, p.11 ("any intending voter without a valid PVC/downloadable copy shall not be allowed to vote"), p.38 (definition of "Downloadable Copy"). OCR text.
+- INEC calendar page (retrieved 2026-12-04): "All voters must present their Permanent Voter Card (PVC)".
+
+**Why.** The automatic conflict check (D-008) only compares versions of one document; these sources are different documents. A model asked this question would have to pick a side.
+
+## D-016 · Re-checking sources for changes
+**Status:** Accepted (2026-12-05)
+
+`npm run sources:check` re-fetches the INEC calendar page and compares the facts OpenCivic uses (election dates, polling-hours directive) with the stored copy; `-- --all` also re-downloads the PDFs and compares SHA-256. One request per document. Run before the submission. First run (2026-12-05): calendar unchanged (7 facts match the 2026-12-04 copy).
 
 ## D-014 · Mock mode is for automated tests only
 **Status:** Accepted (2026-12-04)

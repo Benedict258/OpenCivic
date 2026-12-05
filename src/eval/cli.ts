@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { loadConfig } from "../config.ts";
+import { ContestedTopics } from "../core/contested.ts";
 import { loadGlossary } from "../core/glossary.ts";
 import { AnswerService } from "../core/pipeline.ts";
 import type { LibraryIndex } from "../core/types.ts";
@@ -16,10 +17,16 @@ if (!existsSync(libraryPath)) {
 }
 const library = JSON.parse(readFileSync(libraryPath, "utf8")) as LibraryIndex;
 const router = createRouter(config);
-const service = new AnswerService(library, loadGlossary(config.GLOSSARY_PATH), router);
+const glossary = loadGlossary(config.GLOSSARY_PATH);
+const service = new AnswerService(library, glossary, router, ContestedTopics.load("data/contested.json", glossary, library));
 // The gold set describes the real library; it is not used for other libraries (e.g. the test fixture).
 const expected = libraryPath === "sources/index/library.json" ? "eval/expected.json" : undefined;
-const rows = await runEval(service, loadCases("data/synthetic/voter_info_faq_multilingual.csv", "eval/cases.json", expected));
+// EVAL_DELAY_MS paces requests to stay within the model provider's rate limits.
+const delayMs = Number(process.env.EVAL_DELAY_MS ?? 0);
+const rows = await runEval(service, loadCases("data/synthetic/voter_info_faq_multilingual.csv", "eval/cases.json", expected), {
+  delayMs,
+  onProgress: (i, n) => { if (i % 10 === 0 || i === n) console.error(`case ${i}/${n}`); },
+});
 const date = new Date().toISOString();
 mkdirSync("var/eval", { recursive: true });
 const stamp = date.slice(0, 19).replace(/[:T]/g, "-");

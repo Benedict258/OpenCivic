@@ -9,6 +9,8 @@ const EnvSchema = z.object({
   FALLBACK_MODEL: z.string().default(""),
   FALLBACK_API_KEY: z.string().default(""),
   FALLBACK_BASE_URL: z.string().default(""),
+  /** Gemma 4 thinking level. "minimal" avoids reasoning output and is fastest; "" leaves the model default. */
+  FALLBACK_THINKING_LEVEL: z.string().default("minimal"),
   PORT: z.coerce.number().int().default(8787),
   HOST: z.string().default("127.0.0.1"),
   SESSION_HASH_SECRET: z.string().default(""),

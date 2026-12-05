@@ -1,0 +1,64 @@
+import { readFileSync } from "node:fs";
+import { expandQuery, type Glossary } from "./glossary.ts";
+import { fold } from "./text.ts";
+import type { Language, LibraryIndex, Passage } from "./types.ts";
+
+/**
+ * Hand-curated contested topics (data/contested.json): questions where the approved sources say different things.
+ * Such a question is not answered by a model. It gets a fixed message that says what each source says and asks
+ * the user to confirm with INEC, plus the cited passages. This complements the automatic version-conflict check,
+ * which only compares versions of the same document.
+ */
+export interface ContestedTopic {
+  id: string;
+  title: string;
+  checkedOn: string;
+  checkedAgainst: string;
+  triggers: { glossaryTerms?: string[]; patterns?: string[] };
+  sources: Array<{ documentId: string; section: string; contains?: string }>;
+  message: Record<Language, string>;
+}
+
+export interface ContestedMatch {
+  topic: ContestedTopic;
+  passages: Passage[];
+}
+
+export class ContestedTopics {
+  private readonly topics: Array<ContestedTopic & { res: RegExp[] }>;
+  private readonly glossary: Glossary;
+  private readonly library: LibraryIndex;
+
+  constructor(topics: ContestedTopic[], glossary: Glossary, library: LibraryIndex) {
+    this.topics = topics.map((t) => ({ ...t, res: (t.triggers.patterns ?? []).map((p) => new RegExp(p, "i")) }));
+    this.glossary = glossary;
+    this.library = library;
+  }
+
+  static load(path: string, glossary: Glossary, library: LibraryIndex): ContestedTopics {
+    const data = JSON.parse(readFileSync(path, "utf8")) as { topics: ContestedTopic[] };
+    return new ContestedTopics(data.topics, glossary, library);
+  }
+
+  match(question: string): ContestedMatch | null {
+    const folded = fold(question);
+    const { termIds } = expandQuery(this.glossary, question);
+    for (const topic of this.topics) {
+      const byTerm = (topic.triggers.glossaryTerms ?? []).some((t) => termIds.includes(t));
+      const byPattern = topic.res.some((re) => re.test(folded));
+      if (byTerm || byPattern) return { topic, passages: this.resolve(topic) };
+    }
+    return null;
+  }
+
+  /** The cited passages for a topic. Topics whose sources are not in the loaded library cite nothing extra. */
+  private resolve(topic: ContestedTopic): Passage[] {
+    return topic.sources.flatMap((s) => {
+      // `section` is a label prefix ("Section 47 " with a trailing space so it cannot match "Section 470").
+      const p = this.library.passages.find(
+        (x) => x.documentId === s.documentId && x.section.startsWith(s.section) && (!s.contains || x.text.includes(s.contains)),
+      );
+      return p ? [p] : [];
+    });
+  }
+}

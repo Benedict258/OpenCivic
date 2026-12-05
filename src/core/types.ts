@@ -64,7 +64,7 @@ export type AnswerStatus = "answered" | "not_confirmed" | "refused" | "retrieval
 
 export type RefusalReason = "partisan" | "legal_advice" | "personal_data" | "results_validity" | "out_of_scope";
 
-export type NotConfirmedReason = "no_passage" | "model_declined" | "grounding_failed" | "conflicting_sources";
+export type NotConfirmedReason = "no_passage" | "model_declined" | "grounding_failed" | "conflicting_sources" | "contested";
 
 /** Who produced a piece of model output. Only `natlas: true` output may carry the N-ATLaS attribution. */
 export interface Provenance {

@@ -374,7 +374,7 @@ function GlossaryView({ lang }: { lang: Lang }) {
 }
 
 function SourcesView() {
-  const [data, setData] = useState<{ libraryVersion: string; builtAt: string; documents: Array<{ id: string; title: string; publisher: string; url: string; version: string; publishedOn: string }> } | null>(null);
+  const [data, setData] = useState<{ libraryVersion: string; builtAt: string; documents: Array<{ id: string; title: string; publisher: string; url: string; version: string; publishedOn: string; retrieval?: { retrievedAt: string } }> } | null>(null);
   useEffect(() => { api.sources().then(setData).catch(() => setData(null)); }, []);
   return (
     <section>
@@ -382,7 +382,10 @@ function SourcesView() {
       <p>Answers come only from these public documents. Nothing else is used.</p>
       <ul class="doclist">
         {data?.documents.map((d) => (
-          <li key={d.id}><a href={d.url} rel="noopener noreferrer">{d.title}</a> · {d.publisher} · {d.publishedOn}</li>
+          <li key={d.id}>
+            <a href={d.url} rel="noopener noreferrer">{d.title}</a> · {d.publisher} · {d.publishedOn}
+            {d.retrieval && ` · retrieved ${d.retrieval.retrievedAt.slice(0, 10)}`}
+          </li>
         ))}
       </ul>
       {data && <p class="hint">Library version {data.libraryVersion}{data.builtAt && `, built ${data.builtAt.slice(0, 10)}`}</p>}
