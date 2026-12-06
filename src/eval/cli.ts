@@ -27,7 +27,11 @@ console.error(`claim check: ${config.CLAIM_CHECK}, translate mode: ${config.TRAN
 const expected = libraryPath === "sources/index/library.json" ? "eval/expected.json" : undefined;
 // EVAL_DELAY_MS paces requests to stay within the model provider's rate limits.
 const delayMs = Number(process.env.EVAL_DELAY_MS ?? 0);
-const rows = await runEval(service, loadCases("data/synthetic/voter_info_faq_multilingual.csv", "eval/cases.json", expected), {
+// EVAL_ONLY_FAQ="FAQ-003,FAQ-007" runs only those starter questions (in every language); other groups are skipped.
+const only = (process.env.EVAL_ONLY_FAQ ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+const allCases = loadCases("data/synthetic/voter_info_faq_multilingual.csv", "eval/cases.json", expected);
+const cases = only.length ? allCases.filter((c) => c.faqId && only.includes(c.faqId)) : allCases;
+const rows = await runEval(service, cases, {
   delayMs,
   onProgress: (i, n) => { if (i % 10 === 0 || i === n) console.error(`case ${i}/${n}`); },
 });

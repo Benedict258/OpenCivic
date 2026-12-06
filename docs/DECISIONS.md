@@ -235,3 +235,12 @@ Nothing returned by the API or shown in the app says a report will be reviewed, 
 **Status:** Accepted (2026-12-06; Benedict)
 
 The report note, question and answer text are passed through the personal-data patterns (`redactPersonalData`, `src/core/pii.ts`) before they are stored or forwarded to N-ATLaS, and matches become `[removed: <kind>]`. Before this, the free-text note was stored as typed, even when the reporter had not consented to share the question and answer. Test: `tests/report-redaction.test.ts`.
+
+## D-031 · Glossary additions for five starter questions; draft local phrases kept apart
+**Status:** Applied 2026-12-06 after evaluation runs A–D (Benedict). Local-language phrases unreviewed.
+
+Offline retrieval (glossary expansions only, no model) missed the gold sections for FAQ-003, 007, 008, 016 and 020 in all three languages. Added: English expansions to `photo`; four narrowly triggered terms (`collect_pvc`, `find_polling_unit`, `away_from_home`, `where_official_info`). The expansions for finding a polling unit were first put on `polling_unit` itself, which made every polling-unit question retrieve s.56 and s.40 and stopped "conduct at polling units" finding s.58; they were moved to their own term, and a before/after offline probe of all 60 non-English starter questions then showed changes only in the 15 intended cases (44 → 59 gold-set hits).
+
+New local phrases go in `local_draft` (search only, never displayed; `docs/API.md` 1.2.2), not `local`. Yoruba and Igbo: unreviewed, needs native speaker. Hausa: pending Benedict's approval, and not marked reviewed until he gives it. All are listed in `docs/reviews/glossary-additions-2026-12-06.md`. The phrases copy the wording of the starter questions, so the before/after numbers on those questions overstate how well other phrasings will work.
+
+The source library version is unchanged (`4d5ab7b01f17`); the glossary changed (content hash `9e8f01b117c6` → `62f5a920f9b8`). The s.58 polling-unit regression test now uses "What are the rules on conduct at polling units?", because "How do I find my polling unit?" no longer retrieves s.58.

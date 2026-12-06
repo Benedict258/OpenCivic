@@ -187,7 +187,9 @@ describe("regression: real unsupported answers from N-ATLaS run 1 and the hand-o
   it("polling unit (s.58): the 'Voter's Card or local electoral officials' answer is not shown", async () => {
     const draft = (req: ChatRequest) =>
       `To find your polling unit, you need to check the specific location where you are registered to vote. You can usually find this information on your Voter's Card or by checking with local electoral officials. Once you know your polling unit, you can go there to cast your vote. [${labelOf(req, "Conduct at polling units")}]`;
-    const r = await ask(new Scripted({ compose: draft, unsupported: /Voter's Card|registered to vote|go there to cast/ }), "How do I find my polling unit?", { library: real });
+    // s.58 is no longer retrieved for "How do I find my polling unit?" (glossary change, 6 Dec 2026: that question now
+    // finds s.56 and s.40). The check is exercised with a question that still retrieves s.58, with the same recorded draft.
+    const r = await ask(new Scripted({ compose: draft, unsupported: /Voter's Card|registered to vote|go there to cast/ }), "What are the rules on conduct at polling units?", { library: real });
     expect(r.status).not.toBe("answered");
     expect(r.text).not.toContain("Voter's Card");
     expect(r.text).not.toContain("local electoral officials");

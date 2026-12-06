@@ -121,7 +121,12 @@
       "expand": [
         "polling unit",
         "polling units"
-      ]
+      ],
+      "local_draft": {
+        "ig": [
+          "ebe m ga-atụ vootu"
+        ]
+      }
     },
     {
       "id": "vote",
@@ -239,7 +244,11 @@
         "photograph",
         "photo",
         "picture",
-        "marked ballot paper"
+        "marked ballot paper",
+        "secrecy of the ballot",
+        "secret ballot",
+        "show ballot paper",
+        "ballot paper"
       ]
     },
     {
@@ -713,6 +722,131 @@
         "schedule",
         "fixed",
         "election day"
+      ]
+    },
+    {
+      "id": "collect_pvc",
+      "en": "Collecting your voter card",
+      "explain_en": "How a registered voter gets the permanent voter card issued.",
+      "local": {},
+      "local_draft": {
+        "ha": [
+          "karɓi katina",
+          "karɓi katin"
+        ],
+        "yo": [
+          "gba káàdì",
+          "gba kaadi"
+        ],
+        "ig": [
+          "nweta kaadị",
+          "nweta kaadi"
+        ]
+      },
+      "match_en": [
+        "collect my pvc",
+        "collect my permanent voter card",
+        "get my pvc",
+        "get my voter card",
+        "collect my voter card"
+      ],
+      "expand": [
+        "collect",
+        "collection",
+        "issue of voters card",
+        "power to print or issue voters card",
+        "voters card"
+      ]
+    },
+    {
+      "id": "away_from_home",
+      "en": "Voting away from where you registered",
+      "explain_en": "Whether a voter can vote in a state other than the one where they registered.",
+      "local": {},
+      "local_draft": {
+        "ha": [
+          "waje da jahata",
+          "waje da jihata"
+        ],
+        "yo": [
+          "ẹ̀yìn ìpínlẹ̀ mi",
+          "eyin ipinle mi"
+        ],
+        "ig": [
+          "n'abụghị steeti m",
+          "nọ n'abụghị steeti"
+        ]
+      },
+      "match_en": [
+        "outside my state",
+        "away from home",
+        "another state",
+        "different state",
+        "not in my state"
+      ],
+      "expand": [
+        "transfer of registered voters",
+        "voting at appropriate polling unit",
+        "personal attendance",
+        "resident"
+      ]
+    },
+    {
+      "id": "where_official_info",
+      "en": "Where to find official election information",
+      "explain_en": "Where INEC publishes information for voters.",
+      "local": {},
+      "local_draft": {
+        "ha": [
+          "samun ingantattun bayanai"
+        ],
+        "yo": [
+          "rí àwọn ìpinnu àti ìroyn",
+          "ri awon ipinnu ati iroyn"
+        ],
+        "ig": [
+          "achọta ezi ozi",
+          "achota ezi ozi"
+        ]
+      },
+      "match_en": [
+        "official election information",
+        "official information",
+        "where can i find official"
+      ],
+      "expand": [
+        "functions of the commission",
+        "voter and civic education",
+        "notice of election",
+        "publish a notice"
+      ]
+    },
+    {
+      "id": "find_polling_unit",
+      "en": "Finding your polling unit",
+      "explain_en": "How a voter finds out which polling unit they are allotted to.",
+      "local": {},
+      "local_draft": {
+        "ha": [
+          "gano wajen da zan yi zaɓe"
+        ],
+        "yo": [
+          "mọ ibùdó ìdibò"
+        ],
+        "ig": [
+          "chọta ebe m ga-atụ vootu"
+        ]
+      },
+      "match_en": [
+        "find my polling unit",
+        "where is my polling unit",
+        "locate my polling unit",
+        "which polling unit"
+      ],
+      "expand": [
+        "establishment of polling units",
+        "voting at appropriate polling unit",
+        "allotted"
       ]
     }
   ]
