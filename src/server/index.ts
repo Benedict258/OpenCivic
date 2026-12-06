@@ -34,6 +34,7 @@ const app = await buildApp({
     translate: config.TRANSLATE_MODE === "on",
   }),
   trustProxy: config.TRUST_PROXY === "true",
+  tunnelAccessToken: config.TUNNEL_ACCESS_TOKEN,
   router,
   glossary: loadGlossary(config.GLOSSARY_PATH),
   feedback,
@@ -46,5 +47,8 @@ const app = await buildApp({
   logger: true,
 });
 
+if (config.TUNNEL_ACCESS_TOKEN) {
+  console.warn("TEST ACCESS GATE ON: requests through a proxy or tunnel need the X-OC-Access token. Test sessions only; never set for a deployment or the submission.");
+}
 await app.listen({ port: config.PORT, host: config.HOST });
 console.log(`OpenCivic on http://${config.HOST}:${config.PORT} (models: ${router.chain.map((p) => p.name).join(" > ") || "none, retrieval-only"})`);

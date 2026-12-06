@@ -19,6 +19,26 @@ export interface FeedbackRecord {
   question: string | null;
   answerText: string | null;
   consent: boolean;
+  /** Set by a human reviewer through `npm run review`. Absent until someone has looked at the report. */
+  review?: ReviewMark;
+}
+
+/**
+ * What a reviewer can decide about a report.
+ * - confirmed: the answer was in error, as reported (the error manager fixes the cause);
+ * - wrong: the report is mistaken; the answer was fine;
+ * - unclear: the reviewer cannot tell from what is stored;
+ * - needs_native_speaker: a language reviewer must judge it (Hausa, Yoruba or Igbo wording, or a translation).
+ */
+export const REVIEW_MARKS = ["confirmed", "wrong", "unclear", "needs_native_speaker"] as const;
+export type ReviewMarkValue = (typeof REVIEW_MARKS)[number];
+
+export interface ReviewMark {
+  mark: ReviewMarkValue;
+  /** Free text; a name or role. Never validated against a list. */
+  reviewer: string;
+  note: string | null;
+  at: string;
 }
 
 /**
@@ -47,6 +67,27 @@ export class FeedbackStore {
       .split("\n")
       .filter(Boolean)
       .map((l) => JSON.parse(l) as FeedbackRecord);
+  }
+
+  /**
+   * Records a reviewer's decision on one report (replacing an earlier one). Returns the updated record, or null when
+   * the report doesn't exist (it may have been deleted or may have passed retention).
+   */
+  mark(id: string, review: { mark: ReviewMarkValue; reviewer: string; note?: string | null; now?: Date }): FeedbackRecord | null {
+    if (!REVIEW_MARKS.includes(review.mark)) throw new Error(`unknown mark: ${review.mark}`);
+    const reviewer = review.reviewer.trim();
+    if (!reviewer) throw new Error("a reviewer name or role is required");
+    const all = this.list();
+    const found = all.find((r) => r.id === id);
+    if (!found) return null;
+    found.review = {
+      mark: review.mark,
+      reviewer: reviewer.slice(0, 80),
+      note: review.note?.trim() ? review.note.trim().slice(0, 500) : null,
+      at: (review.now ?? new Date()).toISOString(),
+    };
+    writeFileSync(this.path, all.map((r) => `${JSON.stringify(r)}\n`).join(""));
+    return found;
   }
 
   /** Deletes one report (a reporter's deletion request) and records past retention. Returns how many were removed. */

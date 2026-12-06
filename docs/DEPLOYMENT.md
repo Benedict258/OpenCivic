@@ -82,12 +82,19 @@ The N-ATLaS gateway currently runs behind a temporary tunnel, so its URL can cha
      -d '{"question":"What time do polling units open and close?","language":"en","detail":"simple"}' \
      | grep -o '"natlas":[a-z]*'
    ```
-   `"natlas":true` means N-ATLaS wrote the answer. `"natlas":false` means a fallback answered or N-ATLaS is unreachable. Check the URL, then look in `docker logs opencivic` for lines starting `N-ATLaS chat unavailable:`. They give the HTTP status, or "connection failed" or "timed out", never the URL. HTTP 404 usually means a stale or mistyped URL; 401 or 403 means a wrong key.
+   `"natlas":true` means N-ATLaS wrote the answer. `"natlas":false` means a fallback answered or N-ATLaS is unreachable. Check the URL, then look in `docker logs opencivic` for lines starting `N-ATLaS chat unavailable`. They give the HTTP status, or "connection failed" or "timed out", never the URL. HTTP 404 usually means a stale or mistyped URL; 401 or 403 means a wrong key.
 4. Don't paste the URL into chat, issues, commits or logs you share.
 
 **While the tunnel is down,** the app keeps working: answers come from the fallback models (labelled with their real names), or as official passages only. Voice input and audio need N-ATLaS and are hidden until it's back (`/api/health` → `speech`).
 
-## 5. Run without Docker (Node)
+## 5. Temporary test tunnels (not a deployment)
+For short test sessions (e.g. letting a UI tool call the live API through ngrok), start the server with a test access token **in the process environment only**, never in `.env` or any other file:
+```sh
+TUNNEL_ACCESS_TOKEN=<random, at least 24 characters> TRUST_PROXY=true PORT=8790 npm start
+```
+Requests that arrive through a tunnel or proxy (they carry forwarding headers) must then send `X-OC-Access: <token>`, or get HTTP 401. Requests made on the machine itself are not affected. The server prints a "TEST ACCESS GATE ON" warning at startup. The gate is off when the variable is empty, and the Docker image forces it empty, so it cannot be on in a deployment. Stop the tunnel when the session ends.
+
+## 6. Run without Docker (Node)
 ```sh
 npm ci
 npm run build              # builds the web app into dist/web
@@ -95,12 +102,13 @@ npm start                  # reads .env; serves API and web app
 ```
 `npm start` listens on `HOST`/`PORT` from `.env` (default `127.0.0.1:8787`). Put the same reverse proxy in front.
 
-## 6. Health and updates
+## 7. Health and updates
 - **Health:** `GET /api/health` returns `ok`, the library version and passage count, providers, speech availability, the cap band and draft-translation status. The Docker image has a built-in healthcheck on it.
 - **Updating the app or the source library:** pull the new commit, then `docker build -t opencivic .` and run it again with the same volume. The source library is baked into the image, so a new library means a new image. Check `library.version` in `/api/health` afterwards.
+- **Reviewing problem reports:** on the host, `npm run review -- list` (Docker: `docker exec -it opencivic node src/server/review-cli.ts list`, with `DATA_DIR=/app/var` already set by the image). `show <id>`, `summary`, and `mark <id> <confirmed|wrong|unclear|needs_native_speaker> --by <name or role> [--note "text"]` work the same way. There is no web endpoint for this. See `docs/HUMAN_OVERSIGHT.md`; no reviewer is named yet.
 - **Logs** record each request's method, path, status and timing. They do not record question text, bodies, headers or IP addresses. Model-failure lines name the provider and the cause, never keys or URLs.
 
-## 7. Verified, and not verified
+## 8. Verified, and not verified
 - **Verified on 5 Dec 2026 without Docker:** a clean copy holding exactly the runtime files, installed with `npm ci --omit=dev`, starts and passes these checks:
   - `/api/health` reports the full library: 3 documents, 458 passages;
   - the web app is served with the security policy header;

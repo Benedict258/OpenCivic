@@ -218,3 +218,20 @@ With `TRANSLATE_MODE=on`, Hausa, Yoruba and Igbo answers are written in English 
 **Status:** Accepted (2026-12-05). Nothing deployed; the host is not chosen.
 
 One Docker image serves the API and the web app from the same origin (`Dockerfile`, `docs/DEPLOYMENT.md`). Keys and the N-ATLaS URL are never in the image: `.dockerignore` excludes `.env`, and configuration is read at run time from a `.env` file mounted read-only, so a new tunnel URL needs only an edit and a restart. State (`var/`: licence-cap counter, consented reports) lives on a volume; one instance only, because the cap counter and rate limits are per process. New setting `TRUST_PROXY` for running behind a reverse proxy. N-ATLaS chat errors other than the licence cap (including 401/403/404 from a wrong key or a stale URL) now count as "unavailable", so the next provider answers instead of the request failing; each is logged with its status only, never the URL.
+
+## D-028 · Access gate for test tunnels
+**Status:** Accepted (2026-12-06; Benedict)
+
+A test tunnel (ngrok) exposes the live API, which spends the N-ATLaS licence cap and the free-tier fallback keys. With `TUNNEL_ACCESS_TOKEN` set in the process environment, any request that arrives through a tunnel or proxy (it carries forwarding headers) or from a non-loopback address must send the token in `X-OC-Access`; otherwise HTTP 401 `access_token_required`, for the web app as well as the API. Requests made on the machine itself (evaluation, local checks) are unaffected. Comparison is constant-time; a token shorter than 24 characters stops the server at startup. Off by default, never written to `.env` or any file, and forced empty in the Docker image (`ENV TUNNEL_ACCESS_TOKEN=`), so it cannot be on in a deployment or the submission build.
+
+## D-029 · Reviewer tool for problem reports
+**Status:** Built (2026-12-06; Benedict: "backend side of human oversight"). No reviewer is named yet.
+
+Reports are stored as before (`var/feedback.jsonl`, consented text only, deleted after 30 days or on request). A reviewer works through them with `npm run review` (`src/server/review-cli.ts`): list open reports, show one, summary, and mark it `confirmed` (answer was in error as reported), `wrong` (report mistaken), `unclear`, or `needs_native_speaker`, with a reviewer name or role and an optional note. The mark is kept in the report's own record and goes with it when it is deleted. It is a host-side command, not a web endpoint, because the service has no sign-in and reports can hold consented question and answer text.
+
+Nothing returned by the API or shown in the app says a report will be reviewed, and this must stay true until a person is named to the output-reviewer role in `docs/HUMAN_OVERSIGHT.md`. `docs/PRIVACY.md` says reports are stored "so a person can review a wrong answer" (a purpose, not a promise); Benedict to confirm that wording once a reviewer is named.
+
+## D-030 · Problem reports are redacted before storage
+**Status:** Accepted (2026-12-06; Benedict)
+
+The report note, question and answer text are passed through the personal-data patterns (`redactPersonalData`, `src/core/pii.ts`) before they are stored or forwarded to N-ATLaS, and matches become `[removed: <kind>]`. Before this, the free-text note was stored as typed, even when the reporter had not consented to share the question and answer. Test: `tests/report-redaction.test.ts`.

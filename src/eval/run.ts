@@ -186,6 +186,25 @@ export function report(rows: EvalRow[], meta: { libraryVersion: string; mode: st
     lines.push(`| ${lang} | ${rs.filter((r) => r.status === "answered").length} | ${has("claims_removed")} | ${claimRejected} | ${has("claim_check_unavailable")} | ${has("translated")} | ${has("translation_unavailable")} |`);
   }
 
+  // Why a step could not run (all cases). Causes come from the result diagnostics; quoted model replies are cut.
+  const STEPS: Array<[string, string]> = [
+    ["answer writing: ", "Answer writing (no model)"],
+    ["claim check unavailable: ", "Claim check"],
+    ["relevance check: ", "Relevance check"],
+  ];
+  lines.push("", "## Steps that could not run, and why (all cases)", "", "| Step | Language | Count | Causes |", "|---|---|---|---|");
+  for (const [prefix, label] of STEPS) {
+    for (const lang of LANGUAGES) {
+      const causes = rows
+        .filter((r) => r.language === lang && r.status === "retrieval_only")
+        .flatMap((r) => (r.diagnostics ?? []).filter((d) => d.startsWith(prefix)).map((d) => d.slice(prefix.length).replace(/:\s*".*$/, "")));
+      if (causes.length === 0) continue;
+      const tally = new Map<string, number>();
+      for (const c of causes) tally.set(c, (tally.get(c) ?? 0) + 1);
+      lines.push(`| ${label} | ${lang} | ${causes.length} | ${[...tally].map(([c, n]) => `${c} (${n})`).join("; ")} |`);
+    }
+  }
+
   const failures = rows.filter((r) => !r.pass);
   lines.push("", `## Failures (${failures.length})`, "");
   for (const f of failures) {

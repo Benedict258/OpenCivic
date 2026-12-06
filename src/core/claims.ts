@@ -21,24 +21,79 @@ export const CLAIMS_SYSTEM_PROMPT = [
   "2 UNSUPPORTED",
 ].join("\n");
 
-/**
- * Splits an answer into sentences. A sentence ends at . ! ? (plus any citation brackets right after it) followed by
- * whitespace and a capital letter, a bullet or an opening bracket; line breaks also separate sentences.
- * Abbreviations like "a.m." followed by a lowercase word do not split.
- */
-export function splitSentences(text: string): string[] {
-  return text
-    .replace(/\r/g, "")
-    .split(/\n+/)
-    .flatMap((line) => line.split(/(?<=[.!?](?:\s*\[[^\]]*\])*)\s+(?=[\p{Lu}\-•*(])/u))
-    .map((s) => s.trim())
-    .filter(Boolean);
+export interface SentenceSpan {
+  start: number;
+  end: number;
+  text: string;
 }
 
-/** Removes the given sentences from the original text, keeping its line structure (bullets, paragraphs). */
-export function removeSentences(text: string, removed: string[]): string {
-  let out = text.replace(/\r/g, "");
-  for (const s of removed) out = out.replace(s, "");
+// A sentence ends at . ! ? (plus citations) before a capital, a bullet, a bracket, or a list marker like "2. " / "2) ".
+const BOUNDARY = /(?<=[.!?](?:\s*\[[^\]]*\])*)\s+(?=[\p{Lu}\-•*(]|\d{1,2}[.)]\s)/gu;
+/** A list marker on its own ("1.", "2)", "a.") belongs to the sentence after it (seen live in run B, Igbo FAQ-017). */
+const LIST_MARKER = /^(?:\d{1,2}|[A-Za-z])[.)]$/;
+
+/**
+ * Splits an answer into sentences, as exact positions in the original text, so removal can never miss or hit the
+ * wrong text. A sentence ends at . ! ? (plus any citation brackets right after it) followed by whitespace and a
+ * capital letter, a bullet or an opening bracket; line breaks also separate sentences. "a.m." followed by a
+ * lowercase word does not split, and a bare list marker is joined to the sentence that follows it.
+ */
+export function sentenceSpans(text: string): SentenceSpan[] {
+  const spans: SentenceSpan[] = [];
+  const push = (start: number, end: number) => {
+    while (start < end && /\s/.test(text[start]!)) start++;
+    while (end > start && /\s/.test(text[end - 1]!)) end--;
+    if (end > start) spans.push({ start, end, text: text.slice(start, end) });
+  };
+  const lineRe = /[^\n]+/g;
+  for (const line of text.matchAll(lineRe)) {
+    const base = line.index!;
+    let from = 0;
+    for (const cut of line[0].matchAll(BOUNDARY)) {
+      push(base + from, base + cut.index!);
+      from = cut.index! + cut[0].length;
+    }
+    push(base + from, base + line[0].length);
+  }
+  // "Do this: 1." → "Do this:" + a marker that starts the next sentence (only after a colon, so "Section 4." stays).
+  for (let i = 0; i < spans.length - 1; i++) {
+    const s = spans[i]!;
+    const m = s.text.match(/:\s*((?:\d{1,2}|[A-Za-z])[.)])$/);
+    if (!m || text.slice(s.end, spans[i + 1]!.start).includes("\n")) continue;
+    const markerStart = s.end - m[1]!.length;
+    const head = text.slice(s.start, markerStart).trimEnd();
+    spans[i] = { start: s.start, end: s.start + head.length, text: head };
+    spans.splice(i + 1, 0, { start: markerStart, end: s.end, text: m[1]! });
+    i++;
+  }
+  const merged: SentenceSpan[] = [];
+  for (let i = 0; i < spans.length; i++) {
+    const s = spans[i]!;
+    const next = spans[i + 1];
+    if (LIST_MARKER.test(s.text) && next && !text.slice(s.end, next.start).includes("\n")) {
+      merged.push({ start: s.start, end: next.end, text: text.slice(s.start, next.end) });
+      i++;
+    } else merged.push(s);
+  }
+  return merged;
+}
+
+export function splitSentences(text: string): string[] {
+  return sentenceSpans(text).map((s) => s.text);
+}
+
+/** Removes the sentences at the given indexes (from sentenceSpans), keeping the line structure (bullets, paragraphs). */
+export function removeSentences(text: string, removedIndexes: number[]): string {
+  const spans = sentenceSpans(text);
+  const drop = new Set(removedIndexes);
+  let out = "";
+  let at = 0;
+  spans.forEach((s, i) => {
+    if (!drop.has(i)) return;
+    out += text.slice(at, s.start);
+    at = s.end;
+  });
+  out += text.slice(at);
   return out
     .split("\n")
     .map((l) => l.replace(/[ \t]{2,}/g, " ").trim())

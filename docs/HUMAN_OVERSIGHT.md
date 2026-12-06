@@ -17,7 +17,10 @@ Names are placeholders until the team lead confirms them.
 
 ## How it works
 
-1. **Flagged answers.** Reports land in `var/feedback.jsonl` (question and answer text only with the user's consent). The output reviewer reviews them at least daily while the service is live.
+1. **Flagged answers.** Reports land in `var/feedback.jsonl` (question and answer text only with the user's consent). The output reviewer reviews them at least daily while the service is live, **once a person has been named to the role** (the tool below exists; no one is assigned yet, so nothing in the app or API tells users their report will be reviewed).
+   - **The reviewer tool** runs on the host: `npm run review -- list` (open reports), `show <id>`, `summary`, and `mark <id> <mark> --by <name or role> [--note "text"]`. It is a command-line tool, with no web endpoint, because the service has no sign-in and reports hold consented text.
+   - **Marks:** `confirmed` (the answer was in error, as reported), `wrong` (the report is mistaken; the answer was fine), `unclear` (can't tell from what is stored), `needs_native_speaker` (a language reviewer must judge it). A later mark replaces an earlier one. The mark, reviewer, note and date are kept with the report, and are deleted with it.
+   - Reports without the consent box ticked hold no question or answer text, so a reviewer can only mark them from the metadata (language, status, problem type, passages cited).
 2. **Confirmed errors.** The error manager fixes the cause, adds a regression case to the tests or the evaluation, re-runs `npm test` and `npm run eval`, and logs the change.
 3. **Harm.** If an answer could stop someone from voting, misstate a rule or date, or read as partisan, the harms lead can immediately set `MODEL_MODE` so only official passages are shown (no generated text), or stop the service, and then follows up as above.
 4. **Complaints and deletion.** Complaints go to the complaints contact. A reporter can delete their report with its ID; reports are deleted automatically after 30 days.
@@ -30,3 +33,9 @@ Names are placeholders until the team lead confirms them.
 ## Escalation
 
 [TO BE CONFIRMED: who decides when roles disagree, and when to take the service offline]
+
+## What a stored report contains
+
+Always: report ID, time received, answer ID, language, answer status, IDs of the passages cited, library version, which provider wrote the answer, the problem type (`wrong`, `unclear`, `translation`, `audio`, `other`), the reporter's optional note, whether they consented, and (once a reviewer has looked) the review mark, reviewer, note and date. Only if the consent box was ticked: the question and the answer text. No IP address, session ID or browser ID is stored with it.
+
+Before anything is stored or forwarded, the note, question and answer text pass through the same personal-data patterns as questions (email, Nigerian phone number, 11-digit ID number, 19-character voter ID). Matches are replaced with `[removed: <kind>]`. The patterns are broad and can miss other personal details (a name, an address), so a reviewer should still treat reports as sensitive. Reports are deleted after 30 days or on the reporter's request.

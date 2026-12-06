@@ -37,6 +37,7 @@ Over the limit: HTTP **429** with headers `x-ratelimit-limit`, `x-ratelimit-rema
 |---|---|---|
 | 400 | `{ "error": "missing_session" }` | `X-OC-Session` missing or malformed (ask, transcribe, speak) |
 | 400 | `{ "error": "invalid_request" }` | Body fails validation |
+| 401 | `{ "error": "access_token_required" }` | **Test tunnels only.** The server was started with a test access token and the request came through a tunnel without the matching `X-OC-Access` header. Never on a deployment. |
 | 404 | `{ "error": "not_found" }` | Unknown `/api/...` path |
 | 429 | see above | Rate limit |
 | 503 | `{ "error": "speech_unavailable" }` | Transcribe or speak: no speech provider, provider down, or licence cap reached |
@@ -358,3 +359,4 @@ From live evaluation runs (`docs/evaluation/`); only `answerId` values are rando
 | 1 | 2026-12-05 | First published contract. |
 | 1.1 | 2026-12-05 | Non-breaking: speech output always requests MMS (header names the real engine); contested responses can also come from answer routing; prose declines reported as `model_declined`. No field, route, status, reason or notice changed. |
 | 1.2 | 2026-12-05 | Non-breaking (additive): claim-support check on every drafted answer. New optional fields `claimsCheckedBy`, `translatedBy`; new notices `claims_removed`, `claim_check_unavailable`, `translated`, `translation_unavailable`. An answer the claim check empties is reported as `not_confirmed` / `grounding_failed` (existing reason). No field, route, status or reason removed or renamed. |
+| 1.2.1 | 2026-12-06 | Non-breaking: optional test-tunnel access gate (HTTP 401 `access_token_required`, header `X-OC-Access`), off unless the server is started with `TUNNEL_ACCESS_TOKEN`; forced off in the container image. |

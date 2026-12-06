@@ -80,6 +80,16 @@ describe("sentence splitting", () => {
   it("treats lines and bullets as separate sentences", () => {
     expect(splitSentences("Steps:\n- Apply to the REC [P1]\n- Attach your card [P1]")).toEqual(["Steps:", "- Apply to the REC [P1]", "- Attach your card [P1]"]);
   });
+  it("keeps a numbered list marker with its item (run B, Igbo FAQ-017: '1.' and '2.' were split off)", () => {
+    expect(splitSentences("Do this: 1. Go to your polling unit [P1]. 2. Bring your PVC [P1].")).toEqual([
+      "Do this:",
+      "1. Go to your polling unit [P1].",
+      "2. Bring your PVC [P1].",
+    ]);
+    expect(splitSentences("It is in Section 4. You must apply [P1].")).toEqual(["It is in Section 4.", "You must apply [P1]."]);
+    expect(splitSentences("Steps:\n1. Go to your polling unit [P1].\n2) Bring your PVC [P1].")).toEqual(["Steps:", "1. Go to your polling unit [P1].", "2) Bring your PVC [P1]."]);
+    expect(splitSentences("Nke a bụ ihe ndị ọzọ ị ga-eme: 1. Gbaa mbọ [P1]. 2. Wetara PVC [P1].")).not.toContain("1.");
+  });
 });
 
 describe("claim-check reply parsing", () => {
@@ -98,7 +108,13 @@ describe("claim-check reply parsing", () => {
 
 describe("removing sentences keeps the layout", () => {
   it("drops a removed bullet line entirely", () => {
-    expect(removeSentences("Steps:\n- Apply [P1]\n- Bring proof [P1]", ["- Bring proof [P1]"])).toBe("Steps:\n- Apply [P1]");
+    expect(removeSentences("Steps:\n- Apply [P1]\n- Bring proof [P1]", [2])).toBe("Steps:\n- Apply [P1]");
+  });
+  it("removes by position, so a repeated sentence elsewhere is not touched", () => {
+    expect(removeSentences("Bring your PVC [P1]. Bring a friend [P1]. Bring your PVC [P1].", [2])).toBe("Bring your PVC [P1]. Bring a friend [P1].");
+  });
+  it("removes a whole numbered item, marker included", () => {
+    expect(removeSentences("Steps: 1. Apply [P1]. 2. Bring proof [P1].", [2])).toBe("Steps: 1. Apply [P1].");
   });
 });
 

@@ -24,6 +24,8 @@ WORKDIR /app
 # HOST/PORT/DATA_DIR set here take precedence over the same names in the mounted .env (Node's --env-file rule),
 # so the server always listens on all interfaces inside the container and keeps its state in the volume.
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=8787 DATA_DIR=/app/var
+# The test-tunnel access gate is never part of a deployment: forced off here (overrides any value in .env).
+ENV TUNNEL_ACCESS_TOKEN=
 COPY --from=deps /app/node_modules ./node_modules
 COPY package.json ./
 COPY src ./src

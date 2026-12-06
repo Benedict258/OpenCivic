@@ -236,3 +236,33 @@ Every change to this repository, and why. Newest entries at the bottom. Architec
 **API:** contract v1.2, additive only (`claimsCheckedBy`, `translatedBy`; notices `claims_removed`, `claim_check_unavailable`, `translated`, `translation_unavailable`). **Privacy note:** the checks section now says the draft answer is also sent to the providers.
 
 **Tests:** 156 passing. Evaluation (claim check off / on / translate on) in progress; results to follow in `docs/evaluation/`.
+
+---
+
+## 2026-12-06 · Temporary test tunnel for the UI work; claim-check fixes
+
+**Tunnel (Benedict: "yes download ngrok, option a")**
+- ngrok agent v3.39.13 installed outside the repo (official build, Authenticode signature valid: ngrok, Inc.); authtoken added by Benedict.
+- A local server (port 8790, `TRUST_PROXY=true`, real `.env`, models N-ATLaS > Gemma > OpenRouter) is exposed over an HTTPS ngrok link, given only to Benedict, for direct API checks by the UI agent (no CORS: option a). The link is not recorded in the repo. To be stopped when testing ends.
+- Checked end to end through the link: health; ask (en, ha; N-ATLaS provenance with "Powered by Awarri"); speech out (MMS, `facebook/mms-tts-eng`); speech in (multipart, transcript returned); report filed and deleted; no cross-origin header on the API.
+
+**Fixes found in evaluation run B**
+- Sentence splitting: bare list markers ("1.", "2.") were split off as sentences and could be removed on their own (Igbo FAQ-017). Sentences are now exact positions in the text; a marker stays with its item; removal is by position.
+- `claim_check_unavailable` and `relevance_unavailable` results now record the cause in `diagnostics` (provider error or an unreadable reply), so evaluation reports show why.
+- Tests: 159 passing.
+
+**Later on 2026-12-06 (Benedict's decisions)**
+- Test-tunnel access gate (D-028, `src/server/access-gate.ts`): off unless `TUNNEL_ACCESS_TOKEN` is set in the process environment; forced off in the Docker image. The tunnel server was restarted with it on; checked through the tunnel: no token or wrong token → 401 (API and web app), with token → 200; local requests unaffected; the token is not in the server log. The token was given to Benedict in chat only.
+- Evaluation: the old run C (old sentence splitter) was stopped. Four clean runs started on the current code, a 2×2 of claim check × translate mode: A off/off, B on/off, C off/on, D on/on (checks on the English draft, then translate). Reports now include "steps that could not run, and why", from result diagnostics; N-ATLaS failure log lines now name the task.
+- Limitations (README): the claim check is less reliable on non-English sentences; the run-B Igbo s.13(2) removal is unresolved (the Igbo may say "within 90 days before"); native speakers must review its removals.
+- API contract 1.2.1: test-only 401 `access_token_required`. Tests: 168 passing.
+
+---
+
+## 2026-12-06 · Reviewer tool; evaluation restarted without the tunnel
+
+**Benedict's decisions:** UI paused and to be redone (web/ untouched, function only). Evaluation restarted alone: runs B, C, D one after another, no tunnel, no tunnel server; run A's clean result (`var/eval/2026-12-05-23-43-51.json`) is kept. If memory gets tight, stop and report. The tunnel stays off until Benedict says; a new token will be given only in chat.
+
+**Human oversight, backend (D-029):** `npm run review` (`src/server/review-cli.ts`) lists, shows, summarises and marks problem reports (`confirmed`, `wrong`, `unclear`, `needs_native_speaker`, with reviewer and note). `FeedbackStore.mark()` stores the mark in the report's record. Host-side only, no web endpoint; nothing in the API or app promises review. `docs/HUMAN_OVERSIGHT.md` updated. Tests: `tests/review.test.ts` (7).
+- **Reports redacted before storage (D-030):** note, question and answer text go through the personal-data patterns before storing or forwarding; the note was previously stored as typed. What a report holds is listed in `docs/HUMAN_OVERSIGHT.md`. Tests: `tests/report-redaction.test.ts`.
+- **Benedict's order:** glossary and library are not touched while runs A–D are in progress. After D: glossary additions for FAQ-003/007/008/016/020, Yoruba and Igbo terms marked unreviewed in one reviewer file, Hausa terms marked reviewed only after his approval, then a before/after on those five questions against a changed library version.

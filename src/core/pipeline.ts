@@ -133,7 +133,9 @@ export class AnswerService {
         { skipNatlas: input.skipNatlas },
       );
     } catch (err) {
-      if (err instanceof NoModelAvailableError) return this.retrievalOnly(base, results, notices, err.capReached);
+      if (err instanceof NoModelAvailableError) {
+        return { ...this.retrievalOnly(base, results, notices, err.capReached), diagnostics: [`answer writing: ${err.capReached ? "licence cap" : "no model available"}`] };
+      }
       throw err;
     }
 
@@ -160,12 +162,12 @@ export class AnswerService {
       const claims = await this.checkClaims(reply.text, passages, input);
       if (claims.verdict === "unavailable" || claims.verdict === "capacity") {
         const passagesOnly = this.retrievalOnly(base, results, notices, claims.verdict === "capacity");
-        return { ...passagesOnly, notices: [...passagesOnly.notices, "claim_check_unavailable"] };
+        return { ...passagesOnly, notices: [...passagesOnly.notices, "claim_check_unavailable"], diagnostics: [`claim check unavailable: ${claims.cause ?? "unknown"}`] };
       }
       claimsCheckedBy = claims.checkedBy;
       if (claims.removed.length > 0) {
         diagnostics.push(`claim check removed ${claims.removed.length} of ${claims.total} sentences: ${claims.removed.map((s) => JSON.stringify(s)).join("; ")}`);
-        checked = checkGrounding(removeSentences(reply.text, claims.removed), passages);
+        checked = checkGrounding(removeSentences(reply.text, claims.removedIndexes), passages);
         if (claims.kept.length === 0 || !checked.ok || checked.cited.length === 0) {
           return { ...base, status: "not_confirmed", reason: "grounding_failed", text: message(language, "not_confirmed"), citations: this.cite(results.map((r) => r.passage.id), sectionText), provenance: reply.provenance, notices: [...providerNotices, "related_passages"], diagnostics: [...diagnostics, "claim check: nothing supported and cited left"] };
         }
@@ -186,7 +188,7 @@ export class AnswerService {
     }
     if (relevance !== "yes") {
       const passagesOnly = this.retrievalOnly(base, results, notices, relevance === "capacity");
-      return { ...passagesOnly, notices: [...passagesOnly.notices, "relevance_unavailable"] };
+      return { ...passagesOnly, notices: [...passagesOnly.notices, "relevance_unavailable"], diagnostics: [`relevance check: ${relevance}`] };
     }
 
     // 8. An answer that strays into a contested subject (e.g. alternatives to the PVC) gets the contested-topic response
@@ -237,26 +239,31 @@ export class AnswerService {
     raw: string,
     passages: PromptPassage[],
     input: AskInput,
-  ): Promise<{ verdict: "checked" | "unavailable" | "capacity"; kept: string[]; removed: string[]; total: number; checkedBy?: string }> {
+  ): Promise<{ verdict: "checked" | "unavailable" | "capacity"; kept: string[]; removed: string[]; removedIndexes: number[]; total: number; checkedBy?: string; cause?: string }> {
     const sentences = splitSentences(raw);
-    const none = { kept: [], removed: [], total: sentences.length };
+    const none = { kept: [], removed: [], removedIndexes: [], total: sentences.length };
     try {
       const reply = await this.router.chat(
         { task: "claims", system: CLAIMS_SYSTEM_PROMPT, user: claimsUserMessage(sentences, passages), language: input.language, userId: input.userId, maxTokens: 12 * sentences.length + 24 },
         { skipNatlas: input.skipNatlas },
       );
       const verdicts = parseClaimsReply(reply.text, sentences.length);
-      if (!verdicts) return { verdict: "unavailable", ...none };
+      if (!verdicts) {
+        const excerpt = reply.text.replace(/\s+/g, " ").trim().slice(0, 120);
+        return { verdict: "unavailable", ...none, cause: `unreadable reply from ${reply.provenance.model ?? "model"}: ${JSON.stringify(excerpt)}` };
+      }
+      const removedIndexes = verdicts.flatMap((v, i) => (v === "unsupported" ? [i] : []));
       return {
         verdict: "checked",
         kept: sentences.filter((_, i) => verdicts[i] === "supported"),
-        removed: sentences.filter((_, i) => verdicts[i] === "unsupported"),
+        removed: removedIndexes.map((i) => sentences[i]!),
+        removedIndexes,
         total: sentences.length,
         checkedBy: reply.provenance.model ?? undefined,
       };
     } catch (err) {
-      if (err instanceof NoModelAvailableError && err.capReached) return { verdict: "capacity", ...none };
-      return { verdict: "unavailable", ...none };
+      if (err instanceof NoModelAvailableError && err.capReached) return { verdict: "capacity", ...none, cause: "licence cap" };
+      return { verdict: "unavailable", ...none, cause: err instanceof NoModelAvailableError ? "no model available" : `error: ${(err as Error).name}` };
     }
   }
 

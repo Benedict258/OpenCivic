@@ -16,3 +16,13 @@ const PATTERNS: Array<{ kind: string; re: RegExp }> = [
 export function detectPersonalData(text: string): string[] {
   return PATTERNS.filter((p) => p.re.test(text)).map((p) => p.kind);
 }
+
+/**
+ * Replaces anything the screen above would flag with a marker, for text that is stored rather than refused
+ * (problem reports). Uses the same patterns, so what is refused in a question is never kept in a report.
+ */
+export function redactPersonalData(text: string): string {
+  let out = text;
+  for (const p of PATTERNS) out = out.replace(new RegExp(p.re.source, "g"), `[removed: ${p.kind}]`);
+  return out;
+}

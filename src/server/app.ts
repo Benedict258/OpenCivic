@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import rateLimit from "@fastify/rate-limit";
 import fastifyStatic from "@fastify/static";
+import { ACCESS_HEADER, isExternal, tokenMatches } from "./access-gate.ts";
 import Fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
 import { z } from "zod";
 import type { Glossary } from "../core/glossary.ts";
@@ -10,6 +11,7 @@ import type { AnswerService } from "../core/pipeline.ts";
 import { LANGUAGES } from "../core/types.ts";
 import type { ModelRouter } from "../models/router.ts";
 import { LicenceCapError, ProviderUnavailableError } from "../models/types.ts";
+import { redactPersonalData } from "../core/pii.ts";
 import type { FeedbackStore } from "./feedback.ts";
 import type { SessionHasher } from "./session.ts";
 
@@ -36,6 +38,8 @@ export interface AppDeps {
   logger?: boolean;
   /** Behind a reverse proxy: take the client IP from X-Forwarded-For so rate limits are per user. */
   trustProxy?: boolean;
+  /** Test tunnels only (TUNNEL_ACCESS_TOKEN): requests through a proxy or tunnel must send this token. Off when empty. */
+  tunnelAccessToken?: string;
 }
 
 const Language = z.enum(LANGUAGES);
@@ -85,6 +89,17 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const reviewStatus = deps.reviewStatus
     ? Object.fromEntries(Object.entries(deps.reviewStatus).filter(([k]) => !k.startsWith("_")))
     : MESSAGES_REVIEWED;
+
+  // Temporary access gate for test tunnels (off unless a token is configured). Runs before everything else,
+  // including the web app, so nothing is served through the tunnel without the token.
+  const accessToken = deps.tunnelAccessToken ?? "";
+  if (accessToken) {
+    app.addHook("onRequest", async (req, reply) => {
+      if (!isExternal(req.headers, req.socket.remoteAddress)) return;
+      if (tokenMatches(req.headers[ACCESS_HEADER], accessToken)) return;
+      return reply.code(401).send({ error: "access_token_required" });
+    });
+  }
 
   await app.register(rateLimit, { max: 60, timeWindow: "1 minute" });
 
@@ -182,7 +197,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     const userId = userFor(req);
     const body = FeedbackBody.safeParse(req.body);
     if (!body.success) return reply.code(400).send({ error: "invalid_request" });
-    const f = body.data;
+    // Anything the personal-data screen would flag is replaced before the report is stored or forwarded.
+    const f = {
+      ...body.data,
+      note: body.data.note === undefined ? undefined : redactPersonalData(body.data.note),
+      question: body.data.question === undefined ? undefined : redactPersonalData(body.data.question),
+      answerText: body.data.answerText === undefined ? undefined : redactPersonalData(body.data.answerText),
+    };
     const record = deps.feedback.add({
       answerId: f.answerId,
       language: f.language,

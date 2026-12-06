@@ -34,6 +34,12 @@ const EnvSchema = z.object({
   TRANSLATE_MODE: z.enum(["on", "off"]).default("off"),
   /** Trust X-Forwarded-For from a reverse proxy, so rate limits apply per user and not per proxy (see docs/DEPLOYMENT.md). */
   TRUST_PROXY: z.enum(["true", "false"]).default("false"),
+  /**
+   * Test tunnels only: when set, requests arriving through a proxy or tunnel must send it in X-OC-Access.
+   * Empty (off) by default; never set for a deployment or the submission (the Dockerfile forces it empty).
+   * Pass it in the process environment for a test session; do not write it to .env or any file.
+   */
+  TUNNEL_ACCESS_TOKEN: z.union([z.literal(""), z.string().min(24, "TUNNEL_ACCESS_TOKEN must be at least 24 characters")]).default(""),
   LIBRARY_PATH: z.string().default("sources/index/library.json"),
   GLOSSARY_PATH: z.string().default("data/glossary.json"),
   DATA_DIR: z.string().default("var"),

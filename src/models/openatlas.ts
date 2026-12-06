@@ -47,7 +47,7 @@ export class OpenAtlasProvider implements ModelProvider {
   }
 
   async chat(req: ChatRequest): Promise<ChatResult> {
-    const res = await this.call(() =>
+    const res = await this.call(req.task, () =>
       this.client.chat({
         messages: [
           { role: "system", content: req.system },
@@ -127,7 +127,7 @@ export class OpenAtlasProvider implements ModelProvider {
   }
 
   async reportIssue(report: IssueReport): Promise<{ id: string }> {
-    const res = await this.call(() =>
+    const res = await this.call("report", () =>
       this.client.reportIssue({
         kind: report.kind,
         output: report.output,
@@ -141,7 +141,7 @@ export class OpenAtlasProvider implements ModelProvider {
     return { id: res.id };
   }
 
-  private async call<T>(fn: () => Promise<T>): Promise<T> {
+  private async call<T>(task: string, fn: () => Promise<T>): Promise<T> {
     try {
       return await fn();
     } catch (err) {
@@ -149,11 +149,11 @@ export class OpenAtlasProvider implements ModelProvider {
         if (err.code === "license_cap_reached" || err.code === "key_user_share_reached") throw new LicenceCapError();
         // Any other API error (5xx, 429, and also 401/403/404 from a wrong key or a stale tunnel URL) means N-ATLaS
         // cannot answer: fall through to the next provider instead of failing the request. Logged without the URL.
-        console.error(`N-ATLaS chat unavailable: HTTP ${err.status}${err.code ? ` (${err.code})` : ""}`);
+        console.error(`N-ATLaS chat unavailable [${task}]: HTTP ${err.status}${err.code ? ` (${err.code})` : ""}`);
         throw new ProviderUnavailableError("openatlas", err);
       }
       if (err instanceof OpenAtlasConnectionError || err instanceof OpenAtlasTimeoutError) {
-        console.error(`N-ATLaS chat unavailable: ${err instanceof OpenAtlasTimeoutError ? "timed out" : "connection failed"}`);
+        console.error(`N-ATLaS chat unavailable [${task}]: ${err instanceof OpenAtlasTimeoutError ? "timed out" : "connection failed"}`);
         throw new ProviderUnavailableError("openatlas", err);
       }
       throw err;
