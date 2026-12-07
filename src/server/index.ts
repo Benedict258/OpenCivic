@@ -36,6 +36,7 @@ const app = await buildApp({
     translate: config.TRANSLATE_MODE === "on",
   }),
   trustProxy: config.TRUST_PROXY === "true",
+  clientIpHeader: config.CLIENT_IP_HEADER || undefined,
   tunnelAccessToken: config.TUNNEL_ACCESS_TOKEN,
   router,
   glossary: loadGlossary(config.GLOSSARY_PATH),

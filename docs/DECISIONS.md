@@ -256,3 +256,7 @@ So `CLAIM_CHECK` now defaults to `off`, `TRANSLATE_MODE` stays `off`, and `CLAIM
 **What it does not do.** It fixes only these two cases. Every other unsupported sentence is not caught by default. A matching question always gets the same text and cannot adapt to the details of the question. Hausa, Yoruba and Igbo versions are unreviewed, needs native speaker; the "at least N days before" wording must be confirmed by a native speaker.
 
 **API.** Non-breaking (1.2.3): same `reason: "contested"`, but no `contested` notice, so clients do not show "Official documents disagree".
+
+## D-034 · Rate limits key on the platform's client-IP header
+
+Found on the first Fly deploy (2026-12-07): with `TRUST_PROXY=true` Fastify takes the client address from the first `X-Forwarded-For` entry, which a client can set, so limits could be dodged by rotating that header. New setting `CLIENT_IP_HEADER` (empty by default; `fly-client-ip` on Fly): when set, the rate limit key is that header, which the platform sets itself. Behaviour is unchanged when it is empty. Not a breaking API change.

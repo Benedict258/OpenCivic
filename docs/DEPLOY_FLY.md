@@ -6,6 +6,15 @@ Fly.io commands and `fly.toml` fields below follow Fly's documentation as read o
 
 **Command name on the development machine:** flyctl 0.5.27 was installed with `winget` (the package hash was verified by winget; the executable itself carries no Authenticode signature). The command it adds is `flyctl`, not `fly`; use `flyctl` wherever this page says `fly`, and open a new terminal so the updated PATH is picked up.
 
+## What happened at the first deploy (7 December 2026)
+The test app `opencivic-ng` runs in Johannesburg (`jnb`), one machine, 256 MB, with the 1 GB volume `opencivic_var`. Results of the CHECK items:
+- **`fly secrets set` restarts a running machine.** It updated the machine (a new launch event, machine updated and restarted). `--stage` only stores the values; they apply at the next deploy.
+- **Volume is writable by the `node` user.** The volume is mounted with uid/gid 1000 (`node`); a test file was created, read back and removed as `node`. No Dockerfile change was needed.
+- **Rate limits and the proxy.** With `TRUST_PROXY=true` alone, a client could send its own `X-Forwarded-For` and get a fresh limit each time. Fixed: `CLIENT_IP_HEADER=fly-client-ip` makes the limits key on the header Fly sets itself (a spoofed `Fly-Client-IP` and `X-Forwarded-For` no longer reset the count; tests in `tests/client-ip.test.ts`).
+- **Dockerfile:** built first time, 87 MB image. **fly.toml:** added `CLIENT_IP_HEADER`.
+- **Cold start:** the first boot took several minutes before the server listened; a later start was healthy in about 5 seconds. Not investigated further.
+- A deploy of a stopped machine leaves it stopped ("machine was in a non-started state prior to the update"); start it with `flyctl machine start <id> --app opencivic-ng`.
+
 ## What you need first (the team lead does these)
 - A Fly.io account and `flyctl` installed on your machine ([install guide](https://fly.io/docs/flyctl/install/)). Fly may ask for a payment method; that is entered by you on Fly's site, never by a tool. [TO BE CONFIRMED: plan and cost; not estimated here.]
 - The values for `.env` on hand (N-ATLaS key and current gateway URL, fallback keys). They go to Fly as **secrets** (step 4), never into `fly.toml`, the repo, chat or logs.

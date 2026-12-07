@@ -38,6 +38,12 @@ export interface AppDeps {
   logger?: boolean;
   /** Behind a reverse proxy: take the client IP from X-Forwarded-For so rate limits are per user. */
   trustProxy?: boolean;
+  /**
+   * Header that the platform proxy sets itself to the real client address (Fly.io: "fly-client-ip"). When set, rate
+   * limits key on it instead of X-Forwarded-For, which a client can fill in with any value to dodge the limits
+   * (seen on the first Fly deploy, 7 Dec 2026). Only set it when the proxy overwrites that header.
+   */
+  clientIpHeader?: string;
   /** Test tunnels only (TUNNEL_ACCESS_TOKEN): requests through a proxy or tunnel must send this token. Off when empty. */
   tunnelAccessToken?: string;
 }
@@ -101,7 +107,15 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     });
   }
 
-  await app.register(rateLimit, { max: 60, timeWindow: "1 minute" });
+  const ipHeader = deps.clientIpHeader?.toLowerCase();
+  await app.register(rateLimit, {
+    max: 60,
+    timeWindow: "1 minute",
+    keyGenerator: (req) => {
+      const v = ipHeader ? req.headers[ipHeader] : undefined;
+      return (typeof v === "string" && v.trim()) || req.ip;
+    },
+  });
 
   app.addHook("onSend", async (_req, reply, payload) => {
     reply.header(
