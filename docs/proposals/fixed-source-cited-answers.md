@@ -113,3 +113,18 @@
 ## Open questions for you
 - Should "proof of residency" in a drafted answer to *any* question trigger the replacement, or only transfer questions? (Proposed: only when the question is about transfer, plus the answer-side pattern.)
 - The polling-unit message tells voters the documents don't say how to look up their unit. Is that the message you want, or should it point to a specific INEC channel? Only inecnigeria.org and the local INEC office are in the sources we have; nothing else is added.
+
+## Added 2026-12-07: opening and closing times (approved by Benedict, built)
+
+**Why.** On the first Fly deploy, "What time do polling units open and close?" came back as "open at 8:00 AM and close at 8:30 AM" in English and Hausa. Both times appear in the cited passages, but not as the voting hours.
+
+**Exact passages the fixed text is written from** (OCR text for the Guidelines):
+- INEC Regulations and Guidelines 2026, **Page 11**: "On election day, accreditation and voting shall commence at 8.30am and close at 2:30pm or as maybe determined by the Commission, provided that all voters already on the queue by 2:30pm shall be allowed to accredit and vote."
+- INEC election calendar page (retrieved 4 December 2026), **Election Day Directives & Polling Information**: "Accreditation and voting proceed simultaneously from 8:30 AM to 2:30 PM on scheduled election days."
+- Electoral Act 2026, **Section 45** (Hour of poll): "Voting in any particular election under this Act shall take place on the date and time appointed by the Commission."
+- Electoral Act 2026, **Section 59** (Closing of poll): "At the prescribed hour for the close of poll, the Presiding Officer shall declare the poll closed and no more person shall be admitted into the Polling unit and only those already inside the polling unit shall be allowed to vote."
+- Guidelines **Page 10**: "At 8:00am or at a time prescribed by the Commission, the Presiding Officer of a Polling Unit shall introduce himself/herself, to the Poll Officials, Polling Agents ..." and "Between 8:00am and 8:30am or at a time prescribed by the Commission, the Presiding Officer shall: ... Open and display the empty ballot box and confirm ...".
+
+**What the fixed text leaves out on purpose.** The queue rule at closing time. The Act (s.59) and the Guidelines (p.11) word it differently; that is the existing `queue-at-close-of-poll` topic, which keeps priority for queue questions.
+
+**The fixed text** is the `voting-hours` topic in `data/contested.json` (English, Hausa, Yoruba, Igbo; the last three are unreviewed, needs native speaker). Only the sources above are used; the text says the Commission can determine other times and that the documents do not state any.

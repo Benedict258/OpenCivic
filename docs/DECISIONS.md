@@ -260,3 +260,17 @@ So `CLAIM_CHECK` now defaults to `off`, `TRANSLATE_MODE` stays `off`, and `CLAIM
 ## D-034 · Rate limits key on the platform's client-IP header
 
 Found on the first Fly deploy (2026-12-07): with `TRUST_PROXY=true` Fastify takes the client address from the first `X-Forwarded-For` entry, which a client can set, so limits could be dodged by rotating that header. New setting `CLIENT_IP_HEADER` (empty by default; `fly-client-ip` on Fly): when set, the rate limit key is that header, which the platform sets itself. Behaviour is unchanged when it is empty. Not a breaking API change.
+
+## D-035 · Fixed, source-cited text for opening and closing times
+
+**Decision (Benedict, 2026-12-07).** Wrong voting hours are a safety problem. The live app said polls "open at 8:00 AM and close at 8:30 AM". The sources say accreditation and voting commence at 8.30am and close at 2:30pm or as the Commission determines (Guidelines p.11; calendar page); the 8:00am and 8:00 to 8:30am times on p.10 are Presiding Officer steps. Topic `voting-hours` (`kind: "fixed"`) gives fixed text with five citations, written only from those sources; a drafted answer that says "open at 8:00" or "close at 8:30" is also replaced. Covers only voting-hours questions; Hausa, Yoruba and Igbo are unreviewed, needs native speaker. The queue rule is left to the existing queue topic because the Act and the Guidelines word it differently.
+
+## D-036 · Deterministic figure check, on by default
+
+**What it is.** `src/core/figures.ts`, no model. A time of day in a drafted answer must appear in the cited passages **in the same role** (open or close; "from X to Y" gives open and close; "between X and Y" is a range). An amount of time ("90 days", "ninety days") must appear with the same unit, in digits or words. If not, the answer is replaced by the official passages with the notice `figures_unverified`. The old number check only asked whether a digit string appeared somewhere in the cited text, which is why 8:00 and 8:30 passed.
+
+**Replay before enabling** (`npm run eval:figures`, no model calls; 34 stored reports, 484 answered cases, 72 with a time or an amount): it drops 9 answers. All 9 are FAQ-006 and all 9 state a wrong time (8:00 as the voting start, 8:30 as the close). Zero supported answers dropped. Per language: English 2 of 159, Hausa 1 of 112, Yoruba 2 of 105, Igbo 4 of 108. Cited passages are approximated by all passages of the cited sections, so the count is a lower bound for drops.
+
+**Decision.** On by default (`FIGURE_CHECK=on`; `off` to disable). It caught the 8:30 error and dropped no supported answer in the stored runs.
+
+**Limits.** It checks only times and amounts of time. Dates, names, places and every other kind of claim are not checked. Roles are detected from English, Hausa and Igbo opening and closing words only (a Yoruba time is checked for presence, not role), and a time with no such word next to it is checked for presence only. "Two weeks" for "14 days" would be dropped (no unit conversion). The 72-case sample of answers with figures is small and from the same question set.

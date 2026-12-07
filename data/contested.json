@@ -188,6 +188,60 @@
         "yo": "Abala 13 ti Òfin Ìdìbò 2026 ń sọ nípa gbígbé ìforúkọsílẹ̀ rẹ lọ sí agbègbè ìdìbò mìíràn.\n• Ẹni tí ó ń gbé ní agbègbè ìdìbò tí kì í ṣe èyí tí ó forúkọ sílẹ̀ sí lè béèrè lọ́wọ́ Kọmíṣọ́nà Ìdìbò ní Ìpínlẹ̀ tí ó ń gbé nísinsìnyí (Resident Electoral Commissioner) pé kí a kọ orúkọ rẹ̀ sínú Àtòjọ Àwọn Olùdìbò tí a Gbé Lọ (Transferred Voters List) fún agbègbè náà (abala 13(1)).\n• Ìbéèrè náà gbọ́dọ̀ wá pẹ̀lú ẹ̀dà káàdì olùdìbò rẹ̀, a sì gbọ́dọ̀ fi ránṣẹ́ ó kéré tán ọjọ́ 90 ṣáájú ọjọ́ ìdìbò ní agbègbè tí ó ń gbé (abala 13(2)).\n• Kọmíṣọ́nà yóò kọ orúkọ náà bí ó bá dá a lójú pé olùbéèrè ń gbé ní agbègbè ìdìbò nínú agbègbè náà, tí ó sì ti forúkọ sílẹ̀ ní agbègbè mìíràn (abala 13(3)).\n• Bí a bá kọ orúkọ náà, a óò yan án sí ibùdó ìdìbò tàbí agbègbè ìdìbò kan, a óò fún un ní káàdì olùdìbò tuntun, a óò sì gba èyí àtijọ́ (abala 13(4)).\nAbala náà kò dárúkọ ìwé mìíràn, kò sì sọ ohun tí Kọmíṣọ́nà gbà gẹ́gẹ́ bí ẹ̀rí pé o ń gbé ní agbègbè náà. Jọ̀wọ́ béèrè lọ́wọ́ INEC: inecnigeria.org tàbí ọ́fíìsì INEC àdúgbò rẹ.",
         "ig": "Nkebi 13 nke Iwu Ntuli Aka 2026 na-ekwu maka ibufe ndebanye aha gị gaa n'ógbè ntuli aka ọzọ.\n• Onye bi n'ógbè ntuli aka na-abụghị nke o debara aha n'ime tupu ntuli aka nwere ike ịrịọ Kọmishọna Ntuli Aka bi na steeti ebe ọ bi ugbu a (Resident Electoral Commissioner) ka e tinye aha ya na Ndepụta Ndị Na-atụ Vootu e Bufere (Transferred Voters List) maka ógbè ahụ (nkebi 13(1)).\n• Arịrịọ ahụ ga-eso ya mkpụrụ akwụkwọ kaadị onye na-atụ vootu ya, ma e nyefee ya ọ dịkarịa ala ụbọchị 90 tupu ụbọchị ntuli aka n'ógbè ọ bi (nkebi 13(2)).\n• Kọmishọna ga-etinye aha ahụ ma ọ bụrụ na o kwenyesiri ike na onye ahụ bi n'ógbè ntuli aka ahụ ma debara aha n'ógbè ọzọ (nkebi 13(3)).\n• Ọ bụrụ na e tinye aha ahụ, a ga-ekenye ya ebe a na-atụ vootu, nye ya kaadị ọhụrụ, were nke mbụ (nkebi 13(4)).\nNkebi ahụ akpọghị akwụkwọ ọzọ aha, ọ kwughịkwa ihe Kọmishọna na-anabata dị ka ihe àmà na ị bi n'ógbè ahụ. Biko jụọ INEC: inecnigeria.org ma ọ bụ ụlọ ọrụ INEC dị nso gị."
       }
+    },
+    {
+      "id": "voting-hours",
+      "kind": "fixed",
+      "title": "Opening and closing times on election day",
+      "checkedOn": "2026-12-07",
+      "checkedAgainst": "INEC Regulations and Guidelines 2026 pp. 10 and 11 (OCR text); INEC election calendar page retrieved 2026-12-04; Electoral Act 2026 ss.45 and 59. Fixed text added 2026-12-07 after the live answer 'open at 8:00 AM and close at 8:30 AM'; it covers only questions about voting hours.",
+      "triggers": {
+        "patterns": [
+          "\\b(what|which|at what) time\\b.{0,50}\\b(polling|polls?|voting|vote|accreditation)\\b",
+          "\\b(polling units?|polling stations?|polls?|voting)\\b.{0,40}\\b(open|opens|opening|close|closes|closing|start|starts|hours?|times?)\\b",
+          "\\b(open|opens|opening|close|closes|closing)\\b.{0,30}\\b(polling units?|polling stations?|polls)\\b",
+          "\\bkarfe nawa\\b.{0,50}\\b(zabe|rumfa|rumfun)",
+          "\\b(bude|buda|rufe)\\b.{0,30}\\b(wuraren|rumfunan|rumfar|wurin) zabe\\b",
+          "\\bakoko wo\\b.{0,60}\\b(ibudo idibo|idibo)\\b",
+          "\\boge\\b.{0,60}\\b(emeghe|emechi|meghe|mechi)\\b",
+          "\\bkedu oge\\b.{0,60}\\b(vootu|ntuli)"
+        ]
+      },
+      "answerPatterns": [
+        "\\b(close|closes|closed|closing|ends?)\\b.{0,35}\\b8[:.]?30\\s*(a\\.?\\s?m)",
+        "\\b(open|opens|opened|opening)\\b.{0,25}\\b8[:.]?00\\s*(a\\.?\\s?m)",
+        "\\b8[:.]?00\\s*(a\\.?\\s?m\\.?)\\b.{0,25}\\b(open|opens|opened|opening)\\b"
+      ],
+      "sources": [
+        {
+          "documentId": "inec-regulations-guidelines-2026",
+          "section": "Page 11",
+          "contains": "commence at 8.30am"
+        },
+        {
+          "documentId": "inec-election-calendar",
+          "section": "Election Day Directives"
+        },
+        {
+          "documentId": "electoral-act-2026",
+          "section": "Section 45 "
+        },
+        {
+          "documentId": "electoral-act-2026",
+          "section": "Section 59 "
+        },
+        {
+          "documentId": "inec-regulations-guidelines-2026",
+          "section": "Page 10",
+          "contains": "Between 8:00am and 8:30am"
+        }
+      ],
+      "message": {
+        "en": "The official documents give these voting hours:\n• INEC Regulations and Guidelines 2026, page 11: on election day, accreditation and voting commence at 8.30am and close at 2:30pm, or as may be determined by the Commission.\n• INEC's election calendar page (retrieved 4 December 2026): accreditation and voting proceed simultaneously from 8:30 AM to 2:30 PM on scheduled election days.\n• Electoral Act 2026, section 45: voting takes place on the date and time appointed by the Commission. Section 59: at the prescribed hour for the close of poll, the Presiding Officer declares the poll closed.\n• Guidelines page 10 mention 8:00am, and between 8:00am and 8:30am, for steps the Presiding Officer takes, such as opening and displaying the empty ballot box. They do not give these as the voting hours.\nThe Commission can determine other times, and the documents we have do not state any other time. Please confirm with INEC before election day: inecnigeria.org or your local INEC office.",
+        "ha": "Takardun hukuma sun bayar da lokutan zaɓe kamar haka:\n• Ƙa'idoji da Jagororin INEC na 2026, shafi na 11: a ranar zaɓe, tantancewa da zaɓe suna farawa da ƙarfe 8.30 na safe (8.30am) kuma suna ƙarewa da ƙarfe 2:30 na rana (2:30pm), ko kamar yadda Hukumar ta tsara.\n• Shafin kalandar zaɓe na INEC (an duba 4 ga Disamba 2026): tantancewa da zaɓe suna tafiya tare daga 8:30 AM zuwa 2:30 PM a ranakun zaɓe da aka tsara.\n• Dokar Zaɓe ta 2026, sashe na 45: ana yin zaɓe a ranar da lokacin da Hukumar ta tsara. Sashe na 59: a lokacin da aka tsara na rufe zaɓe, Shugaban Rumfa (Presiding Officer) zai bayyana cewa an rufe zaɓe.\n• Shafi na 10 na Jagororin ya ambaci ƙarfe 8:00am, da tsakanin 8:00am da 8:30am, domin matakan da Shugaban Rumfa zai ɗauka, kamar buɗewa da nuna akwatin zaɓe mara komai. Ba a ba da su a matsayin lokutan zaɓe ba.\nHukumar na iya tsara wasu lokuta, kuma takardun da muke da su ba su faɗi wani lokaci daban ba. Don Allah ka tabbatar da INEC kafin ranar zaɓe: inecnigeria.org ko ofishin INEC na yankinka.",
+        "yo": "Àwọn ìwé ìjọba fún wa ní àkókò ìdìbò báyìí:\n• Àwọn Ìlànà àti Ìtọ́sọ́nà INEC 2026, ojú ìwé 11: ní ọjọ́ ìdìbò, ìfọwọ́sí olùdìbò àti ìdìbò bẹ̀rẹ̀ ní 8.30am, wọ́n sì parí ní 2:30pm, tàbí gẹ́gẹ́ bí Ìgbìmọ̀ bá ṣe pinnu.\n• Ojú ìwé kàlẹ́ńdà ìdìbò INEC (a wò ní 4 Oṣù Kejìlá 2026): ìfọwọ́sí olùdìbò àti ìdìbò ń lọ pọ̀ láti 8:30 AM sí 2:30 PM ní àwọn ọjọ́ ìdìbò tí a ṣètò.\n• Òfin Ìdìbò 2026, abala 45: ìdìbò yóò wáyé ní ọjọ́ àti àkókò tí Ìgbìmọ̀ bá yàn. Abala 59: ní wákàtí tí a fi lélẹ̀ fún pípa ìdìbò, Olùdarí ibùdó (Presiding Officer) yóò kéde pé ìdìbò ti parí.\n• Ojú ìwé 10 ti Ìtọ́sọ́nà dárúkọ 8:00am, àti láàárín 8:00am sí 8:30am, fún àwọn ìgbésẹ̀ tí Olùdarí ibùdó ń gbé, bíi ṣíṣí àti fífi àpótí ìdìbò òfìfo hàn. A kò fi wọ́n hàn gẹ́gẹ́ bí àkókò ìdìbò.\nÌgbìmọ̀ lè pinnu àwọn àkókò mìíràn, àwọn ìwé tí a ní kò sì sọ àkókò mìíràn. Jọ̀wọ́ jẹ́rìísí pẹ̀lú INEC kí ọjọ́ ìdìbò tó dé: inecnigeria.org tàbí ọ́fíìsì INEC àdúgbò rẹ.",
+        "ig": "Akwụkwọ gọọmentị na-enye oge ntuli aka dị ka ndị a:\n• Ụkpụrụ na Ntụziaka INEC 2026, peeji nke 11: n'ụbọchị ntuli aka, nkwenye onye na-atụ vootu na ntuli aka na-amalite n'elekere 8.30am ma na-emechi n'elekere 2:30pm, ma ọ bụ dị ka Kọmishọn ahụ ga-ekpebi.\n• Ibe kalenda ntuli aka INEC (a lere 4 Disemba 2026): nkwenye na ntuli aka na-aga ọnụ site na 8:30 AM ruo 2:30 PM n'ụbọchị ntuli aka ahaziri.\n• Iwu Ntuli Aka 2026, nkebi 45: a ga-atụ vootu n'ụbọchị na oge Kọmishọn ahụ họpụtara. Nkebi 59: n'oge e kpebiri maka imechi ntuli aka, Onye Isi Ebe a Na-atụ Vootu (Presiding Officer) ga-ekwupụta na ntuli aka emechiela.\n• Peeji nke 10 nke Ntụziaka kwuru 8:00am, na n'etiti 8:00am na 8:30am, maka usoro Onye Isi Ebe ahụ na-agbaso, dị ka imeghe na igosi igbe vootu efu. A naghị enye ha dị ka oge ntuli aka.\nKọmishọn ahụ nwere ike ikpebi oge ndị ọzọ, akwụkwọ anyị nwere anaghịkwa ekwu oge ọzọ. Biko jide n'aka site na INEC tupu ụbọchị ntuli aka: inecnigeria.org ma ọ bụ ụlọ ọrụ INEC dị nso gị."
+      }
     }
   ]
 }

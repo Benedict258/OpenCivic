@@ -295,6 +295,7 @@ Two further topics are not disagreements between sources but fixed, source-cited
 |---|---|---|
 | `find-polling-unit` | Questions about how to find or look up your polling unit | Electoral Act s.40, s.56, s.44; Guidelines p.10 |
 | `transfer-registration` | Questions about transferring or moving your registration | Electoral Act s.13 (two passages) |
+| `voting-hours` | Questions about when polling units open and close | Guidelines p.11 and p.10; election calendar page; Electoral Act s.45, s.59 |
 
 These two cover only those questions. Hausa, Yoruba and Igbo texts are unreviewed, needs native speaker.
 
@@ -366,6 +367,7 @@ From live evaluation runs (`docs/evaluation/`); only `answerId` values are rando
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-05 | First published contract. |
+| 1.2.4 | 2026-12-07 | Non-breaking: fixed-text topic `voting-hours`; new notice `figures_unverified` (a drafted answer had a time or an amount of time that the cited passages do not state, so the official passages are shown: `status: "retrieval_only"`). |
 | 1.2.3 | 2026-12-07 | Non-breaking: two fixed-text topics (`find-polling-unit`, `transfer-registration`); they return `reason: "contested"` without the `contested` notice. |
 | 1.1 | 2026-12-05 | Non-breaking: speech output always requests MMS (header names the real engine); contested responses can also come from answer routing; prose declines reported as `model_declined`. No field, route, status, reason or notice changed. |
 | 1.2 | 2026-12-05 | Non-breaking (additive): claim-support check on every drafted answer. New optional fields `claimsCheckedBy`, `translatedBy`; new notices `claims_removed`, `claim_check_unavailable`, `translated`, `translation_unavailable`. An answer the claim check empties is reported as `not_confirmed` / `grounding_failed` (existing reason). No field, route, status or reason removed or renamed. |

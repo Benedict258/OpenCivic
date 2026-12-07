@@ -20,6 +20,7 @@ const router = createRouter(config);
 const glossary = loadGlossary(config.GLOSSARY_PATH);
 const service = new AnswerService(library, glossary, router, ContestedTopics.load("data/contested.json", glossary, library), {
   claimCheck: config.CLAIM_CHECK !== "off",
+  figureCheck: config.FIGURE_CHECK !== "off",
   ...(config.CLAIM_CHECK === "en" ? { claimCheckLanguages: ["en" as const] } : {}),
   translate: config.TRANSLATE_MODE === "on",
   claimJudge: config.CLAIM_JUDGE,

@@ -19,7 +19,8 @@
     "typecheck": "tsc --noEmit",
     "sources:check": "node src/ingest/check.ts",
     "review": "node --env-file-if-exists=.env src/server/review-cli.ts",
-    "eval:claims": "node --env-file-if-exists=.env src/eval/claims-regression.ts"
+    "eval:claims": "node --env-file-if-exists=.env src/eval/claims-regression.ts",
+    "eval:figures": "node src/eval/figure-replay.ts"
   },
   "dependencies": {
     "@fastify/rate-limit": "^11.3.0",

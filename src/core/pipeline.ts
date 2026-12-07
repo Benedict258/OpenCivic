@@ -3,6 +3,7 @@ import { NoModelAvailableError, type ModelRouter } from "../models/router.ts";
 import { CLAIMS_SYSTEM_PROMPT, claimsUserMessage, parseClaimsReply, removeSentences, splitSentences } from "./claims.ts";
 import { RELEVANCE_SYSTEM_PROMPT, RESTATE_SYSTEM_PROMPT, checkGrounding, composeSystemPrompt, labelPassages, parseRelevanceReply, type PromptPassage } from "./compose.ts";
 import { checkTranslation, translateSystemPrompt } from "./translate.ts";
+import { checkFigures } from "./figures.ts";
 import type { ContestedTopics } from "./contested.ts";
 import { expandQuery, type Glossary } from "./glossary.ts";
 import { GUARD_SYSTEM_PROMPT, parseGuardReply, ruleCheck } from "./guard.ts";
@@ -35,6 +36,7 @@ export class AnswerService {
   private readonly claimLanguages: Language[] | null;
   private readonly translateMode: boolean;
   private readonly claimJudgeFallback: boolean;
+  private readonly figureCheck: boolean;
 
   /**
    * options.claimCheck (default true): check each sentence against its passages before showing it.
@@ -45,7 +47,7 @@ export class AnswerService {
     glossary: Glossary,
     router: ModelRouter,
     contested: ContestedTopics | null = null,
-    options: { claimCheck?: boolean; claimCheckLanguages?: Language[]; translate?: boolean; claimJudge?: "natlas" | "fallback" } = {},
+    options: { claimCheck?: boolean; claimCheckLanguages?: Language[]; translate?: boolean; claimJudge?: "natlas" | "fallback"; figureCheck?: boolean } = {},
   ) {
     this.library = library;
     this.glossary = glossary;
@@ -56,6 +58,7 @@ export class AnswerService {
     this.claimLanguages = options.claimCheckLanguages ?? null; // null: every language
     this.translateMode = options.translate ?? false;
     this.claimJudgeFallback = options.claimJudge === "fallback";
+    this.figureCheck = options.figureCheck ?? true;
     for (const p of library.passages) {
       const key = `${p.documentId}|${p.section}`;
       this.sections.set(key, [...(this.sections.get(key) ?? []), p]);
@@ -153,6 +156,18 @@ export class AnswerService {
     }
     if (!grounding.ok) {
       return { ...base, status: "not_confirmed", reason: "grounding_failed", text: message(language, "not_confirmed"), citations: this.cite(results.map((r) => r.passage.id), sectionText), provenance: reply.provenance, notices: [...providerNotices, "related_passages"], diagnostics: grounding.problems };
+    }
+
+    // 5b. Deterministic figure check (no model): a time of day must appear in the cited passages in the same role (open or
+    // close), and an amount of time ("90 days") with the same unit. If not, show the official passages only.
+    if (this.figureCheck) {
+      const citedIds = new Set(grounding.cited);
+      const citedText = passages.filter((q) => citedIds.has(q.passageId)).map((q) => q.text).join(" ");
+      const figures = checkFigures(grounding.displayText.replace(/\[\s*\d+(?:\s*,\s*\d+)*\s*\]/g, " "), citedText);
+      if (!figures.ok) {
+        const passagesOnly = this.retrievalOnly(base, results, providerNotices, false);
+        return { ...passagesOnly, notices: [...passagesOnly.notices, "figures_unverified"], diagnostics: figures.problems };
+      }
     }
 
     // 6. Claim support: every sentence must be supported by its passages. Unsupported sentences are removed; if nothing

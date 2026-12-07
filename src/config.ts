@@ -29,6 +29,8 @@ const EnvSchema = z.object({
   CAP_SOFT_RATIO: z.coerce.number().min(0.5).max(1).default(0.9),
   FEEDBACK_RETENTION_DAYS: z.coerce.number().int().positive().default(30),
   /** Claim-support check on every drafted answer. OFF by default (decision D-032): with N-ATLaS as judge it removed most answers; with Gemma (CLAIM_JUDGE=fallback) it did not pass the evaluation either. */
+  /** Deterministic check that times and amounts in an answer appear in the cited passages (docs/DECISIONS.md D-036). */
+  FIGURE_CHECK: z.enum(["on", "off"]).default("on"),
   CLAIM_CHECK: z.enum(["on", "off", "en"]).default("off"), // "en": English answers only
   /** Which model judges the claim check: N-ATLaS first (default), or the fallback models only (Gemma, then OpenRouter). */
   CLAIM_JUDGE: z.enum(["natlas", "fallback"]).default("natlas"),
