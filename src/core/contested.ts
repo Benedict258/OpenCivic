@@ -11,6 +11,12 @@ import type { Language, LibraryIndex, Passage } from "./types.ts";
  */
 export interface ContestedTopic {
   id: string;
+  /**
+   * "fixed": not a disagreement between sources but a question where the model twice added content the sources do not
+   * state (Benedict, 2026-12-07). The same fixed-text mechanism, but no "sources disagree" notice. Covers only its
+   * own question; everything else is unchanged.
+   */
+  kind?: "fixed";
   title: string;
   checkedOn: string;
   checkedAgainst: string;
@@ -25,7 +31,7 @@ export interface ContestedTopic {
    * instead (Benedict, 2026-12-05, from the Hausa review of FAQ-003).
    */
   answerPatterns?: string[];
-  sources: Array<{ documentId: string; section: string; contains?: string }>;
+  sources: Array<{ documentId: string; section: string; contains?: string; all?: boolean }>;
   message: Record<Language, string>;
 }
 
@@ -79,9 +85,10 @@ export class ContestedTopics {
   private resolve(topic: ContestedTopic): Passage[] {
     return topic.sources.flatMap((s) => {
       // `section` is a label prefix ("Section 47 " with a trailing space so it cannot match "Section 470").
-      const p = this.library.passages.find(
-        (x) => x.documentId === s.documentId && x.section.startsWith(s.section) && (!s.contains || x.text.includes(s.contains)),
-      );
+      const matches = (x: Passage) =>
+        x.documentId === s.documentId && x.section.startsWith(s.section) && (!s.contains || x.text.includes(s.contains));
+      if (s.all) return this.library.passages.filter(matches);
+      const p = this.library.passages.find(matches);
       return p ? [p] : [];
     });
   }

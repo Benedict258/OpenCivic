@@ -289,7 +289,16 @@ Answers contain markers such as `[1]` or `[1, 2]`. The numbers are 1-based posit
 | `downloadable-voter-card` | Questions about using a downloaded or printed copy of the voter card, or voting without a PVC | Electoral Act s.47, s.18; Guidelines p.8, p.11; INEC calendar page |
 | `queue-at-close-of-poll` | Questions about voters still queuing when the poll closes | Electoral Act s.59; Guidelines p.11, p.15 |
 
-The text states what each source says and ends with "Please confirm with INEC before election day: inecnigeria.org or your local INEC office." Texts are in `data/contested.json`.
+Two further topics are not disagreements between sources but fixed, source-cited texts for two known unsupported-sentence failures (`kind: "fixed"` in `data/contested.json`; the response has `reason: "contested"` but **no** `contested` notice, so a client must not show "Official documents disagree" for it; the text itself says the documents do not cover the point):
+
+| Topic id | Triggered by | Cites |
+|---|---|---|
+| `find-polling-unit` | Questions about how to find or look up your polling unit | Electoral Act s.40, s.56, s.44; Guidelines p.10 |
+| `transfer-registration` | Questions about transferring or moving your registration | Electoral Act s.13 (two passages) |
+
+These two cover only those questions. Hausa, Yoruba and Igbo texts are unreviewed, needs native speaker.
+
+The text of the disagreement topics states what each source says and ends with "Please confirm with INEC before election day: inecnigeria.org or your local INEC office." Texts are in `data/contested.json`.
 
 A contested response can come from the question (it matches the topic) or from the drafted answer: if a model's answer strays into a contested subject (e.g. what voters can present instead of a PVC), the topic response replaces it. Both look the same to the client.
 
@@ -357,6 +366,7 @@ From live evaluation runs (`docs/evaluation/`); only `answerId` values are rando
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-05 | First published contract. |
+| 1.2.3 | 2026-12-07 | Non-breaking: two fixed-text topics (`find-polling-unit`, `transfer-registration`); they return `reason: "contested"` without the `contested` notice. |
 | 1.1 | 2026-12-05 | Non-breaking: speech output always requests MMS (header names the real engine); contested responses can also come from answer routing; prose declines reported as `model_declined`. No field, route, status, reason or notice changed. |
 | 1.2 | 2026-12-05 | Non-breaking (additive): claim-support check on every drafted answer. New optional fields `claimsCheckedBy`, `translatedBy`; new notices `claims_removed`, `claim_check_unavailable`, `translated`, `translation_unavailable`. An answer the claim check empties is reported as `not_confirmed` / `grounding_failed` (existing reason). No field, route, status or reason removed or renamed. |
 | 1.2.1 | 2026-12-06 | Non-breaking: optional test-tunnel access gate (HTTP 401 `access_token_required`, header `X-OC-Access`), off unless the server is started with `TUNNEL_ACCESS_TOKEN`; forced off in the container image. |

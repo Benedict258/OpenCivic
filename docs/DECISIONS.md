@@ -248,3 +248,11 @@ So `CLAIM_CHECK` now defaults to `off`, `TRANSLATE_MODE` stays `off`, and `CLAIM
 **Also in this change:** citation-only fragments ("(Passage [P4])", "This information is from [P2].") are no longer separate sentences, so removing one cannot strip an answer's only citation marker (the run B defect).
 
 **Addendum (2026-12-07): English-only claim check not adopted.** Benedict's test of `CLAIM_CHECK=en` with Gemma as judge on the 20 English questions gave 6 answered against 8 for config A (threshold 7). The s.58 and s.13 sentences were stopped, and the removals mostly read as correct, but the answered count fell below the bar, so the default stays A. The option (`CLAIM_CHECK=en`, English only) stays built and off. Details: `docs/evaluation/2026-12-06-claim-translate-matrix.md`, section 7. Because it was not adopted, the limitations text says the claim check is off, not that it runs for English only.
+
+## D-033 · Fixed, source-cited text for two known unsupported-sentence failures
+
+**Decision (Benedict, 2026-12-07).** With the claim check off by default (D-032), two live failures remained: the polling-unit answer that cited s.58 for "Voter's Card or local electoral officials", and the s.13 transfer answer that added "proof of residency" and the 90-day wording. Both questions now get fixed text with fixed citations (`find-polling-unit`, `transfer-registration` in `data/contested.json`, `kind: "fixed"`), written from the section text. The transfer topic triggers on transfer questions only, not on any answer that says "proof of residency". The polling-unit topic also routes a drafted answer that says to look the unit up on the voter's card or with local officials.
+
+**What it does not do.** It fixes only these two cases. Every other unsupported sentence is not caught by default. A matching question always gets the same text and cannot adapt to the details of the question. Hausa, Yoruba and Igbo versions are unreviewed, needs native speaker; the "at least N days before" wording must be confirmed by a native speaker.
+
+**API.** Non-breaking (1.2.3): same `reason: "contested"`, but no `contested` notice, so clients do not show "Official documents disagree".

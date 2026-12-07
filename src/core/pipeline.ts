@@ -95,7 +95,7 @@ export class AnswerService {
         text: contested.topic.message[language],
         citations: this.cite(contested.passages.map((p) => p.id)),
         provenance: NO_PROVENANCE,
-        notices: [...this.languageNotices(language), "contested"],
+        notices: [...this.languageNotices(language), ...(contested.topic.kind === "fixed" ? [] : ["contested"])],
       };
     }
 
@@ -206,7 +206,7 @@ export class AnswerService {
         text: strayed.topic.message[language],
         citations: this.cite(strayed.passages.map((p) => p.id)),
         provenance: NO_PROVENANCE,
-        notices: [...notices, "contested"],
+        notices: [...notices, ...(strayed.topic.kind === "fixed" ? [] : ["contested"])],
         diagnostics: [`answer routed to contested topic ${strayed.topic.id}`],
       };
     }

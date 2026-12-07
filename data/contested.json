@@ -111,6 +111,83 @@
         "yo": "Àwọn ìwé àṣẹ ṣàlàyé àwọn tó ṣì lè dìbò ní àkókò ìparí ní ọ̀nà tó yàtọ̀ síra.\n• Òfin Ìdìbò 2026, abala 59: ní àkókò tí a yàn fún ìparí ìdìbò, Aláṣẹ Ìdìbò (Presiding Officer) yóò kéde pé ìdìbò ti parí, a kò ní gba ẹnikẹ́ni mọ́ wọ inú ibùdó ìdìbò, àwọn tó ti wà nínú ibùdó ìdìbò nìkan ni a ó jẹ́ kí wọ́n dìbò.\n• Ìlànà àti Ìtọ́sọ́nà INEC 2026, ojú-ìwé 11: ìfọwọ́sí àti ìdìbò yóò parí ní agogo 2:30 ọ̀sán (tàbí bí Àjọ náà bá ṣe pinnu), gbogbo olùdìbò tó ti wà lórí ìlà kí ó tó di agogo 2:30 ni a ó jẹ́ kí wọ́n gba ìfọwọ́sí kí wọ́n sì dìbò.\n• Ìlànà àti Ìtọ́sọ́nà INEC 2026, ojú-ìwé 15: ní agogo 2.30, àwọn òṣìṣẹ́ ààbò yóò dúró lẹ́yìn olùdìbò tó kẹ́yìn lórí ìlà, a ó sì kéde pé ìdìbò ti parí lẹ́yìn tí gbogbo olùdìbò tó wà lórí ìlà bá ti dìbò.\nA kò lè sọ bí èyí ṣe kàn ọ́. Jọ̀wọ́ fìdí rẹ̀ múlẹ̀ pẹ̀lú INEC ṣáájú ọjọ́ ìdìbò: inecnigeria.org tàbí ọ́fíìsì INEC tó sún mọ́ ọ.",
         "ig": "Akwụkwọ gọọmentị na-akọwa ndị ka nwere ike ịtụ vootu mgbe a na-emechi n'okwu dị iche iche.\n• Iwu Ntuli Aka 2026, nkebi 59: n'oge a kara aka maka imechi ntuli aka, Presiding Officer ga-ekwupụta na e mechiela ntuli aka, a gaghị anabatakwa onye ọ bụla n'ime ebe ntuli aka, ọ bụ naanị ndị nọlarị n'ime ebe ntuli aka ka a ga-ekwe ka ha tụọ vootu.\n• Iwu na Ntụziaka INEC 2026, peeji 11: nnabata na ntuli aka ga-emechi n'elekere 2:30 nke ehihie (ma ọ bụ dịka Kọmịshọn kpebiri), a ga-ekwe ka ndị ntuli aka niile nọlarị n'ahịrị tupu elekere 2:30 nweta nnabata ma tụọ vootu.\n• Iwu na Ntụziaka INEC 2026, peeji 15: n'elekere 2.30, ndị nche ga-eguzo n'azụ onye ntuli aka ikpeazụ n'ahịrị, a ga-ekwupụta na e mechiela ntuli aka mgbe onye ọ bụla nọ n'ahịrị tụchara vootu.\nAnyị enweghị ike ịgwa gị otú ndị a si metụta gị. Biko jụọ INEC tupu ụbọchị ntuli aka: inecnigeria.org ma ọ bụ ụlọ ọrụ INEC dị gị nso."
       }
+    },
+    {
+      "id": "find-polling-unit",
+      "kind": "fixed",
+      "title": "How to find your polling unit (the documents do not say)",
+      "checkedOn": "2026-12-07",
+      "checkedAgainst": "Electoral Act 2026 ss.40(2), 44, 56; INEC Regulations and Guidelines 2026 p.10 (OCR text). Fixed text added 2026-12-07 for one known unsupported-sentence failure; it covers only this question.",
+      "triggers": {
+        "patterns": [
+          "\\b(find|locate|know|check|identify|get)\\b.{0,30}\\b(my|your|the|our)\\b.{0,12}\\bpolling (unit|station|place)\\b",
+          "\\bwhich polling (unit|station)\\b",
+          "\\bwhere (is|are|do i find) (my|the) polling (unit|station)\\b",
+          "\\bwhere (do|should|will) i vote\\b",
+          "\\bgano\\b.{0,40}\\b(zabe|polling unit)\\b",
+          "\\bmo\\b.{0,25}\\bibudo idibo\\b",
+          "\\bchota\\b.{0,40}\\b(ebe|vootu)\\b"
+        ]
+      },
+      "answerPatterns": [
+        "\\b(find|check|locate|know|identify)\\b.{0,60}\\b(your|the) polling (unit|station)\\b.{0,100}\\b(voter'?s? card|pvc|local (electoral )?officials?)\\b",
+        "\\b(voter'?s? card|pvc)\\b.{0,60}\\b(shows?|lists?|states?|indicates?)\\b.{0,40}\\bpolling (unit|station)\\b"
+      ],
+      "sources": [
+        {
+          "documentId": "electoral-act-2026",
+          "section": "Section 40 "
+        },
+        {
+          "documentId": "electoral-act-2026",
+          "section": "Section 56 "
+        },
+        {
+          "documentId": "electoral-act-2026",
+          "section": "Section 44 "
+        },
+        {
+          "documentId": "inec-regulations-guidelines-2026",
+          "section": "Page 10",
+          "contains": "Each Voter shall cast his/her vote in person"
+        }
+      ],
+      "message": {
+        "en": "The documents we have do not say how a voter can look up their own polling unit. What they do say:\n• Electoral Act 2026, section 40(2): INEC sets up polling units in each registration area or ward and allots voters to them.\n• Section 56: nobody may vote at a polling unit other than the one they are allotted to.\n• Section 44: not later than 14 days before the day of the election, INEC must publish a notice stating the day and hours of the poll, the persons entitled to vote, and the location of the polling units.\n• INEC Regulations and Guidelines 2026, page 10: each voter casts their vote in person at the polling unit where they registered or were assigned.\nWe can't tell you where your polling unit is. Please confirm with INEC: inecnigeria.org or your local INEC office.",
+        "ha": "Takardun da muke da su ba su faɗi yadda mai zaɓe zai gano rumfar zaɓensa ba. Abin da suka faɗa:\n• Dokar Zaɓe ta 2026, sashe na 40(2): INEC tana kafa rumfunan zaɓe a kowane yankin rajista ko mazaɓa, kuma tana raba masu zaɓe zuwa gare su.\n• Sashe na 56: ba a yarda wani ya yi zaɓe a rumfar da ba wadda aka ware masa ba.\n• Sashe na 44: aƙalla kwana 14 kafin ranar zaɓe, INEC za ta buga sanarwa da ta bayyana ranar da lokutan zaɓe, mutanen da suka cancanci yin zaɓe, da wuraren rumfunan zaɓe.\n• Ƙa'idoji da Jagororin INEC na 2026, shafi na 10: kowane mai zaɓe zai kaɗa ƙuri'arsa da kansa a rumfar zaɓen da ya yi rajista ko aka ware masa.\nBa za mu iya gaya maka inda rumfar zaɓenka take ba. Don Allah ka tabbatar da INEC: inecnigeria.org ko ofishin INEC na yankinka.",
+        "yo": "Àwọn ìwé tí a ní kò sọ bí olùdìbò ṣe lè mọ ibùdó ìdìbò rẹ̀. Ohun tí wọ́n sọ nìyí:\n• Òfin Ìdìbò 2026, abala 40(2): INEC ń dá àwọn ibùdó ìdìbò sílẹ̀ ní agbègbè ìforúkọsílẹ̀ tàbí wọ́ọ̀dù kọ̀ọ̀kan, ó sì ń yan àwọn olùdìbò sí wọn.\n• Abala 56: a kò gba ẹnikẹ́ni láàyè láti dìbò ní ibùdó ìdìbò mìíràn yàtọ̀ sí èyí tí a yàn fún un.\n• Abala 44: ó kéré tán ọjọ́ 14 ṣáájú ọjọ́ ìdìbò, INEC gbọ́dọ̀ tẹ ìkéde jáde tó sọ ọjọ́ àti wákàtí ìdìbò, àwọn tí ó ní ẹ̀tọ́ láti dìbò, àti ibi tí àwọn ibùdó ìdìbò wà.\n• Àwọn Ìlànà àti Ìtọ́sọ́nà INEC 2026, ojú ìwé 10: olùdìbò kọ̀ọ̀kan yóò dìbò fúnra rẹ̀ ní ibùdó ìdìbò tí ó forúkọ sílẹ̀ sí tàbí tí a yàn án sí.\nA kò lè sọ ibi tí ibùdó ìdìbò rẹ wà fún ọ. Jọ̀wọ́ jẹ́rìísí pẹ̀lú INEC: inecnigeria.org tàbí ọ́fíìsì INEC àdúgbò rẹ.",
+        "ig": "Akwụkwọ anyị nwere anaghị agwa onye na-atụ vootu otú o ga-esi chọpụta ebe ọ ga-atụ vootu. Ihe ha kwuru bụ:\n• Iwu Ntuli Aka 2026, nkebi 40(2): INEC na-ewu ebe a na-atụ vootu n'ógbè ndebanye aha ọ bụla ma ọ bụ ward, ma kenye ndị na-atụ vootu ha.\n• Nkebi 56: a naghị ekwe ka onye ọ bụla tụọ vootu n'ebe ọzọ ma ọ bụghị nke e kenyere ya.\n• Nkebi 44: ọ dịkarịa ala ụbọchị 14 tupu ụbọchị ntuli aka, INEC ga-ebipụta ọkwa na-ekwu ụbọchị na oge ntuli aka, ndị nwere ikike ịtụ vootu, na ebe ebe a na-atụ vootu dị.\n• Ụkpụrụ na Ntụziaka INEC 2026, peeji nke 10: onye ọ bụla na-atụ vootu ga-atụ vootu ya n'onwe ya n'ebe a na-atụ vootu ebe o debara aha ma ọ bụ ebe e kenyere ya.\nAnyị enweghị ike ịgwa gị ebe ebe a na-atụ vootu gị dị. Biko jide n'aka site na INEC: inecnigeria.org ma ọ bụ ụlọ ọrụ INEC dị nso gị."
+      }
+    },
+    {
+      "id": "transfer-registration",
+      "kind": "fixed",
+      "title": "Transferring your registration (s.13)",
+      "checkedOn": "2026-12-07",
+      "checkedAgainst": "Electoral Act 2026 s.13(1)-(4). Fixed text added 2026-12-07 for one known unsupported-sentence failure (proof of residency / 90-day wording); it covers only transfer questions.",
+      "triggers": {
+        "glossaryTerms": [
+          "transfer"
+        ],
+        "patterns": [
+          "\\b(transfer|transferring|move|moving|change|changing|shift)\\b.{0,30}\\b(my |your |the )?(voter'?s? )?(registration|pvc|voter'?s? card|polling unit|voting (location|place))\\b",
+          "\\btransferred voters?\\b",
+          "\\bregistered in (another|a different) (state|constituency|lga|ward)\\b"
+        ]
+      },
+      "sources": [
+        {
+          "documentId": "electoral-act-2026",
+          "section": "Section 13 ",
+          "all": true
+        }
+      ],
+      "message": {
+        "en": "Section 13 of the Electoral Act 2026 covers moving your registration to another constituency.\n• A person who, before the election, lives in a constituency other than the one where they were registered may apply to the Resident Electoral Commissioner of the State where they now live, to have their name entered on the Transferred Voters List for that constituency (s.13(1)).\n• The application must come with a copy of the applicant's voter's card and be made not later than 90 days before the date of an election in the constituency where the applicant lives (s.13(2)).\n• The Resident Electoral Commissioner enters the name if satisfied that the applicant lives in a polling area in the constituency and is registered in another constituency (s.13(3)).\n• If the name is entered, the applicant is assigned to a polling station or polling area, is issued a new voter's card, and the previous card is taken back (s.13(4)).\nThe section does not name any other document, and it does not say what the Commissioner accepts as showing that you live in the area. Please ask INEC: inecnigeria.org or your local INEC office.",
+        "ha": "Sashe na 13 na Dokar Zaɓe ta 2026 ya shafi mayar da rajistarka zuwa wata mazaɓa.\n• Mutumin da kafin zaɓe yake zaune a mazaɓa dabam da wadda ya yi rajista a ciki zai iya aika buƙata ga Kwamishinan Zaɓe na Jihar da yake zaune yanzu (Resident Electoral Commissioner), don a saka sunansa a Jerin Masu Zaɓe da aka Mayar (Transferred Voters List) na mazaɓar (sashe na 13(1)).\n• Dole ne a haɗa kwafin katin zaɓensa da buƙatar, kuma a aika ta aƙalla kwana 90 kafin ranar zaɓe a mazaɓar da yake zaune (sashe na 13(2)).\n• Kwamishinan zai saka sunan idan ya gamsu cewa mai buƙatar yana zaune a yankin zaɓe a mazaɓar kuma ya yi rajista a wata mazaɓa (sashe na 13(3)).\n• Idan aka saka sunan, za a ware wa mutumin rumfa ko yankin zaɓe, a ba shi sabon katin zaɓe, a karɓi tsohon (sashe na 13(4)).\nSashen bai ambaci wata takarda ba, kuma bai faɗi abin da Kwamishinan yake karɓa a matsayin shaidar cewa kana zaune a yankin ba. Don Allah ka tambayi INEC: inecnigeria.org ko ofishin INEC na yankinka.",
+        "yo": "Abala 13 ti Òfin Ìdìbò 2026 ń sọ nípa gbígbé ìforúkọsílẹ̀ rẹ lọ sí agbègbè ìdìbò mìíràn.\n• Ẹni tí ó ń gbé ní agbègbè ìdìbò tí kì í ṣe èyí tí ó forúkọ sílẹ̀ sí lè béèrè lọ́wọ́ Kọmíṣọ́nà Ìdìbò ní Ìpínlẹ̀ tí ó ń gbé nísinsìnyí (Resident Electoral Commissioner) pé kí a kọ orúkọ rẹ̀ sínú Àtòjọ Àwọn Olùdìbò tí a Gbé Lọ (Transferred Voters List) fún agbègbè náà (abala 13(1)).\n• Ìbéèrè náà gbọ́dọ̀ wá pẹ̀lú ẹ̀dà káàdì olùdìbò rẹ̀, a sì gbọ́dọ̀ fi ránṣẹ́ ó kéré tán ọjọ́ 90 ṣáájú ọjọ́ ìdìbò ní agbègbè tí ó ń gbé (abala 13(2)).\n• Kọmíṣọ́nà yóò kọ orúkọ náà bí ó bá dá a lójú pé olùbéèrè ń gbé ní agbègbè ìdìbò nínú agbègbè náà, tí ó sì ti forúkọ sílẹ̀ ní agbègbè mìíràn (abala 13(3)).\n• Bí a bá kọ orúkọ náà, a óò yan án sí ibùdó ìdìbò tàbí agbègbè ìdìbò kan, a óò fún un ní káàdì olùdìbò tuntun, a óò sì gba èyí àtijọ́ (abala 13(4)).\nAbala náà kò dárúkọ ìwé mìíràn, kò sì sọ ohun tí Kọmíṣọ́nà gbà gẹ́gẹ́ bí ẹ̀rí pé o ń gbé ní agbègbè náà. Jọ̀wọ́ béèrè lọ́wọ́ INEC: inecnigeria.org tàbí ọ́fíìsì INEC àdúgbò rẹ.",
+        "ig": "Nkebi 13 nke Iwu Ntuli Aka 2026 na-ekwu maka ibufe ndebanye aha gị gaa n'ógbè ntuli aka ọzọ.\n• Onye bi n'ógbè ntuli aka na-abụghị nke o debara aha n'ime tupu ntuli aka nwere ike ịrịọ Kọmishọna Ntuli Aka bi na steeti ebe ọ bi ugbu a (Resident Electoral Commissioner) ka e tinye aha ya na Ndepụta Ndị Na-atụ Vootu e Bufere (Transferred Voters List) maka ógbè ahụ (nkebi 13(1)).\n• Arịrịọ ahụ ga-eso ya mkpụrụ akwụkwọ kaadị onye na-atụ vootu ya, ma e nyefee ya ọ dịkarịa ala ụbọchị 90 tupu ụbọchị ntuli aka n'ógbè ọ bi (nkebi 13(2)).\n• Kọmishọna ga-etinye aha ahụ ma ọ bụrụ na o kwenyesiri ike na onye ahụ bi n'ógbè ntuli aka ahụ ma debara aha n'ógbè ọzọ (nkebi 13(3)).\n• Ọ bụrụ na e tinye aha ahụ, a ga-ekenye ya ebe a na-atụ vootu, nye ya kaadị ọhụrụ, were nke mbụ (nkebi 13(4)).\nNkebi ahụ akpọghị akwụkwọ ọzọ aha, ọ kwughịkwa ihe Kọmishọna na-anabata dị ka ihe àmà na ị bi n'ógbè ahụ. Biko jụọ INEC: inecnigeria.org ma ọ bụ ụlọ ọrụ INEC dị nso gị."
+      }
     }
   ]
 }
