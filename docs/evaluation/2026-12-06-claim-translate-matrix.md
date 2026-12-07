@@ -101,3 +101,24 @@ Pass (status as expected and a gold passage cited), of 20: en 12 / 12 / 15, ha 1
 **Verdict: E does not pass.** It stops the s.58 and s.13 sentences and keeps the FAQ-009 sentences in the live check. It fails the third condition: Hausa answered 5 of 20 against 10 (A) and 9 (A2), outside the noise between those two runs, and total answered is 15 against 25 and 19, below both. English (8), Yoruba (1) and Igbo (1) are inside the noise. Whether the Hausa removals were right is not known; they need a Hausa reviewer. One real defect seen: a supported Igbo sentence removed.
 
 **Default stays A** (claim check off, translate off). Not tried: running the claim check for English only, where Gemma's removals look right and answered stayed inside the noise (8 vs 9 and 7), and leaving it off for Hausa, Yoruba and Igbo until a native speaker has reviewed what it removes.
+
+## 7. English-only claim check (run E-en), 7 December 2026
+
+Benedict's test: Gemma judges the claims for English answers only (`CLAIM_CHECK=en`, `CLAIM_JUDGE=fallback`, translate mode off), on the 20 English starter questions, compared with config A on the same 20. To be adopted only if English answered stays at 7 or more and the s.58 and s.13 sentences are still stopped. Same library and glossary as the earlier runs. Reports: E-en `2026-12-07-00-17-40`, A-en `2026-12-07-00-21-29`.
+
+| | A (same 20 English questions) | E-en |
+|---|---|---|
+| Answered | 8 | 6 |
+| Pass (expected status, gold passage cited) | 11 | 13 |
+| Answers trimmed / rejected by the check | 0 / 0 | 3 / 1 |
+| Sentences removed | 0 | 14 |
+| Judge could not run | 0 | 0 |
+
+For reference, English answered in the other runs on the full set: A 9, A2 7, E 8.
+
+- **s.58:** stopped. The FAQ-007 answer lost all three sentences ("Voter's Card or local electoral officials" and the two around it) and was rejected. Live regression: 4 of 4 pass.
+- **s.13:** stopped. The FAQ-019 answer lost the sentence with "provide proof of residency". That sentence also held the 90-day deadline, which was removed with it; the kept answer is a short "Yes, you can transfer" statement.
+- **FAQ-009:** answered, nothing removed.
+- **Other removals** (14 sentences in 8 answers) mostly read as unsupported: opening hours "8:00 am and close at 8:30 am", "keep all electronic devices like phones outside the cubicle", "you can see how others have voted", "No, you cannot vote if you are outside your state". Not all have been checked against their passages.
+
+**Result: not adopted.** English answered is 6, below the threshold of 7, so the default stays A. The check does what it is for on English (s.58 and s.13 stopped, removals mostly sound), at a cost of about two English answers in twenty, which is also about the size of the run-to-run noise (English answered 7 to 9 in the three runs of config A or its repeat). The option stays built and off.

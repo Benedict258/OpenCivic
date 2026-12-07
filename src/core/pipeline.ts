@@ -32,6 +32,7 @@ export class AnswerService {
 
   private readonly contested: ContestedTopics | null;
   private readonly claimCheck: boolean;
+  private readonly claimLanguages: Language[] | null;
   private readonly translateMode: boolean;
   private readonly claimJudgeFallback: boolean;
 
@@ -44,7 +45,7 @@ export class AnswerService {
     glossary: Glossary,
     router: ModelRouter,
     contested: ContestedTopics | null = null,
-    options: { claimCheck?: boolean; translate?: boolean; claimJudge?: "natlas" | "fallback" } = {},
+    options: { claimCheck?: boolean; claimCheckLanguages?: Language[]; translate?: boolean; claimJudge?: "natlas" | "fallback" } = {},
   ) {
     this.library = library;
     this.glossary = glossary;
@@ -52,6 +53,7 @@ export class AnswerService {
     this.index = new Bm25Index(library.passages);
     this.contested = contested;
     this.claimCheck = options.claimCheck ?? true;
+    this.claimLanguages = options.claimCheckLanguages ?? null; // null: every language
     this.translateMode = options.translate ?? false;
     this.claimJudgeFallback = options.claimJudge === "fallback";
     for (const p of library.passages) {
@@ -160,7 +162,7 @@ export class AnswerService {
     const extraNotices: string[] = [];
     const diagnostics: string[] = [];
     let claimsCheckedBy: string | undefined;
-    if (this.claimCheck) {
+    if (this.claimCheck && (!this.claimLanguages || this.claimLanguages.includes(language))) {
       const claims = await this.checkClaims(reply.text, passages, input);
       if (claims.verdict === "unavailable" || claims.verdict === "capacity") {
         const passagesOnly = this.retrievalOnly(base, results, notices, claims.verdict === "capacity");

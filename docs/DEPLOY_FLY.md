@@ -1,0 +1,113 @@
+# Deploying OpenCivic on Fly.io (runbook, DRAFT)
+
+**Nothing has been deployed.** This is a step-by-step plan for putting the existing `Dockerfile` on Fly.io. It builds on `docs/DEPLOYMENT.md` (configuration, health, changing the N-ATLaS URL). Fly.io is the team lead's leaning, not a final choice.
+
+Fly.io commands and `fly.toml` fields below follow Fly's documentation as read on 7 December 2026 ([configuration reference](https://fly.io/docs/reference/configuration/), [autostop/autostart](https://fly.io/docs/launch/autostop-autostart/), [volumes](https://docs.fly.io/launch/volume-storage)). Two things could not be confirmed from the pages checked, and are marked **CHECK**: the behaviour of `fly secrets` and who owns a mounted volume. Run `fly <command> --help` before relying on any command here.
+
+## What you need first (the team lead does these)
+- A Fly.io account and `flyctl` installed on your machine ([install guide](https://fly.io/docs/flyctl/install/)). Fly may ask for a payment method; that is entered by you on Fly's site, never by a tool. [TO BE CONFIRMED: plan and cost; not estimated here.]
+- The values for `.env` on hand (N-ATLaS key and current gateway URL, fallback keys). They go to Fly as **secrets** (step 4), never into `fly.toml`, the repo, chat or logs.
+- Decide the region (step 2).
+
+## 1. Log in
+```sh
+fly auth login
+```
+
+## 2. Create the app without deploying
+Run from the repository root. Pick an app name and a region.
+```sh
+fly platform regions                 # list regions; pick the nearest to users
+fly launch --no-deploy --name <app-name> --region <region> --dockerfile Dockerfile
+```
+When `fly launch` offers to set up a database, Redis or similar, say no. If it offers to overwrite or generate a `fly.toml`, use the one in step 3.
+
+## 3. `fly.toml` (keep it out of git unless the team wants it in; it holds no secrets)
+```toml
+app = "<app-name>"
+primary_region = "<region>"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  # Not secrets. HOST, PORT and DATA_DIR are already set by the image: do not set them here or in secrets.
+  MODEL_MODE = "auto"
+  TRUST_PROXY = "true"      # Fly's proxy forwards the client address; rate limits then count per user
+  CLAIM_CHECK = "off"       # final default, docs/DECISIONS.md D-032
+  TRANSLATE_MODE = "off"
+
+[http_service]
+  internal_port = 8787
+  force_https = true        # the microphone only works on HTTPS pages
+  auto_stop_machines = "off"   # one machine, always on: the licence-cap counter and rate limits live in memory
+  auto_start_machines = false
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/api/health"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "20s"
+
+[mounts]
+  source = "opencivic_var"
+  destination = "/app/var"
+```
+Why these settings:
+- **One machine only.** The licence-cap counter (`var/cap.json`) and the rate limits live in one process. Two machines would each count separately and could exceed the N-ATLaS limit of 1,000 active users per 30 days. Never scale above 1 (step 7).
+- **`auto_stop_machines = "off"`**: Fly's default is off; stated here so nobody turns it on. Auto-stop would stop the machine when idle and restart it on a request.
+- **The mount** keeps the cap counter and consented problem reports across restarts and deploys. Reports are deleted after 30 days.
+
+## 4. Create the volume and set secrets
+```sh
+fly volumes create opencivic_var --region <region> --size 1
+```
+The volume must be in the same region as the machine, and one volume goes with one machine.
+
+Set only the settings the app needs, by name. Type or paste each value yourself; do not echo it, and do not put it in a file in the repo. The names are in `.env.example`.
+```sh
+fly secrets set \
+  OPENATLAS_API_KEY=... OPENATLAS_BASE_URL=... \
+  SESSION_HASH_SECRET=<long random value> \
+  FALLBACK_PROVIDER=gemini FALLBACK_API_KEY=... OPENROUTER_API_KEY=...
+```
+(Use the exact variable names from `.env.example`; the fallback names above are examples.)
+- **Do not** run `fly secrets import` with the whole local `.env`. It would also set `HOST`, `PORT`, `DATA_DIR` and any local test settings, and a value set as a secret overrides the image's own. `HOST=127.0.0.1` would make the server unreachable.
+- **Never set** `TUNNEL_ACCESS_TOKEN` (the image forces it off) or `MODEL_MODE=mock`.
+- **CHECK:** whether `fly secrets set` restarts the machine by itself (it normally stages and deploys the change). Read the command's own output.
+- `SESSION_HASH_SECRET` is required: without it the licence-cap count restarts on every restart.
+
+## 5. Deploy (when you decide to)
+```sh
+fly deploy
+```
+This builds the image on Fly's builder, so it is also the first real test of the `Dockerfile` (it has not been built anywhere yet: Docker is not installed on the development machine).
+
+## 6. Check it works
+1. `fly status` shows one machine, started, checks passing. `fly logs` shows the server start and no stack traces.
+2. `https://<app-name>.fly.dev/api/health`: `ok`, library version `4d5ab7b01f17`, 458 passages, `providers` listing N-ATLaS and the fallbacks you set.
+3. **Volume writable (CHECK).** The container runs as the non-root user `node`; Fly volumes may be mounted owned by root. Run:
+   ```sh
+   fly ssh console -C "sh -c 'ls -ld /app/var && touch /app/var/.w && rm /app/var/.w && echo writable'"
+   ```
+   If it fails, the cap counter and reports cannot be saved. The fix is a small `Dockerfile` change (start as root, `chown` the mount, then drop to `node`); tell the developer rather than working around it.
+4. Ask a question the way `docs/DEPLOYMENT.md` section 4, step 3 does (this counts as one user against the licence cap), with the N-ATLaS check: `"natlas":true` means N-ATLaS answered.
+5. Open the web app over HTTPS and try the microphone.
+6. **Rate limits per user (CHECK):** from two different networks, confirm each is limited separately. If everyone shares one limit, `TRUST_PROXY` is not seeing the client address.
+7. Run the claim and safety spot checks you care about, then keep the licence-cap counter in mind: every distinct browser ID counts.
+
+## 7. Day-to-day
+- **N-ATLaS tunnel URL changed:** `fly secrets set OPENATLAS_BASE_URL=<new URL>`, then repeat check 4 above. Never paste the URL into chat, issues or commits.
+- **New app version or source library:** pull the new commit and `fly deploy`. The library is baked into the image; check `library.version` in `/api/health` afterwards.
+- **Logs:** `fly logs`. They record method, path, status and timing, never questions, bodies or IP addresses.
+- **Keep it at one machine:** `fly scale count 1`. Do not add machines or regions.
+- **Reviewing problem reports:** `fly ssh console`, then `node src/server/review-cli.ts list` (see `docs/HUMAN_OVERSIGHT.md`).
+- **Stop it** (for example after the hackathon): `fly scale count 0`, or `fly apps destroy <app-name>`, which also deletes the volume and the reports on it.
+
+## 8. Before the public sees it
+- The privacy notice (`docs/PRIVACY.md` and the in-app text) must name the host: [TO BE CONFIRMED: Fly.io, region <region>, as the place where the service and consented reports are stored].
+- N-ATLaS terms: non-commercial use, 1,000 active users per 30 days, "Powered by Awarri" on N-ATLaS output (already in the app).
+- The N-ATLaS gateway is temporary, so a stable URL is needed before real use; until then the fallbacks answer, labelled with their own names.
+- The conditions in `docs/submission/SAFETY_AND_LIMITATIONS.md` section 5 (reviewers named, complaints channel, native-speaker review) apply before any public testing.

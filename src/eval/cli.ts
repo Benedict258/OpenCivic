@@ -19,7 +19,8 @@ const library = JSON.parse(readFileSync(libraryPath, "utf8")) as LibraryIndex;
 const router = createRouter(config);
 const glossary = loadGlossary(config.GLOSSARY_PATH);
 const service = new AnswerService(library, glossary, router, ContestedTopics.load("data/contested.json", glossary, library), {
-  claimCheck: config.CLAIM_CHECK === "on",
+  claimCheck: config.CLAIM_CHECK !== "off",
+  ...(config.CLAIM_CHECK === "en" ? { claimCheckLanguages: ["en" as const] } : {}),
   translate: config.TRANSLATE_MODE === "on",
   claimJudge: config.CLAIM_JUDGE,
 });
@@ -28,7 +29,11 @@ console.error(`claim check: ${config.CLAIM_CHECK}, translate mode: ${config.TRAN
 const expected = libraryPath === "sources/index/library.json" ? "eval/expected.json" : undefined;
 // EVAL_DELAY_MS paces requests to stay within the model provider's rate limits.
 const delayMs = Number(process.env.EVAL_DELAY_MS ?? 0);
-const rows = await runEval(service, loadCases("data/synthetic/voter_info_faq_multilingual.csv", "eval/cases.json", expected), {
+// EVAL_ONLY_LANG=en runs only the starter-FAQ questions in that language (other groups are skipped).
+const onlyLang = process.env.EVAL_ONLY_LANG;
+const allCases = loadCases("data/synthetic/voter_info_faq_multilingual.csv", "eval/cases.json", expected);
+const cases = onlyLang ? allCases.filter((c) => c.faqId && c.language === onlyLang) : allCases;
+const rows = await runEval(service, cases, {
   delayMs,
   onProgress: (i, n) => { if (i % 10 === 0 || i === n) console.error(`case ${i}/${n}`); },
 });

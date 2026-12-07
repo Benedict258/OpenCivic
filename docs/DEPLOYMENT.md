@@ -1,6 +1,6 @@
 # Deployment runbook
 
-How to run OpenCivic on any host that can run a Docker container (a VPS, a container platform, or a laptop), or with Node directly. **Nothing has been deployed.** The host is not chosen yet (see Development.md, hosting options).
+How to run OpenCivic on any host that can run a Docker container (a VPS, a container platform, or a laptop), or with Node directly. **Nothing has been deployed.** For Fly.io specifically, see `docs/DEPLOY_FLY.md`. The host is not chosen yet (see Development.md, hosting options).
 
 **What one container holds:**
 - the API, and the web app served from the same origin (the security policy expects that);
@@ -24,7 +24,7 @@ How to run OpenCivic on any host that can run a Docker container (a VPS, a conta
 | `FALLBACK_API_KEY`, `OPENROUTER_API_KEY` | Free-tier fallback keys (optional). If they're set, the privacy notice must stay as it is (`docs/PRIVACY.md`). |
 | `SESSION_HASH_SECRET` | A long random value. **Required.** Without it, browser IDs are hashed with a per-process secret, so the licence-cap count restarts on every restart. |
 | `TRUST_PROXY` | `true` only when a reverse proxy sits in front. Rate limits then apply per user, not per proxy. Leave `false` when the app is exposed directly. |
-| `CLAIM_CHECK` | `off` (default; see D-032) |
+| `CLAIM_CHECK` | `off` (default; see D-032). `on` checks every language; `en` checks English only. |
 | `CLAIM_JUDGE` | `natlas` (default). `fallback` makes Gemma judge instead; only relevant if `CLAIM_CHECK=on`. |
 | `TRANSLATE_MODE` | `off` (default). Don't enable it until Benedict decides. |
 

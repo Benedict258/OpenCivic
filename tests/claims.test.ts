@@ -316,3 +316,20 @@ describe("claim judge setting", () => {
     expect(r.diagnostics?.join(" ")).toContain("no model available");
   });
 });
+
+describe("claim check for English only (CLAIM_CHECK=en)", () => {
+  const draft = "Polling units open at 8.30 a.m. [P1]. Bring a friend. [P1]";
+  const askWith = (p: Scripted, language: "en" | "ha") =>
+    new AnswerService(fixture, glossary, new ModelRouter([p]), null, { claimCheck: true, claimCheckLanguages: ["en"] }).ask({ question: language === "en" ? "What time do polling units open?" : "Yaushe wuraren zabe ke buɗewa?", language, detail: "simple", userId: "u" });
+  it("checks English answers", async () => {
+    const p = new Scripted({ compose: draft, unsupported: /friend/ });
+    const r = await askWith(p, "en");
+    expect(p.calls.map((c) => c.task)).toContain("claims");
+    expect(r.text).not.toContain("friend");
+  });
+  it("does not check Hausa, Yoruba or Igbo answers", async () => {
+    const p = new Scripted({ compose: draft, unsupported: /friend/ });
+    await askWith(p, "ha");
+    expect(p.calls.map((c) => c.task)).not.toContain("claims");
+  });
+});

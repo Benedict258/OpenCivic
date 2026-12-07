@@ -30,7 +30,8 @@ const capGuard = new LicenceCapGuard({ path: join(config.DATA_DIR, "cap.json"), 
 const glossary = loadGlossary(config.GLOSSARY_PATH);
 const app = await buildApp({
   answers: new AnswerService(library, glossary, router, ContestedTopics.load("data/contested.json", glossary, library), {
-    claimCheck: config.CLAIM_CHECK === "on",
+    claimCheck: config.CLAIM_CHECK !== "off",
+    ...(config.CLAIM_CHECK === "en" ? { claimCheckLanguages: ["en" as const] } : {}),
     claimJudge: config.CLAIM_JUDGE,
     translate: config.TRANSLATE_MODE === "on",
   }),
