@@ -4,6 +4,8 @@
 
 Fly.io commands and `fly.toml` fields below follow Fly's documentation as read on 7 December 2026 ([configuration reference](https://fly.io/docs/reference/configuration/), [autostop/autostart](https://fly.io/docs/launch/autostop-autostart/), [volumes](https://docs.fly.io/launch/volume-storage)). Two things could not be confirmed from the pages checked, and are marked **CHECK**: the behaviour of `fly secrets` and who owns a mounted volume. Run `fly <command> --help` before relying on any command here.
 
+**Command name on the development machine:** flyctl 0.5.27 was installed with `winget` (the package hash was verified by winget; the executable itself carries no Authenticode signature). The command it adds is `flyctl`, not `fly`; use `flyctl` wherever this page says `fly`, and open a new terminal so the updated PATH is picked up.
+
 ## What you need first (the team lead does these)
 - A Fly.io account and `flyctl` installed on your machine ([install guide](https://fly.io/docs/flyctl/install/)). Fly may ask for a payment method; that is entered by you on Fly's site, never by a tool. [TO BE CONFIRMED: plan and cost; not estimated here.]
 - The values for `.env` on hand (N-ATLaS key and current gateway URL, fallback keys). They go to Fly as **secrets** (step 4), never into `fly.toml`, the repo, chat or logs.
