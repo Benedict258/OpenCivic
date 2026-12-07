@@ -33,6 +33,7 @@ export class AnswerService {
   private readonly contested: ContestedTopics | null;
   private readonly claimCheck: boolean;
   private readonly translateMode: boolean;
+  private readonly claimJudgeFallback: boolean;
 
   /**
    * options.claimCheck (default true): check each sentence against its passages before showing it.
@@ -43,7 +44,7 @@ export class AnswerService {
     glossary: Glossary,
     router: ModelRouter,
     contested: ContestedTopics | null = null,
-    options: { claimCheck?: boolean; translate?: boolean } = {},
+    options: { claimCheck?: boolean; translate?: boolean; claimJudge?: "natlas" | "fallback" } = {},
   ) {
     this.library = library;
     this.glossary = glossary;
@@ -52,6 +53,7 @@ export class AnswerService {
     this.contested = contested;
     this.claimCheck = options.claimCheck ?? true;
     this.translateMode = options.translate ?? false;
+    this.claimJudgeFallback = options.claimJudge === "fallback";
     for (const p of library.passages) {
       const key = `${p.documentId}|${p.section}`;
       this.sections.set(key, [...(this.sections.get(key) ?? []), p]);
@@ -245,7 +247,7 @@ export class AnswerService {
     try {
       const reply = await this.router.chat(
         { task: "claims", system: CLAIMS_SYSTEM_PROMPT, user: claimsUserMessage(sentences, passages), language: input.language, userId: input.userId, maxTokens: 12 * sentences.length + 24 },
-        { skipNatlas: input.skipNatlas },
+        { skipNatlas: input.skipNatlas || this.claimJudgeFallback },
       );
       const verdicts = parseClaimsReply(reply.text, sentences.length);
       if (!verdicts) {
@@ -262,7 +264,7 @@ export class AnswerService {
         checkedBy: reply.provenance.model ?? undefined,
       };
     } catch (err) {
-      if (err instanceof NoModelAvailableError && err.capReached) return { verdict: "capacity", ...none, cause: "licence cap" };
+      if (err instanceof NoModelAvailableError && err.capReached && !this.claimJudgeFallback) return { verdict: "capacity", ...none, cause: "licence cap" };
       return { verdict: "unavailable", ...none, cause: err instanceof NoModelAvailableError ? "no model available" : `error: ${(err as Error).name}` };
     }
   }

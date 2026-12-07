@@ -31,6 +31,7 @@ const glossary = loadGlossary(config.GLOSSARY_PATH);
 const app = await buildApp({
   answers: new AnswerService(library, glossary, router, ContestedTopics.load("data/contested.json", glossary, library), {
     claimCheck: config.CLAIM_CHECK === "on",
+    claimJudge: config.CLAIM_JUDGE,
     translate: config.TRANSLATE_MODE === "on",
   }),
   trustProxy: config.TRUST_PROXY === "true",

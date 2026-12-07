@@ -75,8 +75,20 @@ export function sentenceSpans(text: string): SentenceSpan[] {
       i++;
     } else merged.push(s);
   }
-  return merged;
+  // A fragment that is only a citation ("(Passage [P4])", "This information is from [P2].") is not a claim. It is
+  // joined to the sentence before it, so judging and removal can never strip an answer's only citation marker
+  // (seen in run B: two answers rejected after such a fragment was removed).
+  const out: SentenceSpan[] = [];
+  for (const s of merged) {
+    const prev = out[out.length - 1];
+    if (prev && CITATION_ONLY.test(s.text) && !text.slice(prev.end, s.start).includes("\n")) {
+      out[out.length - 1] = { start: prev.start, end: s.end, text: text.slice(prev.start, s.end) };
+    } else out.push(s);
+  }
+  return out;
 }
+
+const CITATION_ONLY = /^(?:(?:this information is from|information from|source:?|sources:?|see)\s*)?\(?\s*(?:passages?\s*)?\[[^\]]*\](?:\s*,?\s*\[[^\]]*\])*\s*\)?\.?$/i;
 
 export function splitSentences(text: string): string[] {
   return sentenceSpans(text).map((s) => s.text);

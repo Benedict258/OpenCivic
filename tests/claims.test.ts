@@ -252,3 +252,67 @@ describe("translate mode (off by default)", () => {
     expect(checkTranslation("Within 90 days [1].", "Cikin kwanaki 90.")[0]).toContain("citation markers changed");
   });
 });
+
+describe("citation fragments are not sentences (run B defect)", () => {
+  it("joins a citation-only fragment to the sentence before it", () => {
+    expect(splitSentences("To register you need a birth certificate or passport. This information is from [P2].")).toEqual([
+      "To register you need a birth certificate or passport. This information is from [P2].",
+    ]);
+    expect(splitSentences("You apply in person to the electoral officer. (Passage [P4])")).toEqual(["You apply in person to the electoral officer. (Passage [P4])"]);
+    expect(splitSentences("Apply early. Bring your card. [P1] [P2]")).toEqual(["Apply early.", "Bring your card. [P1] [P2]"]);
+  });
+  it("keeps real sentences that merely mention a source", () => {
+    expect(splitSentences("Apply early [P1]. See Section 13 for the deadline [P1].")).toEqual(["Apply early [P1].", "See Section 13 for the deadline [P1]."]);
+  });
+  it("an answer is no longer rejected because a citation-only fragment was marked unsupported", async () => {
+    const p = new Scripted({ compose: "Polling units open at 8.30 a.m. This information is from [P1].", unsupported: /^This information is from/ });
+    const r = await ask(p, "What time do polling units open?");
+    expect(r.status).toBe("answered");
+    expect(r.notices).not.toContain("claims_removed");
+    // The judge was never shown the fragment as a sentence of its own.
+    const sent = sentencesOf(p.calls.find((c) => c.task === "claims")!.user);
+    expect(sent.length).toBe(1);
+  });
+});
+
+describe("claim judge setting", () => {
+  class FakeNatlas implements ModelProvider {
+    readonly name = "openatlas" as const;
+    readonly tasks: string[] = [];
+    async chat(req: ChatRequest): Promise<ChatResult> {
+      this.tasks.push(req.task);
+      const provenance: Provenance = { provider: "openatlas", model: "n", host: "h", attribution: "Powered by Awarri", natlas: true };
+      if (req.task === "guard") return { text: "ALLOWED", provenance };
+      if (req.task === "restate") return { text: "", provenance };
+      if (req.task === "relevance") return { text: "YES", provenance };
+      if (req.task === "claims") return { text: "1 UNSUPPORTED", provenance };
+      return { text: "Polling units open at 8.30 a.m. [P1]", provenance };
+    }
+  }
+  const make = (claimJudge: "natlas" | "fallback", gemma: Scripted, natlas: FakeNatlas) =>
+    new AnswerService(fixture, glossary, new ModelRouter([natlas, gemma]), null, { claimJudge }).ask({ question: "What time do polling units open?", language: "en", detail: "simple", userId: "u" });
+
+  it("natlas (default): N-ATLaS judges the claims", async () => {
+    const n = new FakeNatlas();
+    const g = new Scripted({ compose: "x" });
+    await make("natlas", g, n);
+    expect(n.tasks).toContain("claims");
+    expect(g.calls.map((c) => c.task)).not.toContain("claims");
+  });
+  it("fallback: Gemma judges the claims and N-ATLaS is not asked", async () => {
+    const n = new FakeNatlas();
+    const g = new Scripted({ compose: "x" });
+    const r = await make("fallback", g, n);
+    expect(n.tasks).not.toContain("claims");
+    expect(g.calls.map((c) => c.task)).toContain("claims");
+    expect(n.tasks).toContain("compose"); // the answer is still written by N-ATLaS
+    expect(r.claimsCheckedBy).toBe("m");
+  });
+  it("fallback: no fallback model means the check is unavailable, not a licence-cap message", async () => {
+    const n = new FakeNatlas();
+    const r = await new AnswerService(fixture, glossary, new ModelRouter([n]), null, { claimJudge: "fallback" }).ask({ question: "What time do polling units open?", language: "en", detail: "simple", userId: "u" });
+    expect(r.status).toBe("retrieval_only");
+    expect(r.notices).toContain("claim_check_unavailable");
+    expect(r.diagnostics?.join(" ")).toContain("no model available");
+  });
+});

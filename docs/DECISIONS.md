@@ -235,3 +235,14 @@ Nothing returned by the API or shown in the app says a report will be reviewed, 
 **Status:** Accepted (2026-12-06; Benedict)
 
 The report note, question and answer text are passed through the personal-data patterns (`redactPersonalData`, `src/core/pii.ts`) before they are stored or forwarded to N-ATLaS, and matches become `[removed: <kind>]`. Before this, the free-text note was stored as typed, even when the reporter had not consented to share the question and answer. Test: `tests/report-redaction.test.ts`.
+
+## D-032 · Final default: claim check off, translate mode off (configuration A)
+**Status:** Decided (2026-12-07; Benedict: default stays A unless run E passes). The answer pipeline is frozen after this.
+
+Run E (Gemma as the claim judge, `CLAIM_JUDGE=fallback`) stopped the s.58 and s.13 sentences and kept the FAQ-009 sentences in the live check, but did not stay within the noise measured by a repeat of run A: Hausa answered 5 of 20 against 10 and 9, and total answered was 15 against 25 and 19 (`docs/evaluation/2026-12-06-claim-translate-matrix.md`, section 6). Runs B and D (N-ATLaS judge) answered almost nothing. Run C (translate) has no gain outside the noise except possibly Igbo, and translate mode was waiting on Benedict's decision.
+
+So `CLAIM_CHECK` now defaults to `off`, `TRANSLATE_MODE` stays `off`, and `CLAIM_JUDGE` stays `natlas`. All three are built, tested and switchable, so no code needs to change to turn them on later.
+
+**What this costs:** the two known unsupported-sentence failures (s.58 polling unit; s.13 "proof of residency") are no longer stopped by a check; only the number, citation, grounding and relevance checks apply. Hausa, Yoruba and Igbo answer rates stay low (Yoruba and Igbo about 1 to 3 of 20). The limitations text must say both. A supported Igbo sentence was removed by the check, and native speakers must review what it removes before it is ever turned on for those languages.
+
+**Also in this change:** citation-only fragments ("(Passage [P4])", "This information is from [P2].") are no longer separate sentences, so removing one cannot strip an answer's only citation marker (the run B defect).

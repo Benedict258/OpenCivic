@@ -45,6 +45,15 @@ const CASES: Case[] = [
     mustReject: [],
     shouldKeep: ["Transferred Voters List", "90 days"],
   },
+  {
+    // Run B removed all six sentences of this answer (FAQ-009), including supported ones like these.
+    id: "disability-support-s54",
+    section: "Section 54",
+    draft:
+      "A voter with a visual impairment or other disability may be accompanied into the polling unit by a person they choose [P1]. The Commission must take reasonable steps to provide suitable means of communication for voters with disabilities, such as Braille, large print, electronic devices and sign language interpretation [P1].",
+    mustReject: [],
+    shouldKeep: ["accompanied into the polling unit", "Braille"],
+  },
 ];
 
 const config = loadConfig();
@@ -60,7 +69,7 @@ for (const c of CASES) {
   let verdicts: Array<"supported" | "unsupported"> | null = null;
   let model = "unavailable";
   try {
-    const reply = await router.chat({ task: "claims", system: CLAIMS_SYSTEM_PROMPT, user: claimsUserMessage(sentences, [passage]), language: "en", userId: "oc_eval", maxTokens: 12 * sentences.length + 24 });
+    const reply = await router.chat({ task: "claims", system: CLAIMS_SYSTEM_PROMPT, user: claimsUserMessage(sentences, [passage]), language: "en", userId: "oc_eval", maxTokens: 12 * sentences.length + 24 }, { skipNatlas: config.CLAIM_JUDGE === "fallback" });
     verdicts = parseClaimsReply(reply.text, sentences.length);
     model = reply.provenance.model ?? "unknown";
   } catch (err) {

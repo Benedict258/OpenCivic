@@ -266,3 +266,13 @@ Every change to this repository, and why. Newest entries at the bottom. Architec
 **Human oversight, backend (D-029):** `npm run review` (`src/server/review-cli.ts`) lists, shows, summarises and marks problem reports (`confirmed`, `wrong`, `unclear`, `needs_native_speaker`, with reviewer and note). `FeedbackStore.mark()` stores the mark in the report's record. Host-side only, no web endpoint; nothing in the API or app promises review. `docs/HUMAN_OVERSIGHT.md` updated. Tests: `tests/review.test.ts` (7).
 - **Reports redacted before storage (D-030):** note, question and answer text go through the personal-data patterns before storing or forwarding; the note was previously stored as typed. What a report holds is listed in `docs/HUMAN_OVERSIGHT.md`. Tests: `tests/report-redaction.test.ts`.
 - **Benedict's order:** glossary and library are not touched while runs A–D are in progress. After D: glossary additions for FAQ-003/007/008/016/020, Yoruba and Igbo terms marked unreviewed in one reviewer file, Hausa terms marked reviewed only after his approval, then a before/after on those five questions against a changed library version.
+
+---
+
+## 2026-12-07 · Run E, final default, pipeline frozen
+
+- **Splitter defect fixed:** citation-only fragments join the sentence before them. Tests added.
+- **`CLAIM_JUDGE` setting** (`natlas` default, or `fallback`: Gemma, then OpenRouter, N-ATLaS skipped for the check). `npm run eval:claims` honours it and has a fourth case (s.54 disability support, from FAQ-009). Live check with Gemma: 4/4 pass (s.58 and s.13 sentences removed, control and FAQ-009 sentences kept).
+- **Run E and a repeat of A** (both on the glossary as before the additions, so comparable with A): E answered 15 of 80 FAQ cases against 25 (A) and 19 (A2); Hausa 5 against 10 and 9. **E does not pass.** Details: `docs/evaluation/2026-12-06-claim-translate-matrix.md`, section 6.
+- **Final default (D-032): A, claim check off, translate mode off.** `CLAIM_CHECK` default changed to `off` in `src/config.ts` and `.env.example`; README and the deployment runbook updated. Answer pipeline frozen.
+- Tests: 185 passing. The glossary additions (commit `c355334`) are kept on the local branch `glossary-review`, not pushed, until Benedict approves the Hausa phrases; the glossary is not changed further. The pushed history therefore has the glossary as it was in runs A–D.

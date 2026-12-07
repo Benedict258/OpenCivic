@@ -68,7 +68,7 @@ question (text, or speech → transcript the user can correct)
   → licence-cap guard               keeps N-ATLaS within 1,000 users / 30 days
   → answer from passages only       N-ATLaS via the OpenAtlas SDK → Gemma 4 → second fallback (Llama slot) → passages only
   → grounding check                 must cite; no number missing from the cited passage
-  → claim-support check             each sentence checked against its passages; unsupported ones removed (if it can't run: passages only)
+  → claim-support check (OFF by default) each sentence checked against its passages; unsupported ones removed (if it can't run: passages only)
   → relevance check                 does the answer address the question? (if it can't run: passages only)
   → answer + source passage + provenance label (+ audio on request)
 ```
@@ -105,6 +105,7 @@ Every request needs the `X-OC-Session` header: a random ID the browser creates o
 - Nigerian Pidgin is planned, not supported.
 - A web app does not reach basic phones without data. SMS/USSD is a documented next step.
 - N-ATLaS is licensed non-commercial with a cap of 1,000 active users per 30 days.
+- **The claim-support check is built but switched off by default (decision D-032).** With N-ATLaS as the judge, answered questions fell from 25 to 2 or fewer per language in evaluation; with Gemma as the judge it stopped the two known unsupported sentences but also cut Hausa answers from about 10 to 5 of 20, outside the noise between repeat runs. So by default the two known failures (polling unit / s.58 and proof of residency / s.13) are not stopped by this check; only the number, citation and relevance checks apply, and these unsupported sentences can reach users.
 - **The automatic checks are models too, and can be wrong in both directions.** The grounding check misses unsupported claims that contain no number; the claim-support check was added for that, and it caught both known live failures (polling unit / s.58, proof of residency / s.13). But it is less reliable on Hausa, Yoruba and Igbo sentences checked against English passages. In evaluation run B (5 Dec 2026) it removed an Igbo sentence that appears to restate s.13(2) (a copy of the voter's card, and the 90-day deadline). Whether the removal was right depends on the Igbo wording ("n'ime ụbọchị 90 tupu" may mean "within 90 days before", which s.13(2) does not say), and that needs a native speaker. In the live regression check (`npm run eval:claims`) it also marked the correct opening sentence of the English s.13 answer ("you can transfer your registration") unsupported. **Native speakers must review the claim check's removals**; until then, removals in non-English answers are unreviewed.
 
 ## AI tools used
