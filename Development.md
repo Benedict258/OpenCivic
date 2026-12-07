@@ -333,3 +333,5 @@ Speech input uses N-ATLaS speech recognition; speech output requests Meta MMS-TT
 - Hausa, Yoruba and Igbo texts, word lists and answers are unreviewed, needs native speaker.
 - Evaluation scores use an unreviewed gold set and automatic checks; they are not reviewed accuracy results.
 - Not yet done: WCAG 2.2 AA test, low-end phone and 2G test, usability test.
+
+**Final redeploy check (7 Dec 2026):** health ok; the three fixed topics returned their text. No written English answer was obtained: N-ATLaS connection failed, Gemini returned HTTP 503 and OpenRouter HTTP 429, so one ask ended `model_declined` (fallback model) and one `retrieval_only`. The Fly account is on a trial, which stops the machine after 5 minutes, so it cannot stay up until a payment card is added. Machine stopped.
