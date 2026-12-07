@@ -267,10 +267,25 @@ Found on the first Fly deploy (2026-12-07): with `TRUST_PROXY=true` Fastify take
 
 ## D-036 · Deterministic figure check, on by default
 
-**What it is.** `src/core/figures.ts`, no model. A time of day in a drafted answer must appear in the cited passages **in the same role** (open or close; "from X to Y" gives open and close; "between X and Y" is a range). An amount of time ("90 days", "ninety days") must appear with the same unit, in digits or words. If not, the answer is replaced by the official passages with the notice `figures_unverified`. The old number check only asked whether a digit string appeared somewhere in the cited text, which is why 8:00 and 8:30 passed.
+**What it is.** `src/core/figures.ts`, no model. In a drafted answer:
 
-**Replay before enabling** (`npm run eval:figures`, no model calls; 34 stored reports, 484 answered cases, 72 with a time or an amount): it drops 9 answers. All 9 are FAQ-006 and all 9 state a wrong time (8:00 as the voting start, 8:30 as the close). Zero supported answers dropped. Per language: English 2 of 159, Hausa 1 of 112, Yoruba 2 of 105, Igbo 4 of 108. Cited passages are approximated by all passages of the cited sections, so the count is a lower bound for drops.
+- A time of day must appear in the cited passages in the same role (open or close; "between X and Y" is a range). Opening and closing words cover English, Hausa, Yoruba and Igbo.
+- A time range ("8 to 8:30", "8:00-8:30") must match a stated range in the cited passages, or an opening time paired with a closing time.
+- A calendar date or month must appear in the cited passages or in the cited document's title (month names in the four languages; digit forms such as 16/01/2027).
+- An amount of time ("90 days", "ninety days", "kwanaki 90"), including "N days before the election", must appear in the cited passages. Hours, days and weeks convert into each other, and so do months and years.
 
-**Decision.** On by default (`FIGURE_CHECK=on`; `off` to disable). It caught the 8:30 error and dropped no supported answer in the stored runs.
+If not, the answer is replaced by the official passages with the notice `figures_unverified`. The older number check only asked whether a digit string appeared somewhere in the cited text, which is why 8:00 and 8:30 passed.
 
-**Limits.** It checks only times and amounts of time. Dates, names, places and every other kind of claim are not checked. Roles are detected from English, Hausa and Igbo opening and closing words only (a Yoruba time is checked for presence, not role), and a time with no such word next to it is checked for presence only. "Two weeks" for "14 days" would be dropped (no unit conversion). The 72-case sample of answers with figures is small and from the same question set.
+**Replay** (`npm run eval:figures`, no model calls; 34 stored reports, 484 answered cases, 118 with a figure). The first release (times and English amounts) drops 9 answers. With the extensions it drops 14. All 14 are genuinely wrong; no supported answer is dropped.
+
+- The 9: FAQ-006, 8:00 given as the voting start or 8:30 as the close.
+- The 5 new, all from local-language amounts: Igbo "12 years" where the Act says 12 months (3), Hausa "nine months" where it says 90 days (1), Hausa "two months" where it says two years (1).
+- Per language: English 2 of 159, Hausa 3 of 112, Yoruba 2 of 105, Igbo 7 of 108.
+- Dates, ranges, Yoruba role words and equivalents change no result on the stored runs; they are covered by unit tests only.
+- The one drop the date check first caused was a supported answer (the retrieval date in the calendar page's title), so titles are now part of the cited text.
+
+Cited passages are approximated by all passages of the cited sections, so the count is a lower bound for drops.
+
+**Decision.** All parts on by default (`FIGURE_CHECK=on`; `off` disables the whole check).
+
+**Limits.** It checks only times, ranges, dates and amounts of time. Names, places, money amounts and every other claim are not checked by it. It does not check what a figure refers to: a supported date or number attached to the wrong thing passes, as does "after" for "before". Number words are read in English and Hausa only; Yoruba and Igbo amounts are checked in digits. "May" and "March" count only next to a day or year. A time with no opening or closing word, outside a range, is checked for presence only. The local-language word lists are unreviewed, needs native speaker. The sample comes from the same question set.

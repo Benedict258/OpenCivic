@@ -317,6 +317,7 @@ A drafted answer that only says "the documents do not explain this" is returned 
 | `related_passages` | Citations are related passages, not sources of an answer | "Related official passages" |
 | `relevance_unavailable` | An answer was written but could not be checked, so only passages are shown | "We couldn't check the answer, so here are the official passages." |
 | `claim_check_unavailable` | An answer was written but its sentences could not be checked against the passages, so only passages are shown (`status: retrieval_only`) | Same as `relevance_unavailable` |
+| `figures_unverified` | An answer was written but a time, time range, date or amount of time in it is not in the cited passages, so only passages are shown (`status: retrieval_only`) | Same as `relevance_unavailable` |
 | `claims_removed` | Sentences the passages did not support were removed from the answer before it was shown | "Parts of the answer that the official passages did not support were removed." |
 | `translated` | Translate mode (off by default): written and checked in English, then machine-translated | "Written in English from the official documents, then machine-translated." |
 | `translation_unavailable` | Translate mode: the translation was missing or changed a number or citation, so the checked English answer is shown | "Translation is not available, so the answer is shown in English." |
@@ -367,6 +368,7 @@ From live evaluation runs (`docs/evaluation/`); only `answerId` values are rando
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-05 | First published contract. |
+| 1.2.5 | 2026-12-07 | Non-breaking: `figures_unverified` now also covers time ranges, calendar dates and months, and amounts of time written in Hausa, Yoruba or Igbo. No field, route, status, reason or notice name changed. |
 | 1.2.4 | 2026-12-07 | Non-breaking: fixed-text topic `voting-hours`; new notice `figures_unverified` (a drafted answer had a time or an amount of time that the cited passages do not state, so the official passages are shown: `status: "retrieval_only"`). |
 | 1.2.3 | 2026-12-07 | Non-breaking: two fixed-text topics (`find-polling-unit`, `transfer-registration`); they return `reason: "contested"` without the `contested` notice. |
 | 1.1 | 2026-12-05 | Non-breaking: speech output always requests MMS (header names the real engine); contested responses can also come from answer routing; prose declines reported as `model_declined`. No field, route, status, reason or notice changed. |

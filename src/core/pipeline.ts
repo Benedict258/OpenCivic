@@ -162,7 +162,14 @@ export class AnswerService {
     // close), and an amount of time ("90 days") with the same unit. If not, show the official passages only.
     if (this.figureCheck) {
       const citedIds = new Set(grounding.cited);
-      const citedText = passages.filter((q) => citedIds.has(q.passageId)).map((q) => q.text).join(" ");
+      // The document title counts too: "as retrieved 4 December 2026" is part of what the model was shown.
+      const citedText = passages
+        .filter((q) => citedIds.has(q.passageId))
+        .map((q) => {
+          const documentId = this.library.passages.find((x) => x.id === q.passageId)?.documentId;
+          return `${this.library.documents.find((d) => d.id === documentId)?.title ?? ""}. ${q.text}`;
+        })
+        .join(" ");
       const figures = checkFigures(grounding.displayText.replace(/\[\s*\d+(?:\s*,\s*\d+)*\s*\]/g, " "), citedText);
       if (!figures.ok) {
         const passagesOnly = this.retrievalOnly(base, results, providerNotices, false);

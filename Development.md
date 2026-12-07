@@ -283,3 +283,53 @@ Every change to this repository, and why. Newest entries at the bottom. Architec
 - **First Fly.io deploy (test app `opencivic-ng`, region jnb, one machine, deployed 7 Dec 2026):** image built first time; volume writable by `node`; `fly secrets set` restarts the machine; rate limits were spoofable through X-Forwarded-For, so `CLIENT_IP_HEADER` added (D-034, tests in `tests/client-ip.test.ts`, 204 tests passing). PRIVACY.md: hosting (Johannesburg, TO BE CONFIRMED) and Google/OpenRouter processing of fallback requests added. Machine stopped after the checks.
 - **Found on the deployed app, not fixed:** "What time do polling units open and close?" returned "open at 8:00 AM and close at 8:30 AM" in English and the same times in Hausa (N-ATLaS answered). The passages do not say that. Config A has no claim check, so this is the kind of embellishment the check was meant to catch. Reported to Benedict.
 - **Opening and closing times (D-035) and deterministic figure check (D-036), Benedict's decisions 2026-12-07.** New fixed topic `voting-hours`; new `src/core/figures.ts` (time role and amount-with-unit check, no model), pipeline step 5b, config `FIGURE_CHECK` (default on), notice `figures_unverified` (API 1.2.4), replay script `src/eval/figure-replay.ts` (`npm run eval:figures`). Replay of 34 stored reports: 9 of 484 answered dropped, all wrong times in FAQ-006, none supported. Tests: `tests/voting-hours.test.ts`; 222 passing.
+- **Figure check extended (D-036), then the answer pipeline frozen (Benedict, 2026-12-07).** Added time ranges, dates and months, Yoruba opening and closing words, equivalents (two weeks = 14 days) and Hausa, Yoruba and Igbo amounts. Replay of 34 stored reports: 14 of 484 answered dropped, all wrong, none supported. Tests: `tests/figures.test.ts`; 230 passing. API.md 1.2.5.
+
+---
+
+## Final state (answer pipeline frozen, 2026-12-07)
+
+No further changes to the answer pipeline without Benedict's say-so.
+
+**Default configuration**
+
+| Setting | Value |
+|---|---|
+| `MODEL_MODE` | `auto` |
+| Figure check (`FIGURE_CHECK`) | on |
+| Claim-support check (`CLAIM_CHECK`) | off (D-032); judge setting `natlas` if turned on |
+| Translate mode (`TRANSLATE_MODE`) | off |
+| `TRUST_PROXY` | `false` (the Fly test app uses `true` with `CLIENT_IP_HEADER=fly-client-ip`) |
+| Test-tunnel token | empty; forced empty in the image |
+| Rate limits per minute | 60 general; ask 20, speak 20, transcribe 10, feedback 10 |
+| Licence cap | `CAP_LIMIT=1000`, soft ratio 0.9 |
+| Feedback retention | 30 days |
+
+**On:** personal-data screen, guards, fixed-text topics, retrieval, citation and number check, figure check, relevance check, report redaction. **Off:** claim-support check, translate mode. Mock mode is for tests only.
+
+**Model and provider chain**
+
+1. N-ATLaS through the OpenAtlas gateway (`n-atlas-llm`), shown as "Powered by Awarri".
+2. Fallback: Google Gemini API, `gemma-4-26b-a4b-it` (free tier).
+3. Second fallback: OpenRouter, `google/gemma-4-31b-it:free` (the default in `.env.example`).
+4. No model available: the official passages only.
+
+Speech input uses N-ATLaS speech recognition; speech output requests Meta MMS-TTS; both go through the gateway.
+
+**Fixed-text and contested topics** (`data/contested.json`)
+
+- Sources disagree: downloadable voter card; voters still queuing when the poll closes.
+- Fixed text: finding your polling unit; transferring your registration (s.13); opening and closing times.
+
+**Library:** version `4d5ab7b01f17`, 458 passages, 3 documents: Electoral Act, 2026; Regulations and Guidelines for the Conduct of Elections, 2026; INEC election calendar web page (retrieved 4 December 2026).
+
+**Glossary:** `data/glossary.json`, 26 terms, status `draft`, last changed in commit `750b8cb`. It has no version number of its own. Newer terms sit on the local, unpushed branch `glossary-review`, waiting for approval of the Hausa phrases.
+
+**Known limitations**
+
+- With the claim check off, an unsupported sentence that is not one of the fixed topics and has no checked figure is not caught and can reach users.
+- The figure check does not test what a figure refers to; see D-036 for its other limits.
+- Fixed texts apply only when the question or drafted answer matches their patterns; other wordings go to the model.
+- Hausa, Yoruba and Igbo texts, word lists and answers are unreviewed, needs native speaker.
+- Evaluation scores use an unreviewed gold set and automatic checks; they are not reviewed accuracy results.
+- Not yet done: WCAG 2.2 AA test, low-end phone and 2G test, usability test.
