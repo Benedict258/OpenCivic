@@ -45,7 +45,7 @@ const EnvSchema = z.object({
   TRANSLATE_MODE: z.enum(["on", "off"]).default("off"),
   /** Trust X-Forwarded-For from a reverse proxy, so rate limits apply per user and not per proxy (see docs/DEPLOYMENT.md). */
   TRUST_PROXY: z.enum(["true", "false"]).default("false"),
-  /** Header the platform proxy sets to the real client address (Fly.io: fly-client-ip). Empty: use the address Fastify derives. */
+  /** Header the platform proxy sets to the real client address (Fly.io: fly-client-ip; Render: cf-connecting-ip, see docs/DECISIONS.md D-038). Empty: use the address Fastify derives. */
   CLIENT_IP_HEADER: z.string().default(""),
   /**
    * Test tunnels only: when set, requests arriving through a proxy or tunnel must send it in X-OC-Access.

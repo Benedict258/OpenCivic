@@ -11,7 +11,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-async function build(clientIpHeader?: string) {
+async function build(clientIpHeader?: string, trustProxy = true) {
   const library = buildLibrary("tests/fixtures/sources/manifest.json");
   const glossary = loadGlossary("data/glossary.json");
   const router = new ModelRouter([new MockProvider()]);
@@ -23,7 +23,7 @@ async function build(clientIpHeader?: string) {
     sessions: new SessionHasher("test-secret"),
     mode: "mock",
     libraryBuilt: true,
-    trustProxy: true,
+    trustProxy,
     ...(clientIpHeader ? { clientIpHeader } : {}),
   });
 }
@@ -48,5 +48,22 @@ describe("rate limits behind a proxy", () => {
     const a = await remaining(app, { "x-forwarded-for": "10.0.0.1" });
     const b = await remaining(app, { "x-forwarded-for": "10.0.0.2" });
     expect(b).toBe(a);
+  });
+});
+
+// Render settings (docs/DEPLOY_RENDER.md): CLIENT_IP_HEADER=cf-connecting-ip, TRUST_PROXY=false.
+// What the platform does with the header is checked on the live service; these cover the app's side.
+describe("rate limits with the Render settings", () => {
+  it("a rotating X-Forwarded-For cannot start a fresh limit", async () => {
+    const app = await build("cf-connecting-ip", false);
+    const a = await remaining(app, { "cf-connecting-ip": "203.0.113.1", "x-forwarded-for": "10.0.0.1" });
+    const b = await remaining(app, { "cf-connecting-ip": "203.0.113.1", "x-forwarded-for": "10.0.0.2" });
+    expect(b).toBe(a - 1);
+  });
+  it("without a client-IP header, callers share one limit instead of choosing their own", async () => {
+    const app = await build("cf-connecting-ip", false);
+    const a = await remaining(app, { "x-forwarded-for": "10.0.0.1" });
+    const b = await remaining(app, { "x-forwarded-for": "10.0.0.2", "true-client-ip": "10.0.0.3", "fly-client-ip": "10.0.0.4" });
+    expect(b).toBe(a - 1);
   });
 });

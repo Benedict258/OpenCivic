@@ -1,6 +1,6 @@
 # Deploying OpenCivic on Fly.io (runbook, DRAFT)
 
-**Nothing has been deployed.** This is a step-by-step plan for putting the existing `Dockerfile` on Fly.io. It builds on `docs/DEPLOYMENT.md` (configuration, health, changing the N-ATLaS URL). Fly.io is the team lead's leaning, not a final choice.
+**No longer the plan (decision D-038): see `docs/DEPLOY_RENDER.md`.** A test app was deployed (see below) and its machine is stopped. This is a step-by-step plan for putting the existing `Dockerfile` on Fly.io. It builds on `docs/DEPLOYMENT.md` (configuration, health, changing the N-ATLaS URL). Fly.io is the team lead's leaning, not a final choice.
 
 Fly.io commands and `fly.toml` fields below follow Fly's documentation as read on 7 December 2026 ([configuration reference](https://fly.io/docs/reference/configuration/), [autostop/autostart](https://fly.io/docs/launch/autostop-autostart/), [volumes](https://docs.fly.io/launch/volume-storage)). Two things could not be confirmed from the pages checked, and are marked **CHECK**: the behaviour of `fly secrets` and who owns a mounted volume. Run `fly <command> --help` before relying on any command here.
 

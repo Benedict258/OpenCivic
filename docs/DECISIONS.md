@@ -312,3 +312,15 @@ Reliability only; no answer rule changed.
 **Trade-off.** A provider that would have replied after its limit is now skipped, and one retry instead of two means more passages-only replies during bursts of 503.
 
 **Worst case for one question** (calculated from the code, not measured). Before: with every provider hanging, about 6 minutes per model call and up to 3 or 4 calls, so about 12 minutes in English and 18 in the other languages (slow 503 replies could make it longer). After: 45 s of model waiting. Speech: before 2 minutes per request (4 if the gateway rejected the first upload shape), after 30 s (60 s).
+
+## D-038 · Host: Render free web service instead of Fly.io
+
+**Why.** The team lead cannot pay for hosting, so Fly.io is dropped. Runbook: `docs/DEPLOY_RENDER.md`. The Fly app is left in place with its machine stopped.
+
+**Changes needed.** No server code. The app already reads `PORT` and the image binds `0.0.0.0`; it creates its data directory when missing (tests in `tests/render-host.test.ts`).
+
+**Client address.** Render's documentation does not name the header that carries the visitor's address. Setting: `CLIENT_IP_HEADER=cf-connecting-ip` with `TRUST_PROXY=false`. `X-Forwarded-For` is then ignored, and if the header does not arrive all visitors share one limit. Whether Render's proxy replaces a visitor's own `cf-connecting-ip` is **not confirmed**: the runbook's live check must pass before the service is shared.
+
+**Accepted limits.** Temporary storage (licence-cap count and problem reports reset; reports cannot be read without a shell), sleep after 15 minutes without traffic unless pinged, 512 MB / 0.1 CPU, 750 hours a month, restarts at Render's discretion. Hosting location and data handling: TO BE CONFIRMED.
+
+**Open.** The resetting counter weakens the app's protection of the N-ATLaS limit of 1,000 active users per 30 days.

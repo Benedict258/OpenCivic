@@ -344,3 +344,14 @@ Speech input uses N-ATLaS speech recognition; speech output requests Meta MMS-TT
 - Per-provider timeouts, one retry at most, a 45 s limit per question and the notice `time_limit` (API 1.2.6). No answer rule changed. Tests: `tests/timeouts.test.ts`; two Gemini retry tests updated; 237 passing.
 - The N-ATLaS gateway address in `.env` (a Cloudflare quick tunnel) did not respond: connect timeout, then DNS lookup failed. Demo-day checklist added to `docs/DEPLOY_FLY.md`.
 - Not deployed.
+
+## 2026-12-08 · Host switched to Render (D-038)
+
+**Changes**
+- Added `docs/DEPLOY_RENDER.md`: setup, variables by name, health check, spoof check, keep-alive pinger, demo-day checklist.
+- Added tests: start-up on `PORT` with a missing data directory; rate limits with the Render settings.
+- Updated README, `docs/PRIVACY.md`, `docs/DEPLOYMENT.md`, `docs/DEPLOY_FLY.md`, `docs/DECISIONS.md`; one comment in `src/config.ts`.
+
+**Not done / not verified**
+- Nothing created or deployed on Render. The image has not been built there; the client-address header is unconfirmed until the live check.
+- The in-app privacy text does not mention the host (`web/` and the app's messages were not touched).
