@@ -355,3 +355,7 @@ Speech input uses N-ATLaS speech recognition; speech output requests Meta MMS-TT
 **Not done / not verified**
 - Nothing created or deployed on Render. The image has not been built there; the client-address header is unconfirmed until the live check.
 - The in-app privacy text does not mention the host (`web/` and the app's messages were not touched).
+
+## 2026-12-08 · Live Render deployment checked from outside
+
+The team lead deployed the app on Render. Health and five questions replied; N-ATLaS was down, so answers came from Gemma or fixed text. Rotating `X-Forwarded-For` does not bypass rate limits. Updated `docs/DEPLOY_RENDER.md`, README, privacy, deployment and decision docs.

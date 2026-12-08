@@ -1,6 +1,6 @@
 # Deployment runbook
 
-How to run OpenCivic on any host that can run a Docker container (a VPS, a container platform, or a laptop), or with Node directly. The chosen host is a Render free web service: see `docs/DEPLOY_RENDER.md` (nothing deployed there yet). `docs/DEPLOY_FLY.md` is kept for the record; Fly.io is no longer the plan.
+How to run OpenCivic on any host that can run a Docker container (a VPS, a container platform, or a laptop), or with Node directly. Render replaced Fly.io as the host: see `docs/DEPLOY_RENDER.md`. `docs/DEPLOY_FLY.md` is kept for the record.
 
 **What one container holds:**
 - the API, and the web app served from the same origin (the security policy expects that);

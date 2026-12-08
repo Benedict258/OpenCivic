@@ -1,8 +1,10 @@
-# Deploying OpenCivic on a Render free web service (runbook, DRAFT)
+# OpenCivic on a Render free web service
 
-**Nothing has been created or deployed on Render.** The team lead does the dashboard steps. Render replaces Fly.io (decision D-038); `docs/DEPLOY_FLY.md` is kept for the record only.
+The team lead deployed the app on Render (free web service, built from the public GitHub repository with the `Dockerfile`). Render replaced Fly.io (decision D-038); `docs/DEPLOY_FLY.md` is kept for the record only. The live address is deliberately not written in this repository. **A push to `main` redeploys the live service** (add `[skip render]` to a commit message to avoid that for documentation-only commits).
 
-Facts about Render below follow its documentation as read on 8 December 2026: [free instances](https://render.com/docs/free), [web services](https://render.com/docs/web-services), [Docker](https://render.com/docs/docker), [deploys](https://render.com/docs/deploys), [environment variables](https://render.com/docs/configure-environment-variables), [health checks](https://render.com/docs/health-checks), [regions](https://render.com/docs/regions). Dashboard labels can change; follow the dashboard if it differs.
+**Checked from outside on 8 December 2026:** `/api/health` returned `ok`, mode `auto`, library `4d5ab7b01f17` with 458 passages, three providers and speech input and output; one English and one Hausa question and the three fixed topics returned replies; the rate-limit check in section 4 passed. N-ATLaS did not write any answer (the gateway was down). The dashboard settings themselves were not inspected.
+
+Facts about Render below follow its documentation as read on 8 December 2026: [free instances](https://render.com/docs/free), [web services](https://render.com/docs/web-services), [Docker](https://render.com/docs/docker), [deploys](https://render.com/docs/deploys), [environment variables](https://render.com/docs/configure-environment-variables), [health checks](https://render.com/docs/health-checks), [regions](https://render.com/docs/regions).
 
 ## 1. What the free service gives, and its limits
 
@@ -17,35 +19,17 @@ Facts about Render below follow its documentation as read on 8 December 2026: [f
 | Regions | Oregon, Ohio, Virginia, Frankfurt, Singapore. None in Africa. The region cannot be changed later |
 
 - One service running all month fits within 750 hours. Any other free service in the same workspace uses the same hours.
-- **Card:** the docs do not say a card is needed to create a free service. This is not confirmed. If the dashboard asks for one, stop.
-- **Keep-alive pings:** the docs and acceptable use policy read do not mention them either way. Render's terms let it suspend or limit a service at its discretion.
+- **Keep-alive pings:** the documentation and acceptable use policy read do not mention them either way. Render's terms let it suspend or limit a service at its discretion.
 
-## 2. Create the web service
-1. Sign in to the Render dashboard.
-2. **New → Web Service**.
-3. Source: **Public Git Repository**, `https://github.com/Benedict258/OpenCivic`. With this option Render does not deploy on new commits; you deploy by hand.
-4. Settings:
+## 2. Service settings
+Language **Docker**, branch `main`, Dockerfile path `./Dockerfile`, root directory and Docker command empty, instance type **Free**, health check path `/api/health`. Hosting location (region): **TO BE CONFIRMED**.
 
-| Field | Value |
-|---|---|
-| Name | your choice; it becomes `https://<name>.onrender.com` |
-| Language | **Docker** |
-| Branch | `main` |
-| Region | Frankfurt (suggested; hosting location TO BE CONFIRMED) |
-| Root Directory | leave empty |
-| Dockerfile Path | `./Dockerfile` |
-| Docker Command | leave empty |
-| Instance type | **Free** |
-| Health Check Path | `/api/health` (also under Settings → Health Checks) |
-
-## 3. Environment variables
-Add them **one by one** (Environment → Add variable). **Do not use "Import from .env"**: it would also set `HOST=127.0.0.1`, which makes the service unreachable.
-
-**Plain settings: type these values**
+## 3. Environment variables (by name)
+Set one by one under Environment. Do not use "Import from .env": it would also set `HOST=127.0.0.1`, which makes the service unreachable.
 
 | Name | Value |
 |---|---|
-| `PORT` | `10000` |
+| `PORT` | `10000` (Render's default) |
 | `CLIENT_IP_HEADER` | `cf-connecting-ip` |
 | `TRUST_PROXY` | `false` |
 | `MODEL_MODE` | `auto` |
@@ -53,41 +37,31 @@ Add them **one by one** (Environment → Add variable). **Do not use "Import fro
 | `FALLBACK_MODEL` | `gemma-4-26b-a4b-it` |
 | `FALLBACK2_PROVIDER` | `openrouter` |
 | `FALLBACK2_MODEL` | `google/gemma-4-31b-it:free` |
+| `OPENATLAS_API_KEY` | secret, dashboard only |
+| `OPENATLAS_BASE_URL` | secret, dashboard only; changes with every new gateway tunnel |
+| `FALLBACK_API_KEY` | secret, dashboard only |
+| `OPENROUTER_API_KEY` | secret, dashboard only |
+| `SESSION_HASH_SECRET` | secret, dashboard only |
 
-**Secrets: copy each from your local `.env` into the dashboard only.** Never put them in a file in the repository, a commit or a chat.
+Do not set `HOST` or `DATA_DIR` (the image sets them), `TUNNEL_ACCESS_TOKEN`, or `MODEL_MODE=mock`.
 
-| Name | Where the value comes from |
+## 4. Rate limits and the visitor's address
+Render's documentation does **not** name the header that carries the visitor's address. Observed on the live service on 8 December 2026 (it is served through Cloudflare):
+
+| Sent by the visitor | Result |
 |---|---|
-| `OPENATLAS_API_KEY` | `.env` |
-| `OPENATLAS_BASE_URL` | the current gateway address (it changes with every new tunnel) |
-| `FALLBACK_API_KEY` | `.env` (Gemini API key) |
-| `OPENROUTER_API_KEY` | `.env` |
-| `SESSION_HASH_SECRET` | `.env` |
+| a different `X-Forwarded-For` each time | count kept going down: no bypass |
+| a different `true-client-ip` each time | count kept going down: no bypass |
+| any `cf-connecting-ip` | HTTP 403 from the edge: cannot be spoofed |
 
-Do not set `HOST` or `DATA_DIR` (the image sets them), `TUNNEL_ACCESS_TOKEN`, or `MODEL_MODE=mock`. Everything else keeps its default.
-
-## 4. First deploy and checks
-Click **Create Web Service** (or **Manual Deploy** later). The image has built on Fly.io but has not been built on Render; read the build and runtime logs.
-
-Run in Git Bash:
+To repeat the check:
 ```sh
-APP=https://<name>.onrender.com
-curl -s "$APP/api/health"; echo
-```
-Expect `"ok":true`, library `4d5ab7b01f17`, 458 passages, and `providers` listing `openatlas` and the fallbacks.
-
-### Required: check that rate limits cannot be dodged
-Render's documentation does **not** say which header carries the visitor's address. `cf-connecting-ip` is the header Cloudflare documents setting itself; that Render's proxy passes it on, and replaces any value a visitor sends, is **not confirmed**. Check it on the live service:
-```sh
+APP=https://<service-name>.onrender.com
 for i in 1 2 3 4; do
-  curl -s -D - -o /dev/null "$APP/api/health" -H "cf-connecting-ip: 203.0.113.$i" -H "x-forwarded-for: 198.51.100.$i" -H "true-client-ip: 192.0.2.$i" \
-    | grep -i '^HTTP\|x-ratelimit-remaining'
+  curl -s -D - -o /dev/null "$APP/api/health" -H "x-forwarded-for: 198.51.100.$i" | grep -i '^HTTP\|x-ratelimit-remaining'
 done
 ```
-- **Pass:** the remaining number goes down with each request, or the requests are rejected outright.
-- **Fail:** the number stays at 59. A visitor can then pick their own address: remove `CLIENT_IP_HEADER`, keep `TRUST_PROXY=false`, deploy, and tell the developer.
-
-Then open `$APP/api/health` from two different networks (for example Wi-Fi and mobile data) and look at `x-ratelimit-remaining` in the browser's network tools. Each should have its own count. If they share one, the header is not arriving: everyone then shares the limits (20 questions a minute in total). That is safe against dodging but tighter for users.
+The number must go down with each request. **Not checked:** that two visitors on different networks get separate counts. Open `/api/health` from two networks and compare `x-ratelimit-remaining`; a shared count means `CLIENT_IP_HEADER` is missing, and everyone shares the limits (20 questions a minute in total).
 
 ## 5. Keep-alive pinger
 The service sleeps after 15 minutes without traffic. A free pinger such as [cron-job.org](https://cron-job.org) (free, with failure emails; whether it asks for a card was not stated on the pages read) can keep it awake:
@@ -103,7 +77,7 @@ Call **only** `/api/health`: it uses no model and does not count against the N-A
 - Start a GPU session, run all cells including the tunnel cell, and copy the new address. Keep the session running for the whole demo.
 
 **2. Update the address on Render**
-- Environment → edit `OPENATLAS_BASE_URL` → **Save and deploy**. "Save only" does not apply it, and a plain restart does not either.
+- Environment → edit `OPENATLAS_BASE_URL` → **Save and deploy**. This restarts the service with the new value. A plain restart is not enough: Render's documentation says a restart does not pick up changed variables.
 - Update `OPENATLAS_BASE_URL` in the local `.env` too.
 
 **3. Wait for the deploy to show as live, then check health**
@@ -143,8 +117,8 @@ Each returns `"reason":"contested"` with citations.
 - Disable the pinger job, and suspend the service in its Settings if it should not stay public.
 - Stop the Kaggle session.
 
-## 7. Before the public sees it
-- Hosting location and how Render handles request data: **TO BE CONFIRMED** (`docs/PRIVACY.md`).
-- Storage is temporary: problem reports and the licence-cap count are lost on restart, redeploy or spin-down. Read any reports before they are lost; the free service has no shell, so there is currently **no way to read them** on this host.
+## 7. Temporary storage and other open points
+- Problem reports and the licence-cap count are lost on every restart, redeploy or spin-down. The free service has no shell, so there is currently **no way to read reports** on this host.
 - The app's own licence-cap counter cannot be relied on here, because it restarts from zero. The N-ATLaS limit of 1,000 active users per 30 days still applies.
-- The conditions in `docs/DEPLOYMENT.md` and the safety conditions (named reviewers, complaints channel, native-speaker review) still apply.
+- Hosting location and how Render handles request data: **TO BE CONFIRMED** (`docs/PRIVACY.md`).
+- The safety conditions (named reviewers, complaints channel, native-speaker review) still apply.

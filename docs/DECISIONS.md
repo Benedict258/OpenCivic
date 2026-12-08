@@ -319,7 +319,7 @@ Reliability only; no answer rule changed.
 
 **Changes needed.** No server code. The app already reads `PORT` and the image binds `0.0.0.0`; it creates its data directory when missing (tests in `tests/render-host.test.ts`).
 
-**Client address.** Render's documentation does not name the header that carries the visitor's address. Setting: `CLIENT_IP_HEADER=cf-connecting-ip` with `TRUST_PROXY=false`. `X-Forwarded-For` is then ignored, and if the header does not arrive all visitors share one limit. Whether Render's proxy replaces a visitor's own `cf-connecting-ip` is **not confirmed**: the runbook's live check must pass before the service is shared.
+**Client address.** Render's documentation does not name the header that carries the visitor's address. Setting: `CLIENT_IP_HEADER=cf-connecting-ip` with `TRUST_PROXY=false`. Checked on the live service (8 December 2026): rotating `X-Forwarded-For` does not reset the limit, and the edge (Cloudflare) rejects a visitor's own `cf-connecting-ip` with HTTP 403. Separate counts for visitors on different networks are not yet checked.
 
 **Accepted limits.** Temporary storage (licence-cap count and problem reports reset; reports cannot be read without a shell), sleep after 15 minutes without traffic unless pinged, 512 MB / 0.1 CPU, 750 hours a month, restarts at Render's discretion. Hosting location and data handling: TO BE CONFIRMED.
 

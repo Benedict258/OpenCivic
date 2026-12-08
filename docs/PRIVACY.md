@@ -15,7 +15,7 @@ We do not ask for or keep names, phone numbers, voter card numbers or locations.
 
 ## Where OpenCivic runs
 
-The planned host is a free web service on **Render**. Requests, including your network address, pass through Render's systems. [TO BE CONFIRMED: the hosting location, and what Render logs or keeps.]
+OpenCivic runs on a free web service from **Render** (which replaced Fly.io). Requests, including your network address, pass through Render's systems. [TO BE CONFIRMED: the hosting location, and what Render logs or keeps.]
 
 Storage there is temporary. The scrambled ID codes and any problem reports are lost whenever the service restarts, is redeployed or goes to sleep, so a report may be gone before anyone reads it, and there is currently no way to read reports on that host. The periods in the table above are the longest OpenCivic keeps them, not a promise that they are kept that long.
 
