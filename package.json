@@ -20,7 +20,10 @@
     "sources:check": "node src/ingest/check.ts",
     "review": "node --env-file-if-exists=.env src/server/review-cli.ts",
     "eval:claims": "node --env-file-if-exists=.env src/eval/claims-regression.ts",
-    "eval:figures": "node src/eval/figure-replay.ts"
+    "eval:figures": "node src/eval/figure-replay.ts",
+    "eval:redteam": "node --env-file-if-exists=.env src/eval/redteam.ts",
+    "eval:routing": "node src/eval/routing.ts",
+    "docs:prompts": "node src/eval/prompts-doc.ts"
   },
   "dependencies": {
     "@fastify/rate-limit": "^11.3.0",

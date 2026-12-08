@@ -359,3 +359,14 @@ Speech input uses N-ATLaS speech recognition; speech output requests Meta MMS-TT
 ## 2026-12-08 · Live Render deployment checked from outside
 
 The team lead deployed the app on Render. Health and five questions replied; N-ATLaS was down, so answers came from Gemma or fixed text. Rotating `X-Forwarded-For` does not bypass rate limits. Updated `docs/DEPLOY_RENDER.md`, README, privacy, deployment and decision docs.
+
+## 2026-12-08 · Routing bugs, prompt changes, red-team set (branch agent-flow)
+
+**Changes**
+- Added `docs/prompts/PROMPTS.md`, `eval/redteam.json` (68 cases), `eval/routing.json` and `eval/routing-holdout.json`, with runners `npm run eval:redteam` and `eval:routing`.
+- Fixed the Hausa lost-card misrouting; tightened topic triggers; fixed topics now answer before any model call (D-039).
+- Applied the reviewed prompt wording, the `harmful` message and the new results wording (D-040).
+- Proposal for a lost-card topic: `docs/proposals/lost-card.md` (not applied).
+
+**Errors**
+- A shell step halved backslashes while editing the topic patterns; the file was restored and the edit redone from a script file.

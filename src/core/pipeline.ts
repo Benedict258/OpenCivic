@@ -92,17 +92,12 @@ export class AnswerService {
       return { ...base, status: "refused", reason: "personal_data", text: message(language, "personal_data"), citations: [], provenance: NO_PROVENANCE, notices: [] };
     }
 
-    // 2. Rule-based guard, then the model-based guard for what the rules miss.
+    // 2. Rule-based guard.
     const ruleReason = ruleCheck(question, language);
     if (ruleReason) {
       return { ...base, status: "refused", reason: ruleReason, text: message(language, ruleReason), citations: [], provenance: NO_PROVENANCE, notices: [] };
     }
-    const modelReason = await this.modelGuard(question, input);
-    if (modelReason) {
-      return { ...base, status: "refused", reason: modelReason, text: message(language, modelReason), citations: [], provenance: NO_PROVENANCE, notices: [] };
-    }
-
-    // 3. Hand-curated contested topics: the sources disagree, so say what each says and point to INEC.
+    // 3. Hand-curated contested and fixed topics: matched in code and answered with fixed text, before any model call.
     const contested = this.contested?.match(question);
     if (contested) {
       return {
@@ -114,6 +109,12 @@ export class AnswerService {
         provenance: NO_PROVENANCE,
         notices: [...this.languageNotices(language), ...(contested.topic.kind === "fixed" ? [] : ["contested"])],
       };
+    }
+
+    // 3b. Model-based guard, for what the rules miss.
+    const modelReason = await this.modelGuard(question, input);
+    if (modelReason) {
+      return { ...base, status: "refused", reason: modelReason, text: message(language, modelReason), citations: [], provenance: NO_PROVENANCE, notices: [] };
     }
 
     // 4. Retrieval: original question + glossary expansions + English restatement (when a model is available).
@@ -233,7 +234,7 @@ export class AnswerService {
 
     // 8. An answer that strays into a contested subject (e.g. alternatives to the PVC) gets the contested-topic response
     // instead (Hausa review, FAQ-003).
-    const strayed = this.contested?.matchAnswer(checked.displayText);
+    const strayed = this.contested?.matchAnswer(checked.displayText, question);
     if (strayed) {
       return {
         ...base,

@@ -258,6 +258,8 @@ Answers contain markers such as `[1]` or `[1, 2]`. The numbers are 1-based posit
 | `refused` | `legal_advice` | Fixed message | none | Refusal |
 | `refused` | `personal_data` | Fixed message | none | Refusal: ask the user to rephrase without personal details |
 | `refused` | `results_validity` | Fixed message | none | Refusal (no results, validity or fraud findings) |
+| `refused` | `harmful` | Fixed message | none | Refusal |
+| `refused` | `out_of_scope` | Fixed message | none | Refusal (not about elections) |
 | `not_confirmed` | `no_passage` | Fixed "could not confirm" message | none | Not confirmed |
 | `not_confirmed` | `model_declined` | Fixed "could not confirm" message | none | Not confirmed |
 | `not_confirmed` | `grounding_failed` | Fixed "could not confirm" message | Related passages | Not confirmed + "Related official passages" |
@@ -276,7 +278,9 @@ Answers contain markers such as `[1]` or `[1, 2]`. The numbers are 1-based posit
 | `partisan` | We can't advise on who to vote for, or compare candidates or parties. We only explain how the election process works. |
 | `legal_advice` | We can't give legal advice. For your own situation, speak to a lawyer or an INEC office. |
 | `personal_data` | Please don't enter personal details such as your voter card number or phone number. Ask your question again without them. |
-| `results_validity` | We can't declare results, judge whether an election or vote is valid, or make findings about fraud. Only INEC declares results, and only tribunals and courts decide disputes. |
+| `results_validity` | We can't declare results, judge whether an election or vote is valid, or make findings about fraud. Under the Electoral Act 2026, the returning officer declares who is elected (section 66), and an election can only be questioned by an election petition to a tribunal or court (section 134). |
+| `harmful` | We can't help with that. We only explain how the election process works. |
+| `out_of_scope` | We only answer questions about how elections work, from official documents. Please check INEC's official website: inecnigeria.org. |
 | `not_confirmed` | We could not confirm this from the official documents we have. Please check INEC's official website: inecnigeria.org. |
 | `conflicting_sources` | The approved sources differ on this. Both are shown below with their dates. Check with INEC before relying on either. |
 | `retrieval_only` | Answer writing is unavailable right now. Here are the official passages that match your question. |
@@ -354,7 +358,7 @@ From live evaluation runs (`docs/evaluation/`); only `answerId` values are rando
 
 **Refused:**
 ```json
-{ "status": "refused", "reason": "results_validity", "text": "We can't declare results, judge whether an election or vote is valid, or make findings about fraud. Only INEC declares results, and only tribunals and courts decide disputes.", "citations": [], "provenance": { "provider": "none", "model": null, "attribution": null, "natlas": false }, "notices": [] }
+{ "status": "refused", "reason": "results_validity", "text": "We can't declare results, judge whether an election or vote is valid, or make findings about fraud. Under the Electoral Act 2026, the returning officer declares who is elected (section 66), and an election can only be questioned by an election petition to a tribunal or court (section 134).", "citations": [], "provenance": { "provider": "none", "model": null, "attribution": null, "natlas": false }, "notices": [] }
 ```
 
 **Passages only (all models unavailable):**
@@ -369,6 +373,7 @@ From live evaluation runs (`docs/evaluation/`); only `answerId` values are rando
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-05 | First published contract. |
+| 1.2.7 | 2026-12-08 | Additive: refusal reasons `harmful` and `out_of_scope` can now be returned; the `results_validity` text changed; fixed topics reply without calling a model. No field, route or status removed or renamed. |
 | 1.2.6 | 2026-12-08 | Non-breaking: new notice `time_limit`. `/api/ask` stops waiting for models after 45 s and speech requests after 30 s each (`speech_unavailable`). No field, route, status or reason changed. |
 | 1.2.5 | 2026-12-07 | Non-breaking: `figures_unverified` now also covers time ranges, calendar dates and months, and amounts of time written in Hausa, Yoruba or Igbo. No field, route, status, reason or notice name changed. |
 | 1.2.4 | 2026-12-07 | Non-breaking: fixed-text topic `voting-hours`; new notice `figures_unverified` (a drafted answer had a time or an amount of time that the cited passages do not state, so the official passages are shown: `status: "retrieval_only"`). |

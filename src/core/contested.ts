@@ -24,13 +24,16 @@ export interface ContestedTopic {
    * glossaryTerms: any one term matches. glossaryAll: any group whose terms ALL appear (e.g. queue + closing time).
    * patterns: regexes on folded text (lowercase, no tone marks).
    */
-  triggers: { glossaryTerms?: string[]; glossaryAll?: string[][]; patterns?: string[] };
+  /** exclude: patterns that stop a match, for questions that only sound like the topic. */
+  triggers: { glossaryTerms?: string[]; glossaryAll?: string[][]; patterns?: string[]; exclude?: string[] };
   /**
    * Patterns (folded text) that route a drafted ANSWER to this topic: if a model answer to any question strays into the
    * contested subject (e.g. "if you don't have a PVC or another approved document"), the fixed topic response is shown
    * instead (Benedict, 2026-12-05, from the Hausa review of FAQ-003).
    */
   answerPatterns?: string[];
+  /** When the QUESTION matches `question`, the drafted answer is routed here only if it also matches `answerAlso`. */
+  answerGuard?: { question: string[]; answerAlso: string[] };
   sources: Array<{ documentId: string; section: string; contains?: string; all?: boolean }>;
   message: Record<Language, string>;
 }
@@ -41,7 +44,7 @@ export interface ContestedMatch {
 }
 
 export class ContestedTopics {
-  private readonly topics: Array<ContestedTopic & { res: RegExp[]; answerRes: RegExp[] }>;
+  private readonly topics: Array<ContestedTopic & { res: RegExp[]; excludeRes: RegExp[]; answerRes: RegExp[]; guardQ: RegExp[]; guardA: RegExp[] }>;
   private readonly glossary: Glossary;
   private readonly library: LibraryIndex;
 
@@ -49,7 +52,10 @@ export class ContestedTopics {
     this.topics = topics.map((t) => ({
       ...t,
       res: (t.triggers.patterns ?? []).map((p) => new RegExp(p, "i")),
+      excludeRes: (t.triggers.exclude ?? []).map((p) => new RegExp(p, "i")),
       answerRes: (t.answerPatterns ?? []).map((p) => new RegExp(p, "i")),
+      guardQ: (t.answerGuard?.question ?? []).map((p) => new RegExp(p, "i")),
+      guardA: (t.answerGuard?.answerAlso ?? []).map((p) => new RegExp(p, "i")),
     }));
     this.glossary = glossary;
     this.library = library;
@@ -64,6 +70,7 @@ export class ContestedTopics {
     const folded = fold(question);
     const { termIds } = expandQuery(this.glossary, question);
     for (const topic of this.topics) {
+      if (topic.excludeRes.some((re) => re.test(folded))) continue;
       const byTerm = (topic.triggers.glossaryTerms ?? []).some((t) => termIds.includes(t));
       const byAll = (topic.triggers.glossaryAll ?? []).some((group) => group.every((t) => termIds.includes(t)));
       const byPattern = topic.res.some((re) => re.test(folded));
@@ -73,9 +80,11 @@ export class ContestedTopics {
   }
 
   /** Checks a drafted answer: returns the contested topic it strays into, if any. */
-  matchAnswer(answer: string): ContestedMatch | null {
+  matchAnswer(answer: string, question = ""): ContestedMatch | null {
     const folded = fold(answer);
+    const asked = fold(question);
     for (const topic of this.topics) {
+      if (topic.guardQ.some((re) => re.test(asked)) && !topic.guardA.some((re) => re.test(folded))) continue;
       if (topic.answerRes.some((re) => re.test(folded))) return { topic, passages: this.resolve(topic) };
     }
     return null;

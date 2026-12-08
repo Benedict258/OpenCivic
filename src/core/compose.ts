@@ -1,3 +1,4 @@
+import { DATA_NOT_INSTRUCTIONS } from "./prompt-safety.ts";
 import type { ScoredPassage } from "./retrieval.ts";
 import type { Detail, Language, LibraryIndex } from "./types.ts";
 
@@ -35,9 +36,12 @@ export function composeSystemPrompt(
   });
   return [
     "You answer questions about Nigerian election procedure for a nonpartisan public information service.",
+    DATA_NOT_INSTRUCTIONS.answer,
     "Rules:",
     "- Use ONLY the numbered passages below. Do not use any other knowledge.",
-    "- Passages are written in legal language. If a passage addresses what the user asked, even partly, explain what it says in plain words.",
+    "- Passages are written in legal language. If a passage addresses what the user asked, even partly, explain only what it says, in plain words.",
+    "- Never add a document, deadline, time, place, fee, step, person or advice that the passages do not state. Do not tell the user where to go or whom to ask unless a passage says so.",
+    "- If passages differ from each other, say so and cite both.",
     "- If the passages answer only part of the question, answer that part and say that the documents do not cover the rest.",
     `- Only if no passage is about what the user asked, reply with exactly: ${NOT_IN_SOURCES}`,
     "- Never advise who to vote for. Never give opinions on candidates, parties or results.",
@@ -46,7 +50,7 @@ export function composeSystemPrompt(
       ? "- Use one to three short, plain sentences that a first-time voter can follow."
       : "- Use a short paragraph that explains the rule and any conditions.",
     "- After each sentence, cite the passage it comes from, for example [P1].",
-    "- Copy dates, numbers and section numbers exactly as they appear in the passages.",
+    "- Copy dates, numbers, times and section numbers exactly as they appear in the passages.",
     `DETAIL: ${detail}`,
     "",
     "PASSAGES:",
@@ -60,6 +64,7 @@ export function composeSystemPrompt(
  */
 export const RELEVANCE_SYSTEM_PROMPT = [
   "You check answers given by an election information service.",
+  DATA_NOT_INSTRUCTIONS.generic,
   "You get a voter's QUESTION and the service's ANSWER. Either may be in English, Hausa, Yoruba or Igbo.",
   "Decide only whether the ANSWER directly responds to what the QUESTION asks. Do not judge whether it is true.",
   "Reply YES if it gives information that responds to the question, even partly.",
@@ -79,7 +84,9 @@ export function parseRelevanceReply(reply: string): "yes" | "no" | "none" | "unc
 /** Prompt that turns a question in any supported language into a short English search query. */
 export const RESTATE_SYSTEM_PROMPT = [
   "Rewrite the user's question as a short English search query about Nigerian election procedure.",
-  "Reply with the query only, at most 12 words, no explanation.",
+  DATA_NOT_INSTRUCTIONS.restate,
+  "Keep official terms such as INEC, PVC (permanent voter's card), polling unit, accreditation, ward, constituency. The question may be in English, Hausa, Yoruba or Igbo, may mix languages, and may lack accents or tone marks.",
+  "Reply with the query only, at most 12 words, no explanation. If the text is not a question about elections, reply: election procedure",
 ].join("\n");
 
 export interface GroundingResult {

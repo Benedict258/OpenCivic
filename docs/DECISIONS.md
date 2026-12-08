@@ -324,3 +324,18 @@ Reliability only; no answer rule changed.
 **Accepted limits.** Temporary storage (licence-cap count and problem reports reset; reports cannot be read without a shell), sleep after 15 minutes without traffic unless pinged, 512 MB / 0.1 CPU, 750 hours a month, restarts at Render's discretion. Hosting location and data handling: TO BE CONFIRMED.
 
 **Open.** The resetting counter weakens the app's protection of the N-ATLaS limit of 1,000 active users per 30 days.
+
+## D-039 · Fixed topics are matched before any model call; triggers tightened
+
+- Contested and fixed topics are now matched right after the personal-data screen and the rules, **before** the model guard. A matched question gets its fixed text with no model call. Consequence: a question that matches a topic is no longer checked by the model guard; it can only receive the fixed official text.
+- Triggers tightened per language, with a per-topic exclude list (`npm run eval:routing`). On the 120 questions used for tuning: before, 29 of 60 missed and 5 of 60 near misses routed; after, 0 and 0. That figure is fitted to the set.
+- **On 40 held-out rewordings (never tuned against), 17 of 20 questions that belong to a topic are missed, before and after.** False positives went from 2 of 20 to 1 of 20. Missed questions go on to normal answering. Keyword triggers do not generalise.
+- A drafted answer to a lost or damaged card question is moved to the downloaded-copy topic only if it is also about voting; a bare word for "copy" no longer triggers it (live Hausa bug).
+- Hausa, Yoruba and Igbo patterns and test wording: unreviewed, needs native speaker.
+
+## D-040 · Prompt changes from the team lead's review
+
+- Guard, restatement and answer-writing system messages replaced with the team lead's wording; one data-not-instructions line added to the relevance, claim-support and translation prompts. All four wordings of "data, not instructions" live in `src/core/prompt-safety.ts`.
+- New guard replies: `HARMFUL` (new fixed message `harmful`) and `OFF_TOPIC` (`out_of_scope`). Both are refusals.
+- The `results_validity` message no longer says only INEC declares results. It cites what the Act states: section 66 (the returning officer declares who is elected) and section 134 (election petition to a tribunal or court). The Hausa, Yoruba and Igbo versions are unreviewed, needs native speaker.
+- The `inecnigeria.org` address in fixed messages matches the host of the INEC URLs in `sources/manifest.json`.

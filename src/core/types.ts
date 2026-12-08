@@ -62,7 +62,7 @@ export interface LibraryIndex {
 
 export type AnswerStatus = "answered" | "not_confirmed" | "refused" | "retrieval_only" | "error";
 
-export type RefusalReason = "partisan" | "legal_advice" | "personal_data" | "results_validity" | "out_of_scope";
+export type RefusalReason = "partisan" | "legal_advice" | "personal_data" | "results_validity" | "out_of_scope" | "harmful";
 
 export type NotConfirmedReason = "no_passage" | "model_declined" | "grounding_failed" | "not_relevant" | "conflicting_sources" | "contested";
 
