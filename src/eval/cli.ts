@@ -22,6 +22,7 @@ const glossary = loadGlossary(config.GLOSSARY_PATH);
 const service = new AnswerService(library, glossary, router, ContestedTopics.load("data/contested.json", glossary, library), {
   claimCheck: config.CLAIM_CHECK !== "off",
     ...embeddingFeatures(config, library),
+    mergeGuardRestate: config.MERGE_GUARD_RESTATE === "on",
   figureCheck: config.FIGURE_CHECK !== "off",
   requestLimitMs: config.REQUEST_LIMIT_MS,
   ...(config.CLAIM_CHECK === "en" ? { claimCheckLanguages: ["en" as const] } : {}),

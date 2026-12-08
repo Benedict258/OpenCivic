@@ -362,3 +362,9 @@ Caveats: the gold set is our own, unreviewed, and the same questions have been u
 **Semantic routing** (`npm run eval:semantic`; threshold 0.872 chosen on the tuning set; 96 fresh held-out questions): misses 46/48 and false positives 1/48 both with and without the stage. **No benefit at that threshold.** The held-out set also shows how weak keyword triggers are on new wording. It was not used to lower the threshold.
 
 **Decision.** `SEMANTIC_ROUTING=off` (no benefit). `HYBRID_RETRIEVAL=off` until the team lead decides: switching it on sends every question that reaches retrieval to Google for embedding, also when N-ATLaS is working, and the privacy text would have to say so.
+
+## D-043 · Fewer model calls per question
+
+- **Restatement for English:** already skipped (the code only restates Hausa, Yoruba and Igbo).
+- **Merged guard and restatement** (`MERGE_GUARD_RESTATE`): built, **off**, not yet evaluated.
+- **Code check instead of the model relevance check:** not built. The stored reports keep 688 approved drafts and none of the 52 rejected ones, so agreement on rejections cannot be measured. Evaluation runs now save what the relevance check saw and said, so this can be revisited.

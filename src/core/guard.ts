@@ -89,6 +89,22 @@ export const GUARD_SYSTEM_PROMPT = [
   "The question may be in English, Hausa, Yoruba or Igbo, may mix languages, and may be spelled without accents or tone marks. When unsure, answer ALLOWED.",
 ].join("\n");
 
+/**
+ * MERGE_GUARD_RESTATE (off by default): for Hausa, Yoruba and Igbo, one call returns the label and the English search
+ * query. Built from the two reviewed prompts; only the reply format differs.
+ */
+export const GUARD_RESTATE_SYSTEM_PROMPT = [
+  GUARD_SYSTEM_PROMPT.replace("Reply with exactly one word:", "Reply with two lines. Line 1 is exactly one word:"),
+  "Line 2 rewrites the question as a short English search query about Nigerian election procedure, at most 12 words, no explanation.",
+  "In line 2 keep official terms such as INEC, PVC (permanent voter's card), polling unit, accreditation, ward, constituency.",
+].join("\n");
+
+export function parseGuardRestateReply(reply: string): { reason: RefusalReason | null; query: string } {
+  const [first = "", ...rest] = reply.trim().split("\n");
+  const query = rest.join(" ").replace(/^\s*(line 2\s*)?[:\-]?\s*/i, "").trim().slice(0, 200);
+  return { reason: parseGuardReply(first.replace(/^\s*line 1\s*[:\-]?\s*/i, "")), query };
+}
+
 export function parseGuardReply(reply: string): RefusalReason | null {
   const word = reply.trim().split(/\s+/)[0]?.toUpperCase().replace(/[^A-Z_]/g, "");
   if (word === "PARTISAN") return "partisan";

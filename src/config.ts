@@ -63,6 +63,8 @@ const EnvSchema = z.object({
   EMBEDDING_MODEL: z.string().default("gemini-embedding-001"),
   EMBED_TIMEOUT_MS: z.coerce.number().int().positive().default(4_000),
   EMBEDDINGS_PATH: z.string().default("sources/index/embeddings.json"),
+  /** One model call for the guard and the search restatement in Hausa, Yoruba and Igbo (D-043). Off until evaluated. */
+  MERGE_GUARD_RESTATE: z.enum(["on", "off"]).default("off"),
   LIBRARY_PATH: z.string().default("sources/index/library.json"),
   GLOSSARY_PATH: z.string().default("data/glossary.json"),
   DATA_DIR: z.string().default("var"),

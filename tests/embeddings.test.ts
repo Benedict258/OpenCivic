@@ -5,6 +5,7 @@ import { ContestedTopics } from "../src/core/contested.ts";
 import { embeddingFeatures } from "../src/core/embedding-setup.ts";
 import { decodeVector, encodeVector, fuse, GeminiEmbedder, VectorIndex, type Embedder } from "../src/core/embeddings.ts";
 import { loadGlossary } from "../src/core/glossary.ts";
+import { parseGuardRestateReply } from "../src/core/guard.ts";
 import { AnswerService } from "../src/core/pipeline.ts";
 import { SemanticTopics } from "../src/core/semantic.ts";
 import { ModelRouter } from "../src/models/router.ts";
@@ -77,5 +78,23 @@ describe("hybrid search", () => {
   });
   it("is off unless switched on", () => {
     expect(embeddingFeatures(loadConfig({ FALLBACK_API_KEY: "k" }), library)).toEqual({});
+  });
+});
+
+describe("merged guard and restatement", () => {
+  it("reads the label and the query, and tolerates a one-line reply", () => {
+    expect(parseGuardRestateReply("ALLOWED\nhow to replace a lost PVC")).toEqual({ reason: null, query: "how to replace a lost PVC" });
+    expect(parseGuardRestateReply("Line 1: PARTISAN\nLine 2: best party")).toEqual({ reason: "partisan", query: "best party" });
+    expect(parseGuardRestateReply("HARMFUL")).toEqual({ reason: "harmful", query: "" });
+  });
+  it("makes one call instead of two for a Hausa question, and keeps English unchanged", async () => {
+    const tasks: string[] = [];
+    const provider = { name: "fallback" as const, chat: async (r: { task: string }) => (tasks.push(r.task), { text: r.task === "guard" ? "ALLOWED\nelection observers" : "NOT_IN_SOURCES", provenance: { provider: "fallback" as const, model: "m", attribution: null, natlas: false } }) };
+    const service = new AnswerService(library, glossary, new ModelRouter([provider]), topics, { mergeGuardRestate: true });
+    await service.ask({ question: "Su wa za su iya sa ido a zabe?", language: "ha", detail: "simple", userId: "u" });
+    expect(tasks).toEqual(["guard", "compose"]);
+    tasks.length = 0;
+    await ask(service, "Who can observe an election?");
+    expect(tasks).toEqual(["guard", "compose"]);
   });
 });

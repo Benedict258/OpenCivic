@@ -9,7 +9,7 @@ import { expandQuery, type Glossary } from "./glossary.ts";
 import { fuse, type Embedder, type VectorIndex } from "./embeddings.ts";
 import type { SemanticTopics } from "./semantic.ts";
 import type { ContestedMatch } from "./contested.ts";
-import { GUARD_SYSTEM_PROMPT, parseGuardReply, ruleCheck } from "./guard.ts";
+import { GUARD_RESTATE_SYSTEM_PROMPT, GUARD_SYSTEM_PROMPT, parseGuardReply, parseGuardRestateReply, ruleCheck } from "./guard.ts";
 import { message } from "./messages.ts";
 import { detectPersonalData } from "./pii.ts";
 import { DEFAULT_RETRIEVAL, Bm25Index, findVersionConflict, retrieve, type ScoredPassage } from "./retrieval.ts";
@@ -57,7 +57,7 @@ export class AnswerService {
     glossary: Glossary,
     router: ModelRouter,
     contested: ContestedTopics | null = null,
-    options: { claimCheck?: boolean; claimCheckLanguages?: Language[]; translate?: boolean; claimJudge?: "natlas" | "fallback"; figureCheck?: boolean; requestLimitMs?: number; hybrid?: Hybrid; semantic?: SemanticTopics } = {},
+    options: { claimCheck?: boolean; claimCheckLanguages?: Language[]; translate?: boolean; claimJudge?: "natlas" | "fallback"; figureCheck?: boolean; requestLimitMs?: number; hybrid?: Hybrid; semantic?: SemanticTopics; mergeGuardRestate?: boolean } = {},
   ) {
     this.library = library;
     this.glossary = glossary;
@@ -72,6 +72,7 @@ export class AnswerService {
     this.requestLimitMs = options.requestLimitMs ?? 45_000;
     this.hybrid = options.hybrid ?? null;
     this.semantic = options.semantic ?? null;
+    this.mergeGuardRestate = options.mergeGuardRestate ?? false;
     for (const p of library.passages) {
       const key = `${p.documentId}|${p.section}`;
       this.sections.set(key, [...(this.sections.get(key) ?? []), p]);
@@ -82,6 +83,7 @@ export class AnswerService {
   private readonly requestLimitMs: number;
   private readonly hybrid: Hybrid | null;
   private readonly semantic: SemanticTopics | null;
+  private readonly mergeGuardRestate: boolean;
   private readonly sections = new Map<string, Passage[]>();
 
   /** Answers one question within the request limit. The limit only cuts waiting short; it changes no answer rule. */
@@ -125,14 +127,15 @@ export class AnswerService {
     }
 
     // 3b. Model-based guard, for what the rules miss.
-    const modelReason = await this.modelGuard(question, input);
+    const merged = this.mergeGuardRestate && language !== "en" ? await this.guardAndRestate(question, input) : null;
+    const modelReason = merged ? merged.reason : await this.modelGuard(question, input);
     if (modelReason) {
       return { ...base, status: "refused", reason: modelReason, text: message(language, modelReason), citations: [], provenance: NO_PROVENANCE, notices: [] };
     }
 
     // 4. Retrieval: original question + glossary expansions + English restatement (when a model is available).
     const { expansions, specificTermIds } = expandQuery(this.glossary, question);
-    const restated = language === "en" ? "" : await this.restate(question, input);
+    const restated = language === "en" ? "" : merged ? merged.query : await this.restate(question, input);
     // A non-English question is only searchable through an English bridge: a model restatement or a specific
     // glossary term. Generic words alone ("vote") would match almost anything, so they do not count.
     const bridged = language === "en" || restated.trim().length > 0 || specificTermIds.length > 0;
@@ -429,6 +432,20 @@ export class AnswerService {
       return parseGuardReply(reply.text);
     } catch {
       return null; // The rule-based guard already ran; an unavailable model must not block answers.
+    }
+  }
+
+  /** One call for both. If it fails, null: the two separate calls are tried as usual. */
+  private async guardAndRestate(question: string, input: AskInput) {
+    if (!this.router.hasModel) return null;
+    try {
+      const reply = await this.router.chat(
+        { task: "guard", system: GUARD_RESTATE_SYSTEM_PROMPT, user: question, language: input.language, userId: input.userId, maxTokens: 56 },
+        { skipNatlas: input.skipNatlas, budget: input.budget },
+      );
+      return parseGuardRestateReply(reply.text);
+    } catch {
+      return null;
     }
   }
 

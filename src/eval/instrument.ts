@@ -35,6 +35,7 @@ ModelRouter.prototype.chat = async function (this: ModelRouter, ...args: Paramet
   question.getStore()?.push(call);
   const reply = await realChat.apply(this, args);
   call.model = reply.provenance.model;
+  if (call.task === "relevance") appendFileSync(log.replace(/\.jsonl$/, "") + ".relevance.jsonl", JSON.stringify({ user: args[0].user, reply: reply.text.trim() }) + "\n");
   return reply;
 };
 
