@@ -6,10 +6,13 @@ import { checkTranslation, translateSystemPrompt } from "./translate.ts";
 import { checkFigures } from "./figures.ts";
 import type { ContestedTopics } from "./contested.ts";
 import { expandQuery, type Glossary } from "./glossary.ts";
+import { fuse, type Embedder, type VectorIndex } from "./embeddings.ts";
+import type { SemanticTopics } from "./semantic.ts";
+import type { ContestedMatch } from "./contested.ts";
 import { GUARD_SYSTEM_PROMPT, parseGuardReply, ruleCheck } from "./guard.ts";
 import { message } from "./messages.ts";
 import { detectPersonalData } from "./pii.ts";
-import { Bm25Index, findVersionConflict, retrieve, type ScoredPassage } from "./retrieval.ts";
+import { DEFAULT_RETRIEVAL, Bm25Index, findVersionConflict, retrieve, type ScoredPassage } from "./retrieval.ts";
 import { cleanText } from "./text.ts";
 import type { AskResult, Citation, Detail, Language, LibraryIndex, Passage, Provenance } from "./types.ts";
 
@@ -26,6 +29,11 @@ export interface AskInput {
 }
 
 const NO_PROVENANCE: Provenance = { provider: "none", model: null, attribution: null, natlas: false };
+
+export interface Hybrid {
+  embedder: Embedder;
+  index: VectorIndex;
+}
 
 export class AnswerService {
   readonly library: LibraryIndex;
@@ -49,7 +57,7 @@ export class AnswerService {
     glossary: Glossary,
     router: ModelRouter,
     contested: ContestedTopics | null = null,
-    options: { claimCheck?: boolean; claimCheckLanguages?: Language[]; translate?: boolean; claimJudge?: "natlas" | "fallback"; figureCheck?: boolean; requestLimitMs?: number } = {},
+    options: { claimCheck?: boolean; claimCheckLanguages?: Language[]; translate?: boolean; claimJudge?: "natlas" | "fallback"; figureCheck?: boolean; requestLimitMs?: number; hybrid?: Hybrid; semantic?: SemanticTopics } = {},
   ) {
     this.library = library;
     this.glossary = glossary;
@@ -62,6 +70,8 @@ export class AnswerService {
     this.claimJudgeFallback = options.claimJudge === "fallback";
     this.figureCheck = options.figureCheck ?? true;
     this.requestLimitMs = options.requestLimitMs ?? 45_000;
+    this.hybrid = options.hybrid ?? null;
+    this.semantic = options.semantic ?? null;
     for (const p of library.passages) {
       const key = `${p.documentId}|${p.section}`;
       this.sections.set(key, [...(this.sections.get(key) ?? []), p]);
@@ -70,6 +80,8 @@ export class AnswerService {
   }
 
   private readonly requestLimitMs: number;
+  private readonly hybrid: Hybrid | null;
+  private readonly semantic: SemanticTopics | null;
   private readonly sections = new Map<string, Passage[]>();
 
   /** Answers one question within the request limit. The limit only cuts waiting short; it changes no answer rule. */
@@ -98,7 +110,8 @@ export class AnswerService {
       return { ...base, status: "refused", reason: ruleReason, text: message(language, ruleReason), citations: [], provenance: NO_PROVENANCE, notices: [] };
     }
     // 3. Hand-curated contested and fixed topics: matched in code and answered with fixed text, before any model call.
-    const contested = this.contested?.match(question);
+    // Second stage, only when the keywords found nothing: similarity to example questions (SEMANTIC_ROUTING).
+    const contested = this.contested?.match(question) ?? (await this.semanticTopic(question));
     if (contested) {
       return {
         ...base,
@@ -125,7 +138,8 @@ export class AnswerService {
     const bridged = language === "en" || restated.trim().length > 0 || specificTermIds.length > 0;
     // Whole sections: a long section is stored in chunks, and a later chunk can rank first while the rule itself is in
     // an earlier one (found live: s.13's transfer steps were missed). The model and the user get the whole section.
-    const results = this.wholeSections(bridged ? retrieve(this.index, [question, ...expansions, restated]) : []);
+    const found = bridged ? retrieve(this.index, [question, ...expansions, restated]) : [];
+    const results = this.wholeSections(await this.withEmbeddings(found, question, restated));
     const sectionText = new Map(results.map((r) => [r.passage.id, r.passage]));
     const notices = this.languageNotices(language);
 
@@ -274,6 +288,24 @@ export class AnswerService {
       notices: [...providerNotices, ...extraNotices],
       ...(diagnostics.length ? { diagnostics } : {}),
     };
+  }
+
+  /** Hybrid search: embedding results fused with the keyword results. Never rescues an empty keyword search. */
+  private async withEmbeddings(found: ScoredPassage[], question: string, restated: string): Promise<ScoredPassage[]> {
+    if (!this.hybrid || found.length === 0) return found;
+    try {
+      const [query] = await this.hybrid.embedder.embed([restated || question], "query");
+      return fuse(found, this.hybrid.index.search(query!, DEFAULT_RETRIEVAL.limit * 2), DEFAULT_RETRIEVAL.limit);
+    } catch (err) {
+      console.error(`Embedding search unavailable: ${(err as Error).name}`);
+      return found;
+    }
+  }
+
+  private async semanticTopic(question: string): Promise<ContestedMatch | null> {
+    if (!this.semantic || !this.contested) return null;
+    const id = await this.semantic.match(question);
+    return id ? this.contested.byId(id) : null;
   }
 
   private async checkClaims(

@@ -79,6 +79,11 @@ export class ContestedTopics {
     return null;
   }
 
+  byId(id: string): ContestedMatch | null {
+    const topic = this.topics.find((t) => t.id === id);
+    return topic ? { topic, passages: this.resolve(topic) } : null;
+  }
+
   /** Checks a drafted answer: returns the contested topic it strays into, if any. */
   matchAnswer(answer: string, question = ""): ContestedMatch | null {
     const folded = fold(answer);

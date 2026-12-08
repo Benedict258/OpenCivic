@@ -53,6 +53,16 @@ const EnvSchema = z.object({
    * Pass it in the process environment for a test session; do not write it to .env or any file.
    */
   TUNNEL_ACCESS_TOKEN: z.union([z.literal(""), z.string().min(24, "TUNNEL_ACCESS_TOKEN must be at least 24 characters")]).default(""),
+  /**
+   * Keyword plus embedding search, and a second, embedding-based stage for fixed topics (docs/DECISIONS.md D-042).
+   * Both send the question text to Google, also when N-ATLaS is working. Off by default.
+   */
+  HYBRID_RETRIEVAL: z.enum(["on", "off"]).default("off"),
+  SEMANTIC_ROUTING: z.enum(["on", "off"]).default("off"),
+  SEMANTIC_THRESHOLD: z.coerce.number().min(0).max(1).default(0.9),
+  EMBEDDING_MODEL: z.string().default("gemini-embedding-001"),
+  EMBED_TIMEOUT_MS: z.coerce.number().int().positive().default(4_000),
+  EMBEDDINGS_PATH: z.string().default("sources/index/embeddings.json"),
   LIBRARY_PATH: z.string().default("sources/index/library.json"),
   GLOSSARY_PATH: z.string().default("data/glossary.json"),
   DATA_DIR: z.string().default("var"),

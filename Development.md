@@ -374,3 +374,7 @@ The team lead deployed the app on Render. Health and five questions replied; N-A
 ## 2026-12-08 · Lost-card fixed topic (D-041)
 
 Added the topic, tests in four languages and order-of-checks tests; regenerated the prompt list.
+
+## 2026-12-08 · B3 embeddings built, both features off (D-042)
+
+Hybrid search raised gold-set retrieval from 58 to 69 of 80; the semantic routing stage added nothing on a fresh held-out set. Added `npm run embed`, `eval:retrieval`, `eval:semantic` and an evaluation preload that counts model calls.

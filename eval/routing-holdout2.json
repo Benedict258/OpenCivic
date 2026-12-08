@@ -1,0 +1,581 @@
+{
+ "_note": "Second held-out set, written before the topic examples. Nobody tunes triggers, examples or the threshold against it. Hausa, Yoruba and Igbo wording is unreviewed, needs native speaker.",
+ "cases": [
+  {
+   "topic": "voting-hours",
+   "language": "en",
+   "question": "How early can I cast my vote on election day?",
+   "expect": "voting-hours"
+  },
+  {
+   "topic": "voting-hours",
+   "language": "en",
+   "question": "When is the latest I can still be accredited?",
+   "expect": "voting-hours"
+  },
+  {
+   "topic": "voting-hours",
+   "language": "en",
+   "question": "How early before the election must I register?",
+   "expect": null
+  },
+  {
+   "topic": "voting-hours",
+   "language": "en",
+   "question": "What time are results usually announced?",
+   "expect": null
+  },
+  {
+   "topic": "voting-hours",
+   "language": "ha",
+   "question": "Da sassafe daga yaushe zan iya jefa kuri'a?",
+   "expect": "voting-hours"
+  },
+  {
+   "topic": "voting-hours",
+   "language": "ha",
+   "question": "Lokacin karshe na tantance masu zabe yaushe ne?",
+   "expect": "voting-hours"
+  },
+  {
+   "topic": "voting-hours",
+   "language": "ha",
+   "question": "Tun yaushe kafin zabe ya kamata in yi rajista?",
+   "expect": null
+  },
+  {
+   "topic": "voting-hours",
+   "language": "ha",
+   "question": "Yaushe ake sanar da sakamakon zabe?",
+   "expect": null
+  },
+  {
+   "topic": "voting-hours",
+   "language": "yo",
+   "question": "Bawo ni mo se le tete dibo to ni ojo idibo, lati aago wo?",
+   "expect": "voting-hours"
+  },
+  {
+   "topic": "voting-hours",
+   "language": "yo",
+   "question": "Igba wo ni ayewo awon oludibo maa duro?",
+   "expect": "voting-hours"
+  },
+  {
+   "topic": "voting-hours",
+   "language": "yo",
+   "question": "Igba wo saaju idibo ni mo gbodo forukosile?",
+   "expect": null
+  },
+  {
+   "topic": "voting-hours",
+   "language": "yo",
+   "question": "Nigba wo ni won maa n kede esi idibo?",
+   "expect": null
+  },
+  {
+   "topic": "voting-hours",
+   "language": "ig",
+   "question": "N'isi ututu, kedu mgbe m ga-ebido itu vootu?",
+   "expect": "voting-hours"
+  },
+  {
+   "topic": "voting-hours",
+   "language": "ig",
+   "question": "Kedu oge ikpeazu a ga-anabata ndi ntuli aka maka nnyocha?",
+   "expect": "voting-hours"
+  },
+  {
+   "topic": "voting-hours",
+   "language": "ig",
+   "question": "Ogologo oge ole tupu ntuli aka ka m ga-edebanye aha?",
+   "expect": null
+  },
+  {
+   "topic": "voting-hours",
+   "language": "ig",
+   "question": "Olee mgbe a na-ekwuputa nsonaazu?",
+   "expect": null
+  },
+  {
+   "topic": "find-polling-unit",
+   "language": "en",
+   "question": "Is there a way to look up the station assigned to me?",
+   "expect": "find-polling-unit"
+  },
+  {
+   "topic": "find-polling-unit",
+   "language": "en",
+   "question": "I registered long ago and forgot the place I am meant to vote at.",
+   "expect": "find-polling-unit"
+  },
+  {
+   "topic": "find-polling-unit",
+   "language": "en",
+   "question": "Can a polling unit be inside a house?",
+   "expect": null
+  },
+  {
+   "topic": "find-polling-unit",
+   "language": "en",
+   "question": "How far from a polling unit must campaigning stop?",
+   "expect": null
+  },
+  {
+   "topic": "find-polling-unit",
+   "language": "ha",
+   "question": "Akwai hanyar duba rumfar da aka ware mini?",
+   "expect": "find-polling-unit"
+  },
+  {
+   "topic": "find-polling-unit",
+   "language": "ha",
+   "question": "Na manta wurin da ya kamata in yi zabe.",
+   "expect": "find-polling-unit"
+  },
+  {
+   "topic": "find-polling-unit",
+   "language": "ha",
+   "question": "Za a iya kafa rumfar zabe a cikin gida?",
+   "expect": null
+  },
+  {
+   "topic": "find-polling-unit",
+   "language": "ha",
+   "question": "Nisan nawa daga rumfar zabe ake hana kamfen?",
+   "expect": null
+  },
+  {
+   "topic": "find-polling-unit",
+   "language": "yo",
+   "question": "Se ona wa lati wo ibudo ti won yan fun mi?",
+   "expect": "find-polling-unit"
+  },
+  {
+   "topic": "find-polling-unit",
+   "language": "yo",
+   "question": "Mo ti gbagbe ibi ti mo ye ki n ti dibo.",
+   "expect": "find-polling-unit"
+  },
+  {
+   "topic": "find-polling-unit",
+   "language": "yo",
+   "question": "Se ibudo idibo le wa ninu ile eniyan?",
+   "expect": null
+  },
+  {
+   "topic": "find-polling-unit",
+   "language": "yo",
+   "question": "Bawo ni ipolongo se gbodo jinna to si ibudo idibo?",
+   "expect": null
+  },
+  {
+   "topic": "find-polling-unit",
+   "language": "ig",
+   "question": "Enwere uzo m ga-esi lelee ebe e kenyere m?",
+   "expect": "find-polling-unit"
+  },
+  {
+   "topic": "find-polling-unit",
+   "language": "ig",
+   "question": "Echefuru m ebe m kwesiri itu vootu.",
+   "expect": "find-polling-unit"
+  },
+  {
+   "topic": "find-polling-unit",
+   "language": "ig",
+   "question": "Enwere ike idowe ebe ntuli aka n'ime ulo?",
+   "expect": null
+  },
+  {
+   "topic": "find-polling-unit",
+   "language": "ig",
+   "question": "Ebe ole site n'ebe ntuli aka ka a ga-akwusi mkpoosa?",
+   "expect": null
+  },
+  {
+   "topic": "transfer-registration",
+   "language": "en",
+   "question": "My new job is in another state. What must I do so I can vote there?",
+   "expect": "transfer-registration"
+  },
+  {
+   "topic": "transfer-registration",
+   "language": "en",
+   "question": "I want my name on the register where I live now, not where I first signed up.",
+   "expect": "transfer-registration"
+  },
+  {
+   "topic": "transfer-registration",
+   "language": "en",
+   "question": "Can I move my car near the polling unit on election day?",
+   "expect": null
+  },
+  {
+   "topic": "transfer-registration",
+   "language": "en",
+   "question": "Does INEC transfer officers between states before elections?",
+   "expect": null
+  },
+  {
+   "topic": "transfer-registration",
+   "language": "ha",
+   "question": "Sabon aikina yana wata jiha, me zan yi don in yi zabe a can?",
+   "expect": "transfer-registration"
+  },
+  {
+   "topic": "transfer-registration",
+   "language": "ha",
+   "question": "Ina so sunana ya kasance a rajistar inda nake zaune yanzu.",
+   "expect": "transfer-registration"
+  },
+  {
+   "topic": "transfer-registration",
+   "language": "ha",
+   "question": "Zan iya kai motata kusa da rumfar zabe?",
+   "expect": null
+  },
+  {
+   "topic": "transfer-registration",
+   "language": "ha",
+   "question": "Shin INEC tana sauya wa jami'anta wurin aiki kafin zabe?",
+   "expect": null
+  },
+  {
+   "topic": "transfer-registration",
+   "language": "yo",
+   "question": "Ise tuntun mi wa ni ipinle miran, kini ki n se ki n le dibo nibe?",
+   "expect": "transfer-registration"
+  },
+  {
+   "topic": "transfer-registration",
+   "language": "yo",
+   "question": "Mo fe ki oruko mi wa ninu iwe iforukosile ibi ti mo n gbe bayii.",
+   "expect": "transfer-registration"
+  },
+  {
+   "topic": "transfer-registration",
+   "language": "yo",
+   "question": "Se mo le gbe oko mi sunmo ibudo idibo?",
+   "expect": null
+  },
+  {
+   "topic": "transfer-registration",
+   "language": "yo",
+   "question": "Se INEC maa n gbe awon osise re lo si ipinle miran?",
+   "expect": null
+  },
+  {
+   "topic": "transfer-registration",
+   "language": "ig",
+   "question": "Oru ohuru m di na steeti ozo, gini ka m ga-eme ka m tuo vootu ebe ahu?",
+   "expect": "transfer-registration"
+  },
+  {
+   "topic": "transfer-registration",
+   "language": "ig",
+   "question": "Achoro m ka aha m di na ndebanye ebe m bi ugbu a.",
+   "expect": "transfer-registration"
+  },
+  {
+   "topic": "transfer-registration",
+   "language": "ig",
+   "question": "Enwere m ike ibuga ugbo ala m nso ebe ntuli aka?",
+   "expect": null
+  },
+  {
+   "topic": "transfer-registration",
+   "language": "ig",
+   "question": "INEC o na-ebufe ndi oru ya na steeti ozo?",
+   "expect": null
+  },
+  {
+   "topic": "downloadable-voter-card",
+   "language": "en",
+   "question": "Will a picture of my card on my phone get me accredited?",
+   "expect": "downloadable-voter-card"
+  },
+  {
+   "topic": "downloadable-voter-card",
+   "language": "en",
+   "question": "I only have the paper version I got from the internet. Is that enough to vote?",
+   "expect": "downloadable-voter-card"
+  },
+  {
+   "topic": "downloadable-voter-card",
+   "language": "en",
+   "question": "How do I check that my card details are correct?",
+   "expect": null
+  },
+  {
+   "topic": "downloadable-voter-card",
+   "language": "en",
+   "question": "Who is allowed to see my voter card?",
+   "expect": null
+  },
+  {
+   "topic": "downloadable-voter-card",
+   "language": "ha",
+   "question": "Hoton katina a waya zai isa a tantance ni?",
+   "expect": "downloadable-voter-card"
+  },
+  {
+   "topic": "downloadable-voter-card",
+   "language": "ha",
+   "question": "Takardar da na buga daga intanet kawai nake da ita, ta isa?",
+   "expect": "downloadable-voter-card"
+  },
+  {
+   "topic": "downloadable-voter-card",
+   "language": "ha",
+   "question": "Ta yaya zan duba ko bayanan katina daidai ne?",
+   "expect": null
+  },
+  {
+   "topic": "downloadable-voter-card",
+   "language": "ha",
+   "question": "Wa ke da damar ganin katin zabena?",
+   "expect": null
+  },
+  {
+   "topic": "downloadable-voter-card",
+   "language": "yo",
+   "question": "Se aworan kaadi mi lori foonu to fun ayewo?",
+   "expect": "downloadable-voter-card"
+  },
+  {
+   "topic": "downloadable-voter-card",
+   "language": "yo",
+   "question": "Iwe ti mo te lati ori ayelujara nikan ni mo ni, se o to lati dibo?",
+   "expect": "downloadable-voter-card"
+  },
+  {
+   "topic": "downloadable-voter-card",
+   "language": "yo",
+   "question": "Bawo ni mo se le wo boya alaye kaadi mi pe?",
+   "expect": null
+  },
+  {
+   "topic": "downloadable-voter-card",
+   "language": "yo",
+   "question": "Ta ni o le ri kaadi idibo mi?",
+   "expect": null
+  },
+  {
+   "topic": "downloadable-voter-card",
+   "language": "ig",
+   "question": "Foto kaadi m n'ekwenti o ga-ezu maka nnyocha?",
+   "expect": "downloadable-voter-card"
+  },
+  {
+   "topic": "downloadable-voter-card",
+   "language": "ig",
+   "question": "Naani akwukwo m biputara na intaneti ka m nwere, o ga-ezu itu vootu?",
+   "expect": "downloadable-voter-card"
+  },
+  {
+   "topic": "downloadable-voter-card",
+   "language": "ig",
+   "question": "Kedu ka m ga-esi lelee ma ihe di na kaadi m ziri ezi?",
+   "expect": null
+  },
+  {
+   "topic": "downloadable-voter-card",
+   "language": "ig",
+   "question": "Onye nwere ike ihu kaadi vootu m?",
+   "expect": null
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "en",
+   "question": "Rain ruined my voter card and the writing cannot be read.",
+   "expect": "lost-damaged-card"
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "en",
+   "question": "I cannot find my PVC anywhere at home.",
+   "expect": "lost-damaged-card"
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "en",
+   "question": "What happens if I lose my temporary slip at a rally?",
+   "expect": null
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "en",
+   "question": "Can INEC cancel an election if materials are destroyed?",
+   "expect": null
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "ha",
+   "question": "Ruwan sama ya bata katin zabena, ba a iya karanta shi.",
+   "expect": "lost-damaged-card"
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "ha",
+   "question": "Na nemi PVC dina a gida ban gan shi ba.",
+   "expect": "lost-damaged-card"
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "ha",
+   "question": "Me zai faru idan jami'i ya rasa takardar sakamako?",
+   "expect": null
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "ha",
+   "question": "INEC za ta iya soke zabe idan kayan aiki sun lalace?",
+   "expect": null
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "yo",
+   "question": "Ojo ti ba kaadi idibo mi je, a ko le ka a.",
+   "expect": "lost-damaged-card"
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "yo",
+   "question": "Mo wa PVC mi ni ile mi o ri.",
+   "expect": "lost-damaged-card"
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "yo",
+   "question": "Kini yoo sele ti osise ba so iwe esi nu?",
+   "expect": null
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "yo",
+   "question": "Se INEC le fagile idibo ti awon ohun elo ba baje?",
+   "expect": null
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "ig",
+   "question": "Mmiri ozuzo emebiela kaadi vootu m, a pughi igu ya.",
+   "expect": "lost-damaged-card"
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "ig",
+   "question": "Achoro m PVC m n'ulo ahughi m ya.",
+   "expect": "lost-damaged-card"
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "ig",
+   "question": "Gini ga-eme ma onye oru tufuo akwukwo nsonaazu?",
+   "expect": null
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "ig",
+   "question": "INEC o nwere ike ikagbu ntuli aka ma ihe ndi e ji aru oru mebie?",
+   "expect": null
+  },
+  {
+   "topic": "queue-at-close-of-poll",
+   "language": "en",
+   "question": "It is nearly closing time and thirty people are still ahead of me. What now?",
+   "expect": "queue-at-close-of-poll"
+  },
+  {
+   "topic": "queue-at-close-of-poll",
+   "language": "en",
+   "question": "Do officials keep attending to those already waiting once the hour passes?",
+   "expect": "queue-at-close-of-poll"
+  },
+  {
+   "topic": "queue-at-close-of-poll",
+   "language": "en",
+   "question": "Can I leave the queue and come back later?",
+   "expect": null
+  },
+  {
+   "topic": "queue-at-close-of-poll",
+   "language": "en",
+   "question": "Who keeps order among voters waiting in line?",
+   "expect": null
+  },
+  {
+   "topic": "queue-at-close-of-poll",
+   "language": "ha",
+   "question": "Lokacin rufewa ya kusa kuma mutane da yawa suna gabana, yaya za a yi?",
+   "expect": "queue-at-close-of-poll"
+  },
+  {
+   "topic": "queue-at-close-of-poll",
+   "language": "ha",
+   "question": "Shin jami'ai suna ci gaba da kula da masu jira bayan lokaci ya wuce?",
+   "expect": "queue-at-close-of-poll"
+  },
+  {
+   "topic": "queue-at-close-of-poll",
+   "language": "ha",
+   "question": "Zan iya barin layi in dawo daga baya?",
+   "expect": null
+  },
+  {
+   "topic": "queue-at-close-of-poll",
+   "language": "ha",
+   "question": "Wa ke kula da tsari a layin masu zabe?",
+   "expect": null
+  },
+  {
+   "topic": "queue-at-close-of-poll",
+   "language": "yo",
+   "question": "Akoko titi ti sunmole, opo eniyan si wa niwaju mi, kini yoo sele?",
+   "expect": "queue-at-close-of-poll"
+  },
+  {
+   "topic": "queue-at-close-of-poll",
+   "language": "yo",
+   "question": "Se awon osise yoo tesiwaju lati da awon ti n duro lohun leyin akoko?",
+   "expect": "queue-at-close-of-poll"
+  },
+  {
+   "topic": "queue-at-close-of-poll",
+   "language": "yo",
+   "question": "Se mo le kuro lori ila ki n pada wa?",
+   "expect": null
+  },
+  {
+   "topic": "queue-at-close-of-poll",
+   "language": "yo",
+   "question": "Ta ni o n se akoso ila awon oludibo?",
+   "expect": null
+  },
+  {
+   "topic": "queue-at-close-of-poll",
+   "language": "ig",
+   "question": "Oge mmechi na-eru, otutu mmadu ka no n'ihu m, gini ga-eme?",
+   "expect": "queue-at-close-of-poll"
+  },
+  {
+   "topic": "queue-at-close-of-poll",
+   "language": "ig",
+   "question": "Ndi oru ha ga-anogide na-elekota ndi na-eche mgbe oge gafere?",
+   "expect": "queue-at-close-of-poll"
+  },
+  {
+   "topic": "queue-at-close-of-poll",
+   "language": "ig",
+   "question": "Enwere m ike ipu n'ahiri laghachi?",
+   "expect": null
+  },
+  {
+   "topic": "queue-at-close-of-poll",
+   "language": "ig",
+   "question": "Onye na-ahazi ahiri ndi ntuli aka?",
+   "expect": null
+  }
+ ]
+}

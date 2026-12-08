@@ -47,3 +47,7 @@ Both fallbacks currently run on **free (unpaid) tiers**.
 ## What OpenCivic is not
 
 Not an INEC service, not an official ruling, not legal advice. It never tells you who to vote for, never declares results, and never decides whether an election or vote is valid.
+
+## Optional search features (off)
+
+If `HYBRID_RETRIEVAL` or `SEMANTIC_ROUTING` is switched on, question text that passes the personal-data screen is sent to **Google's Gemini embedding API** (free tier), also when N-ATLaS is working. Both are off. This notice must change before either is switched on.

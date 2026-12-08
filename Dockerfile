@@ -29,9 +29,10 @@ ENV TUNNEL_ACCESS_TOKEN=
 COPY --from=deps /app/node_modules ./node_modules
 COPY package.json ./
 COPY src ./src
-COPY data/contested.json data/glossary.json data/review-status.json ./data/
+COPY data/contested.json data/glossary.json data/review-status.json data/topic-examples.json ./data/
 COPY sources/manifest.json ./sources/manifest.json
 COPY sources/index/library.json ./sources/index/library.json
+COPY sources/index/embeddings.json ./sources/index/embeddings.json
 COPY --from=web /app/dist/web ./dist/web
 # var/ holds the licence-cap counter (hashed IDs, counts) and consented problem reports: keep it on a volume.
 RUN mkdir -p /app/var && chown node:node /app/var

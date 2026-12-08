@@ -345,3 +345,20 @@ Reliability only; no answer rule changed.
 - New fixed topic `lost-damaged-card`: restates Electoral Act 2026 s.18(1)-(3), and on voting with a downloaded copy s.47(1) and Guidelines pages 8, 10 and 11. No steps or documents beyond these. Hausa, Yoruba and Igbo: unreviewed, needs native speaker.
 - Order of checks, now tested: personal-data screen, then rule-based guards, then fixed topics, then the model guard. Only the model guard is skipped for a matched topic.
 - Gold case FAQ-004 now accepts the fixed response.
+
+## D-042 · Embeddings: hybrid search and a semantic routing stage (both OFF)
+
+**Built.** Passage embeddings (`gemini-embedding-001`, 768 dimensions) in a flat file tied to the library version (`npm run embed`); reciprocal rank fusion with BM25; keyword search alone if the embedding call fails or times out (4 s). A second routing stage compares a question with example questions per fixed topic (`data/topic-examples.json`).
+
+**Retrieval, gold set** (`npm run eval:retrieval`; a correct section among the top 4):
+
+| | all | en | ha | yo | ig | correct section first (all) |
+|---|---|---|---|---|---|---|
+| Keywords | 58/80 | 17/20 | 14/20 | 13/20 | 14/20 | 51/80 |
+| Hybrid | 69/80 | 19/20 | 17/20 | 17/20 | 16/20 | 50/80 |
+
+Caveats: the gold set is our own, unreviewed, and the same questions have been used while building; non-English questions were measured without the English restatement that production adds, so the real gain is probably smaller. The full answer evaluation with hybrid on has **not** been run.
+
+**Semantic routing** (`npm run eval:semantic`; threshold 0.872 chosen on the tuning set; 96 fresh held-out questions): misses 46/48 and false positives 1/48 both with and without the stage. **No benefit at that threshold.** The held-out set also shows how weak keyword triggers are on new wording. It was not used to lower the threshold.
+
+**Decision.** `SEMANTIC_ROUTING=off` (no benefit). `HYBRID_RETRIEVAL=off` until the team lead decides: switching it on sends every question that reaches retrieval to Google for embedding, also when N-ATLaS is working, and the privacy text would have to say so.

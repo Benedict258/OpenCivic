@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadConfig } from "../config.ts";
 import { ContestedTopics } from "../core/contested.ts";
+import { embeddingFeatures } from "../core/embedding-setup.ts";
 import { loadGlossary } from "../core/glossary.ts";
 import { AnswerService } from "../core/pipeline.ts";
 import type { LibraryIndex } from "../core/types.ts";
@@ -31,6 +32,7 @@ const glossary = loadGlossary(config.GLOSSARY_PATH);
 const app = await buildApp({
   answers: new AnswerService(library, glossary, router, ContestedTopics.load("data/contested.json", glossary, library), {
     claimCheck: config.CLAIM_CHECK !== "off",
+    ...embeddingFeatures(config, library),
   figureCheck: config.FIGURE_CHECK !== "off",
   requestLimitMs: config.REQUEST_LIMIT_MS,
     ...(config.CLAIM_CHECK === "en" ? { claimCheckLanguages: ["en" as const] } : {}),
