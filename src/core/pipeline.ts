@@ -60,7 +60,7 @@ export class AnswerService {
     glossary: Glossary,
     router: ModelRouter,
     contested: ContestedTopics | null = null,
-    options: { claimCheck?: boolean; claimCheckLanguages?: Language[]; translate?: boolean; claimJudge?: "natlas" | "fallback"; figureCheck?: boolean; requestLimitMs?: number; hybrid?: Hybrid; semantic?: SemanticTopics; mergeGuardRestate?: boolean; answerChecks?: boolean } = {},
+    options: { claimCheck?: boolean; claimCheckLanguages?: Language[]; translate?: boolean; claimJudge?: "natlas" | "fallback"; figureCheck?: boolean; requestLimitMs?: number; hybrid?: Hybrid; semantic?: SemanticTopics; mergeGuardRestate?: boolean; answerChecks?: boolean; answerChecksExtra?: boolean } = {},
   ) {
     this.library = library;
     this.glossary = glossary;
@@ -77,6 +77,7 @@ export class AnswerService {
     this.semantic = options.semantic ?? null;
     this.mergeGuardRestate = options.mergeGuardRestate ?? false;
     this.answerChecks = options.answerChecks ?? true;
+    this.answerChecksExtra = options.answerChecksExtra ?? false;
     for (const p of library.passages) {
       const key = `${p.documentId}|${p.section}`;
       this.sections.set(key, [...(this.sections.get(key) ?? []), p]);
@@ -89,6 +90,7 @@ export class AnswerService {
   private readonly semantic: SemanticTopics | null;
   private readonly mergeGuardRestate: boolean;
   private readonly answerChecks: boolean;
+  private readonly answerChecksExtra: boolean;
   private readonly sections = new Map<string, Passage[]>();
 
   /** Answers one question within the request limit. The limit only cuts waiting short; it changes no answer rule. */
@@ -210,6 +212,7 @@ export class AnswerService {
         draft.displayText.replace(/[[d, ]+]/g, " "),
         passages.filter((q) => cited.has(q.passageId)).map((q) => q.text).join(" "),
         [question, restated].join(" "),
+        this.answerChecksExtra,
       );
       if (!finding) return null;
       const fixed = finding.topic ? this.contested?.byId(finding.topic) : null;

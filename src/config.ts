@@ -78,6 +78,8 @@ const EnvSchema = z.object({
   LITE_API: z.enum(["on", "off"]).default("off"),
   /** /api/status and /api/about (D-050). */
   STATUS_API: z.enum(["on", "off"]).default("off"),
+  /** Proposed Yoruba and Igbo patterns and the registration check (D-051). Unreviewed. */
+  ANSWER_CHECKS_EXTRA: z.enum(["on", "off"]).default("off"),
   LIBRARY_PATH: z.string().default("sources/index/library.json"),
   GLOSSARY_PATH: z.string().default("data/glossary.json"),
   DATA_DIR: z.string().default("var"),

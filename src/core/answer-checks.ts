@@ -9,7 +9,7 @@ import { fold } from "./text.ts";
  * official passages are shown instead.
  */
 export interface AnswerFinding {
-  check: "polling_unit_lookup" | "transfer_documents" | "voting_hours" | "unsupported_place";
+  check: "polling_unit_lookup" | "transfer_documents" | "voting_hours" | "unsupported_place" | "registration_check";
   topic: string | null;
   detail: string;
 }
@@ -37,10 +37,29 @@ const PLACES: Array<{ name: string; answer: RegExp; source: RegExp }> = [
   { name: "phone or message line", answer: /\b(hotline|helpline|call (cent(re|er)|inec)|sms|text message|toll[- ]free)\b/, source: /\b(hotline|helpline|sms|text message|call cent)\b/ },
 ];
 
-export function checkAnswer(answer: string, citedText: string, question: string): AnswerFinding | null {
+/**
+ * Proposed additions (ANSWER_CHECKS_EXTRA, off). Yoruba and Igbo wording is unreviewed, needs native speaker.
+ */
+const EXTRA_PLACES: Array<{ name: string; answer: RegExp; source: RegExp }> = [
+  // "ile ise" is any workplace in Yoruba, so only with elections or INEC. Igbo "ulo oru" also names the Commission
+  // itself, so only when the user is told to go there.
+  { name: "office", answer: /\b(ile[- ]ise (idibo|inec)|(gaa|gakwuru)( na| n')? ?(ulo oru|ofiisi))/, source: PLACES[1]!.source },
+  { name: "website", answer: /(ayelujara|oju[- ]opo|weebu|webusaiti|\bntaneti)/, source: PLACES[2]!.source },
+];
+
+const CHECKING_REGISTRATION = /((check|know|confirm|find out)\w*.{0,30}regist|am i (already )?registered|duba.{0,25}rajista|ko na yi rajista|boya.{0,25}(forukosile|fukosile)|(mara|ma) m edebanyela)/;
+/** Ways of checking that section 19 does not give (it gives the registration area and the website). */
+const NOT_A_WAY_TO_CHECK = /\b(polling (units?|stations?)|(election|electoral|inec) (office|officials?)|bvas|accredit\w*|ask (someone|staff|an? official)|ibudo idibo|ile[- ]ise idibo|ebe (ntuli aka|a na-atu)|rumfar zabe|ofishin zabe)\b/;
+
+export function checkAnswer(answer: string, citedText: string, question: string, extra = false): AnswerFinding | null {
   const text = fold(answer);
   const cited = fold(citedText);
   const parts = sentences(text);
+
+  if (extra && CHECKING_REGISTRATION.test(fold(question))) {
+    const claim = parts.find((s) => NOT_A_WAY_TO_CHECK.test(s) && !DENIES.test(s));
+    if (claim) return { check: "registration_check", topic: null, detail: claim };
+  }
 
   // The fixed polling-unit text only fits a question about a polling unit, not e.g. "am I registered?".
   if (POLLING_UNIT.test(fold(question)) && POLLING_UNIT.test(text) && LOOK_UP.test(text)) {
@@ -62,7 +81,7 @@ export function checkAnswer(answer: string, citedText: string, question: string)
     }
   }
 
-  for (const place of PLACES) {
+  for (const place of extra ? [...PLACES, ...EXTRA_PLACES] : PLACES) {
     const claim = parts.find((s) => place.answer.test(s) && !DENIES.test(s));
     if (claim && !place.source.test(cited)) return { check: "unsupported_place", topic: null, detail: `${place.name}: ${claim}` };
   }

@@ -423,3 +423,11 @@ A cacheable bundle of fixed answers and a text-only ask. The interface does not 
 ## D-050 · Status and about endpoints (`STATUS_API`, off)
 
 Reachability by list or key requests only, cached. Facts are read from repository files.
+
+## D-051 · Proposed Yoruba and Igbo patterns and a registration check (`ANSWER_CHECKS_EXTRA`, off)
+
+**Why no Yoruba answer was flagged:** both reasons. The first patterns are thin outside English (Yoruba had one way each to say website and office, and "lori ayelujara" slipped past because "ori" had to start a word; Igbo had no office wording; no language but English had phone lines). Other wrong Yoruba answers are garbled or off topic, which no claim pattern catches.
+
+**Proposed** (unreviewed, needs native speaker): wider Yoruba and Igbo website and office wording, and a check for "am I registered?" answers that send people to a polling unit, election office or BVAS (section 19 gives the registration area and the website).
+
+**Replay** (`node src/eval/replay-answer-checks.ts --extra`), additional answers changed: English 5, Hausa 0, Yoruba 2, Igbo 3. On our reading 8 are wrong; 2 are mostly supported with a website mention that their cited section does not contain (one Yoruba, one Igbo). The patterns were written after reading these answers, so the figures say nothing about unseen text. Off until the wording is reviewed and the team lead decides.

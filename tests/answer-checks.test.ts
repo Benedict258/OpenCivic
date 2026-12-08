@@ -34,6 +34,23 @@ describe("answer checks", () => {
   });
 });
 
+describe("proposed extra patterns (off by default; wording unreviewed, needs native speaker)", () => {
+  const extra = (answer: string, question = "Where is information?", cited = "") => checkAnswer(answer, cited, question, true)?.check ?? null;
+  it("catches Yoruba and Igbo website claims the first patterns miss", () => {
+    const yo = "O le ṣayẹwo eyi lori ayelujara lori oju opo wẹẹbu INEC.";
+    expect(checkAnswer(yo, "", "?")).toBeNull();
+    expect(extra(yo)).toBe("unsupported_place");
+    expect(extra("Gaa na weebụsaịtị INEC.")).toBe("unsupported_place");
+    expect(extra(yo, "?", "published on its official website")).toBeNull();
+  });
+  it("catches wrong ways of checking registration only for that question", () => {
+    const wrong = "Find your local election office or polling station.";
+    expect(extra(wrong, "How do I check if I am registered to vote?")).toBe("registration_check");
+    expect(extra("The documents do not explain how to use a polling station for this.", "Am I registered?")).toBeNull();
+    expect(extra("The Presiding Officer is at the polling unit.", "Who runs a polling unit?")).toBeNull();
+  });
+});
+
 describe("answer checks in the pipeline", () => {
   const model = (answer: string) =>
     new ModelRouter([{ name: "fallback", chat: async (r: { task: string }) => ({ text: r.task === "guard" ? "ALLOWED" : r.task === "relevance" ? "YES" : answer, provenance: { provider: "fallback", model: "m", attribution: null, natlas: false } }) }]);

@@ -20,7 +20,9 @@ for (const file of readdirSync("var/eval").filter((f) => f.endsWith(".json"))) {
     seen.add(row.answerText);
     const total = (totals[row.language] ??= { answered: 0, changed: 0 });
     total.answered++;
-    const finding = checkAnswer(row.answerText.replace(/\[[\d, ]+\]/g, " "), row.sections.map((s) => textOf.get(s) ?? "").join(" "), row.question);
+    const check = (extra: boolean) => checkAnswer(row.answerText!.replace(/\[[\d, ]+\]/g, " "), row.sections.map((s) => textOf.get(s) ?? "").join(" "), row.question, extra);
+    const proposed = process.argv.includes("--extra");
+    const finding = proposed ? (check(false) ? null : check(true)) : check(false);
     if (!finding) continue;
     total.changed++;
     console.log(`\n--- ${row.language} ${row.faqId ?? ""} ${finding.check} -> ${finding.topic ?? "passages"} [${row.sections.join(", ")}]`);
