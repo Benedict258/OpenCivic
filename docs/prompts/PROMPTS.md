@@ -323,6 +323,52 @@ Akwụkwọ gọọmentị na-ekwu ihe dị iche iche gbasara iji mbipụta kaad
 Anyị enweghị ike ịgwa gị nke metụtara gị. Biko jụọ INEC tupu ụbọchị ntuli aka: inecnigeria.org ma ọ bụ ụlọ ọrụ INEC dị gị nso.
 ```
 
+#### `lost-damaged-card` (A lost or damaged voter card (s.18))
+
+**English**
+```text
+Section 18 of the Electoral Act 2026 covers a voter's card that is lost, destroyed, defaced, torn or otherwise damaged.
+• Not less than 90 days before polling day, the owner applies in person to the electoral officer, or another officer authorised for that purpose by the Resident Electoral Commissioner, stating the circumstances (section 18(1)).
+• No replacement card is issued less than 90 days before polling day (section 18(2)).
+• If the officer is satisfied about the circumstances, he or she issues another copy of the original card marked "REPLACEMENT", showing the date of issue (section 18(3)).
+• Section 18(1) also says that nothing in that section stops the owner from printing a downloadable copy.
+• On voting with a downloaded copy the documents differ. Electoral Act 2026, section 47(1): a voter provides a permanent voter's card. INEC Regulations and Guidelines 2026, pages 8, 10 and 11: a voter presents a valid PVC or a downloadable copy.
+The section does not mention theft by name. Please confirm with INEC: inecnigeria.org or your local INEC office.
+```
+
+**Hausa**
+```text
+Sashe na 18 na Dokar Zaɓe ta 2026 ya shafi katin zaɓe da ya ɓace, ya lalace, ya yage ko ya gurɓace.
+• Aƙalla kwana 90 kafin ranar zaɓe, mai katin zai je da kansa wurin jami'in zaɓe, ko wani jami'i da Kwamishinan Zaɓe na Jiha (Resident Electoral Commissioner) ya ba izini, ya bayyana yadda abin ya faru (sashe na 18(1)).
+• Ba a ba da katin maye gurbi idan saura ƙasa da kwana 90 kafin ranar zaɓe (sashe na 18(2)).
+• Idan jami'in ya gamsu da bayanin, zai ba da wani kwafin ainihin katin da aka rubuta "REPLACEMENT" a kai, tare da ranar da aka bayar (sashe na 18(3)).
+• Sashe na 18(1) ya kuma ce babu abin da ke cikin sashen da ke hana mai katin buga kwafin da aka sauke.
+• Kan yin zaɓe da kwafin da aka sauke, takardun sun bambanta. Dokar Zaɓe ta 2026, sashe na 47(1): mai zaɓe zai bayar da katin zaɓe na dindindin. Ƙa'idoji da Jagororin INEC na 2026, shafuka 8, 10 da 11: mai zaɓe zai gabatar da ingantaccen PVC ko kwafin da aka sauke.
+Sashen bai ambaci sata da sunanta ba. Don Allah ka tabbatar da INEC: inecnigeria.org ko ofishin INEC na yankinka.
+```
+
+**Yoruba**
+```text
+Abala 18 ti Òfin Ìdìbò 2026 kan káàdì olùdìbò tí ó sọnù, tí ó run, tí ó bàjẹ́ tàbí tí ó ya.
+• Ó kéré tán ọjọ́ 90 ṣáájú ọjọ́ ìdìbò, ẹni tí ó ni káàdì náà yóò lọ fúnra rẹ̀ sọ́dọ̀ òṣìṣẹ́ ìdìbò, tàbí òṣìṣẹ́ mìíràn tí Kọmíṣọ́nà Ìdìbò Ìpínlẹ̀ (Resident Electoral Commissioner) fún láṣẹ, yóò sì ṣàlàyé bí ó ṣe ṣẹlẹ̀ (abala 18(1)).
+• A kì í fúnni ní káàdì ìrọ́pò nígbà tí ó bá ku ọjọ́ tí kò tó 90 sí ọjọ́ ìdìbò (abala 18(2)).
+• Bí òṣìṣẹ́ náà bá ní ìtẹ́lọ́rùn, yóò fúnni ní ẹ̀dà mìíràn ti káàdì àtilẹ̀wá pẹ̀lú ọ̀rọ̀ "REPLACEMENT" lórí rẹ̀ àti ọjọ́ tí a fi fúnni (abala 18(3)).
+• Abala 18(1) tún sọ pé kò sí ohunkóhun nínú abala náà tí ó dí ẹni tí ó ni káàdì lọ́wọ́ láti tẹ ẹ̀dà tí a gbà sílẹ̀.
+• Lórí fífi ẹ̀dà tí a gbà sílẹ̀ dìbò, àwọn ìwé náà yàtọ̀. Òfin Ìdìbò 2026, abala 47(1): olùdìbò yóò pèsè káàdì ìdìbò alálòpẹ́. Àwọn Ìlànà àti Ìtọ́sọ́nà INEC 2026, ojú ìwé 8, 10 àti 11: olùdìbò yóò fi PVC tí ó wúlò tàbí ẹ̀dà tí a gbà sílẹ̀ hàn.
+Abala náà kò dárúkọ olè jíjà. Jọ̀wọ́ jẹ́rìísí pẹ̀lú INEC: inecnigeria.org tàbí ọ́fíìsì INEC àdúgbò rẹ.
+```
+
+**Igbo**
+```text
+Nkebi 18 nke Iwu Ntuli Aka 2026 gbasara kaadị vootu furu efu, mebiri emebi ma ọ bụ dọkara adọka.
+• Ọ dịkarịa ala ụbọchị 90 tupu ụbọchị ntuli aka, onye nwe kaadị ahụ ga-eji aka ya gakwuru onye ọrụ ntuli aka, ma ọ bụ onye ọrụ ọzọ Kọmishọna Ntuli Aka Steeti (Resident Electoral Commissioner) nyere ikike, kọwaa otu o si mee (nkebi 18(1)).
+• A naghị enye kaadị nnọchi mgbe ọ fọrọ ihe na-erughị ụbọchị 90 ka ụbọchị ntuli aka ruo (nkebi 18(2)).
+• Ọ bụrụ na nkọwa ahụ ju onye ọrụ ahụ afọ, ọ ga-enye otu mbipụta ọzọ nke kaadị mbụ e dere "REPLACEMENT" na ya, na-egosi ụbọchị e nyere ya (nkebi 18(3)).
+• Nkebi 18(1) kwukwara na ọ dịghị ihe dị na nkebi ahụ na-egbochi onye nwe kaadị ibipụta mbipụta a budatara.
+• Banyere iji mbipụta a budatara tuo vootu, akwụkwọ ndị ahụ dị iche. Iwu Ntuli Aka 2026, nkebi 47(1): onye ga-atụ vootu ga-eweta kaadị vootu na-adịgide adịgide. Ụkpụrụ na Ntụziaka INEC 2026, peeji nke 8, 10 na 11: onye ga-atụ vootu ga-egosi PVC dị irè ma ọ bụ mbipụta a budatara.
+Nkebi ahụ akpọghị ohi aha. Biko jide n'aka site na INEC: inecnigeria.org ma ọ bụ ụlọ ọrụ INEC dị nso gị.
+```
+
 #### `queue-at-close-of-poll` (Voters still queuing when the poll closes)
 
 **English**

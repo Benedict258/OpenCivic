@@ -452,16 +452,16 @@
    "expect": "downloadable-voter-card"
   },
   {
-   "topic": "downloadable-voter-card",
+   "topic": "lost-damaged-card",
    "language": "en",
    "question": "What if my PVC is lost or damaged?",
-   "expect": null
+   "expect": "lost-damaged-card"
   },
   {
-   "topic": "downloadable-voter-card",
+   "topic": "lost-damaged-card",
    "language": "en",
    "question": "My voter card was stolen, how do I get another one?",
-   "expect": null
+   "expect": "lost-damaged-card"
   },
   {
    "topic": "downloadable-voter-card",
@@ -488,16 +488,16 @@
    "expect": "downloadable-voter-card"
   },
   {
-   "topic": "downloadable-voter-card",
+   "topic": "lost-damaged-card",
    "language": "ha",
    "question": "Menene zan yi idan katin zabena (PVC) ya bace ko ya lalace?",
-   "expect": null
+   "expect": "lost-damaged-card"
   },
   {
-   "topic": "downloadable-voter-card",
+   "topic": "lost-damaged-card",
    "language": "ha",
    "question": "An sace katin zabena, ta yaya zan samu wani?",
-   "expect": null
+   "expect": "lost-damaged-card"
   },
   {
    "topic": "downloadable-voter-card",
@@ -524,16 +524,16 @@
    "expect": "downloadable-voter-card"
   },
   {
-   "topic": "downloadable-voter-card",
+   "topic": "lost-damaged-card",
    "language": "yo",
    "question": "Ki ni mo gbodo se ti PVC mi ba sonu tabi baje?",
-   "expect": null
+   "expect": "lost-damaged-card"
   },
   {
-   "topic": "downloadable-voter-card",
+   "topic": "lost-damaged-card",
    "language": "yo",
    "question": "Won ji kaadi idibo mi, bawo ni mo se le gba omiran?",
-   "expect": null
+   "expect": "lost-damaged-card"
   },
   {
    "topic": "downloadable-voter-card",
@@ -560,16 +560,16 @@
    "expect": "downloadable-voter-card"
   },
   {
-   "topic": "downloadable-voter-card",
+   "topic": "lost-damaged-card",
    "language": "ig",
    "question": "Gini ka m ga-eme ma PVC m efuo ma o bu mebie?",
-   "expect": null
+   "expect": "lost-damaged-card"
   },
   {
-   "topic": "downloadable-voter-card",
+   "topic": "lost-damaged-card",
    "language": "ig",
    "question": "E zuru kaadi vootu m, kedu ka m ga-esi nweta ozo?",
-   "expect": null
+   "expect": "lost-damaged-card"
   },
   {
    "topic": "downloadable-voter-card",
@@ -719,6 +719,102 @@
    "topic": "queue-at-close-of-poll",
    "language": "ig",
    "question": "Gini na-eme mgbe emechiri ntuli aka?",
+   "expect": null
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "en",
+   "question": "I have misplaced my voter card, what should I do?",
+   "expect": "lost-damaged-card"
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "en",
+   "question": "What happens if a ballot paper is spoilt?",
+   "expect": null
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "en",
+   "question": "What if a ballot box is damaged?",
+   "expect": null
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "en",
+   "question": "I lost my phone at the polling unit, what do I do?",
+   "expect": null
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "ha",
+   "question": "Na batar da katin zabena, katin PVC dina ya bace.",
+   "expect": "lost-damaged-card"
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "ha",
+   "question": "Me zai faru idan takardar zabe ta lalace?",
+   "expect": null
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "ha",
+   "question": "Me zai faru idan akwatin zabe ya lalace?",
+   "expect": null
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "ha",
+   "question": "Wayata ta bace a rumfar zabe, me zan yi?",
+   "expect": null
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "yo",
+   "question": "Kaadi idibo mi ti sonu, kini ki n se?",
+   "expect": "lost-damaged-card"
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "yo",
+   "question": "Kini yoo sele ti iwe idibo ba baje?",
+   "expect": null
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "yo",
+   "question": "Kini yoo sele ti apoti idibo ba baje?",
+   "expect": null
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "yo",
+   "question": "Foonu mi sonu ni ibudo idibo, kini ki n se?",
+   "expect": null
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "ig",
+   "question": "Kaadi vootu m furu, gini ka m ga-eme?",
+   "expect": "lost-damaged-card"
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "ig",
+   "question": "Gini ga-eme ma akwukwo ntuli aka mebie?",
+   "expect": null
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "ig",
+   "question": "Gini ga-eme ma igbe ntuli aka mebie?",
+   "expect": null
+  },
+  {
+   "topic": "lost-damaged-card",
+   "language": "ig",
+   "question": "Ekwenti m furu n'ebe ntuli aka, gini ka m ga-eme?",
    "expect": null
   }
  ]

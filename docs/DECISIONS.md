@@ -339,3 +339,9 @@ Reliability only; no answer rule changed.
 - New guard replies: `HARMFUL` (new fixed message `harmful`) and `OFF_TOPIC` (`out_of_scope`). Both are refusals.
 - The `results_validity` message no longer says only INEC declares results. It cites what the Act states: section 66 (the returning officer declares who is elected) and section 134 (election petition to a tribunal or court). The Hausa, Yoruba and Igbo versions are unreviewed, needs native speaker.
 - The `inecnigeria.org` address in fixed messages matches the host of the INEC URLs in `sources/manifest.json`.
+
+## D-041 · Fixed topic for a lost or damaged voter card; order of checks
+
+- New fixed topic `lost-damaged-card`: restates Electoral Act 2026 s.18(1)-(3), and on voting with a downloaded copy s.47(1) and Guidelines pages 8, 10 and 11. No steps or documents beyond these. Hausa, Yoruba and Igbo: unreviewed, needs native speaker.
+- Order of checks, now tested: personal-data screen, then rule-based guards, then fixed topics, then the model guard. Only the model guard is skipped for a matched topic.
+- Gold case FAQ-004 now accepts the fixed response.

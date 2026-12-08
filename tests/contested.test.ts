@@ -49,7 +49,7 @@ describe("contested topic: downloadable voter card", () => {
   });
 
   it("does not capture unrelated PVC questions", async () => {
-    expect(contested.match("What should I do if my PVC is lost or damaged?")).toBeNull();
+    expect(contested.match("What should I do if my PVC is lost or damaged?")?.topic.id).toBe("lost-damaged-card");
     expect(contested.match("How do I collect my PVC?")).toBeNull();
   });
 });

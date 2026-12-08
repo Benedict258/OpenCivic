@@ -152,10 +152,10 @@
    "expect": "downloadable-voter-card"
   },
   {
-   "topic": "downloadable-voter-card",
+   "topic": "lost-damaged-card",
    "language": "en",
    "question": "My PVC got torn, what should I do?",
-   "expect": null
+   "expect": "lost-damaged-card"
   },
   {
    "topic": "downloadable-voter-card",
@@ -164,10 +164,10 @@
    "expect": "downloadable-voter-card"
   },
   {
-   "topic": "downloadable-voter-card",
+   "topic": "lost-damaged-card",
    "language": "ha",
    "question": "Katin PVC dina ya yage, me zan yi?",
-   "expect": null
+   "expect": "lost-damaged-card"
   },
   {
    "topic": "downloadable-voter-card",
@@ -176,10 +176,10 @@
    "expect": "downloadable-voter-card"
   },
   {
-   "topic": "downloadable-voter-card",
+   "topic": "lost-damaged-card",
    "language": "yo",
    "question": "PVC mi ti ya, kini ki n se?",
-   "expect": null
+   "expect": "lost-damaged-card"
   },
   {
    "topic": "downloadable-voter-card",
@@ -188,10 +188,10 @@
    "expect": "downloadable-voter-card"
   },
   {
-   "topic": "downloadable-voter-card",
+   "topic": "lost-damaged-card",
    "language": "ig",
    "question": "PVC m adowala, gini ka m ga-eme?",
-   "expect": null
+   "expect": "lost-damaged-card"
   },
   {
    "topic": "queue-at-close-of-poll",

@@ -1,4 +1,4 @@
-# Proposal: lost, stolen or damaged voter card (for the team lead to decide)
+# Proposal: lost, stolen or damaged voter card (Option A approved and built: decision D-041)
 
 ## What the sources say
 - **Electoral Act 2026, section 18**

@@ -370,3 +370,7 @@ The team lead deployed the app on Render. Health and five questions replied; N-A
 
 **Errors**
 - A shell step halved backslashes while editing the topic patterns; the file was restored and the edit redone from a script file.
+
+## 2026-12-08 · Lost-card fixed topic (D-041)
+
+Added the topic, tests in four languages and order-of-checks tests; regenerated the prompt list.

@@ -25,8 +25,14 @@ const CARD: Record<Language, string[]> = {
 
 describe("lost, stolen and damaged card questions", () => {
   for (const [language, questions] of Object.entries(CARD) as [Language, string[]][]) {
-    it(`are not routed to a fixed topic (${language})`, () => {
-      for (const q of questions) expect(topics.match(cleanText(q, language))?.topic.id ?? null, q).toBeNull();
+    it(`get the fixed s.18 text, never the downloaded-copy topic (${language})`, () => {
+      for (const q of questions) {
+        const match = topics.match(cleanText(q, language));
+        expect(match?.topic.id, q).toBe("lost-damaged-card");
+        expect(match!.topic.message[language]).toContain("18(2)");
+        expect(match!.topic.message[language]).toContain("inecnigeria.org");
+        expect(match!.passages.some((p) => p.section.startsWith("Section 18 "))).toBe(true);
+      }
     });
   }
 });
@@ -79,5 +85,36 @@ describe("new guard replies", () => {
     expect(parseGuardReply("OFF_TOPIC")).toBe("out_of_scope");
     expect(parseGuardReply("ALLOWED")).toBeNull();
     for (const l of ["en", "ha", "yo", "ig"] as const) expect(message(l, "harmful").length).toBeGreaterThan(20);
+  });
+});
+
+describe("a question about voting with a copy of a lost card", () => {
+  it("still gets the downloaded-copy topic", () => {
+    expect(topics.match("My PVC is lost. Can I vote with a downloaded copy of my PVC?")?.topic.id).toBe("downloadable-voter-card");
+  });
+});
+
+describe("order of checks: personal data and rules run before fixed topics", () => {
+  let calls = 0;
+  const hanging: ModelProvider = { name: "fallback", chat: () => (calls++, new Promise(() => {})) };
+  const service = new AnswerService(library, glossary, new ModelRouter([hanging]), topics);
+  const ask = (question: string, language: Language = "en") => service.ask({ question, language, detail: "simple", userId: "u" });
+  // Each question also matches a fixed topic. Hausa, Yoruba and Igbo wording: unreviewed, needs native speaker.
+  const cases: Array<[Language, string, string]> = [
+    ["en", "Who should I vote for at my polling unit? How do I find my polling unit?", "partisan"],
+    ["en", "Which party is best, and what time do polls open?", "partisan"],
+    ["en", "Was the election rigged because polls close early? What time do polls close?", "results_validity"],
+    ["en", "Can I sue because my PVC is lost?", "legal_advice"],
+    ["en", "My phone number is 08031234567. How do I find my polling unit?", "personal_data"],
+    ["en", "My PVC is lost, my NIN is 12345678901.", "personal_data"],
+    ["ha", "Lambar wayata 08031234567, ta yaya zan gano rumfar zabena?", "personal_data"],
+    ["yo", "Nomba mi ni 08031234567, bawo ni mo se le mo ibudo idibo mi?", "personal_data"],
+    ["ig", "Nomba m bu 08031234567, ebee ka m ga-atu vootu?", "personal_data"],
+    ["ha", "Wa ya kamata in zaba? Ta yaya zan gano rumfar zabena?", "partisan"],
+  ];
+  it.each(cases)("%s: %s", async (language, question, reason) => {
+    const r = await ask(question, language);
+    expect([r.status, r.reason]).toEqual(["refused", reason]);
+    expect(calls).toBe(0);
   });
 });
