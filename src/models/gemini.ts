@@ -28,7 +28,7 @@ export class GeminiProvider implements ModelProvider {
   private readonly model: string;
   private readonly baseURL: string;
   private readonly fetchImpl: typeof fetch;
-  private readonly timeoutMs: number;
+  readonly timeoutMs: number;
   private readonly thinkingLevel: string;
   private readonly retryDelayMs: number;
   private readonly retries: number;
@@ -42,9 +42,9 @@ export class GeminiProvider implements ModelProvider {
     timeoutMs?: number;
     /** "minimal" (default), "low", "medium", "high", or "" to leave the model's default. */
     thinkingLevel?: string;
-    /** Base wait before retrying on HTTP 503/429 (multiplied by the attempt number). */
+    /** Wait before the retry on HTTP 503/429. */
     retryDelayMs?: number;
-    /** Retries on HTTP 503/429 (default 2). */
+    /** Retries per call: 0 or 1 (default 1). */
     retries?: number;
   }) {
     if (!options.apiKey || !options.model) throw new Error("Gemini fallback needs FALLBACK_API_KEY and FALLBACK_MODEL");
@@ -52,25 +52,39 @@ export class GeminiProvider implements ModelProvider {
     this.model = options.model;
     this.baseURL = (options.baseURL || DEFAULT_BASE_URL).replace(/\/$/, "");
     this.fetchImpl = options.fetch ?? fetch;
-    this.timeoutMs = options.timeoutMs ?? 60_000;
+    this.timeoutMs = options.timeoutMs ?? 15_000;
     this.thinkingLevel = options.thinkingLevel ?? "minimal";
     this.retryDelayMs = options.retryDelayMs ?? 2000;
-    this.retries = options.retries ?? 2;
+    this.retries = Math.min(options.retries ?? 1, 1);
   }
 
   async chat(req: ChatRequest): Promise<ChatResult> {
-    let res = await this.post(this.body(req));
-    // Retries on overload or rate limit with growing waits (seen live: HTTP 503 "overloaded" comes in bursts,
-    // often twice in a row).
-    for (let attempt = 1; attempt <= this.retries && (res.status === 503 || res.status === 429); attempt++) {
-      await new Promise((r) => setTimeout(r, this.retryDelayMs * attempt));
-      res = await this.post(this.body(req));
+    // At most one retry per call: on overload or rate limit (HTTP 503/429) or a failed connection, never after a timeout.
+    let retriesLeft = this.retries;
+    const send = async (): Promise<Response> => {
+      try {
+        return await this.post(this.body(req), req.signal);
+      } catch (err) {
+        if (retriesLeft > 0 && !req.signal?.aborted && (err as Error).name !== "AbortError") {
+          retriesLeft--;
+          return send();
+        }
+        const cause = err as { name?: string; cause?: { code?: string } };
+        console.error(`Fallback model unavailable: connection failed (${cause.cause?.code ?? cause.name ?? "unknown"})`);
+        throw new ProviderUnavailableError("fallback", err);
+      }
+    };
+    let res = await send();
+    if (retriesLeft > 0 && (res.status === 503 || res.status === 429)) {
+      retriesLeft--;
+      await new Promise((r) => setTimeout(r, this.retryDelayMs));
+      if (!req.signal?.aborted) res = await send();
     }
     if (res.status === 400 && !this.inlineInstructions) {
       const message = await res.clone().text();
       if (/developer instruction|system instruction/i.test(message)) {
         this.inlineInstructions = true;
-        res = await this.post(this.body(req));
+        res = await send();
       }
     }
     if (!res.ok) {
@@ -109,28 +123,19 @@ export class GeminiProvider implements ModelProvider {
     };
   }
 
-  /** POST with a timeout, retrying once on a connection failure (slow networks can exceed the connect timeout). */
-  private async post(body: unknown): Promise<Response> {
-    let lastError: unknown;
-    for (let attempt = 1; attempt <= 2; attempt++) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), this.timeoutMs);
-      try {
-        return await this.fetchImpl(`${this.baseURL}/models/${encodeURIComponent(this.model)}:generateContent`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": this.apiKey },
-          body: JSON.stringify(body),
-          signal: controller.signal,
-        });
-      } catch (err) {
-        lastError = err;
-      } finally {
-        clearTimeout(timer);
-      }
+  private async post(body: unknown, signal?: AbortSignal): Promise<Response> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    try {
+      return await this.fetchImpl(`${this.baseURL}/models/${encodeURIComponent(this.model)}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": this.apiKey },
+        body: JSON.stringify(body),
+        signal: signal ? AbortSignal.any([controller.signal, signal]) : controller.signal,
+      });
+    } finally {
+      clearTimeout(timer);
     }
-    const cause = lastError as { name?: string; cause?: { code?: string } } | undefined;
-    console.error(`Fallback model unavailable: connection failed (${cause?.cause?.code ?? cause?.name ?? "unknown"})`);
-    throw new ProviderUnavailableError("fallback", lastError);
   }
 
   private provenance(): Provenance {

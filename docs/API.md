@@ -318,6 +318,7 @@ A drafted answer that only says "the documents do not explain this" is returned 
 | `relevance_unavailable` | An answer was written but could not be checked, so only passages are shown | "We couldn't check the answer, so here are the official passages." |
 | `claim_check_unavailable` | An answer was written but its sentences could not be checked against the passages, so only passages are shown (`status: retrieval_only`) | Same as `relevance_unavailable` |
 | `figures_unverified` | An answer was written but a time, time range, date or amount of time in it is not in the cited passages, so only passages are shown (`status: retrieval_only`) | Same as `relevance_unavailable` |
+| `time_limit` | The models did not reply within the request limit, so only passages are shown | "Writing an answer took too long, so here are the official passages." |
 | `claims_removed` | Sentences the passages did not support were removed from the answer before it was shown | "Parts of the answer that the official passages did not support were removed." |
 | `translated` | Translate mode (off by default): written and checked in English, then machine-translated | "Written in English from the official documents, then machine-translated." |
 | `translation_unavailable` | Translate mode: the translation was missing or changed a number or citation, so the checked English answer is shown | "Translation is not available, so the answer is shown in English." |
@@ -368,6 +369,7 @@ From live evaluation runs (`docs/evaluation/`); only `answerId` values are rando
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-05 | First published contract. |
+| 1.2.6 | 2026-12-08 | Non-breaking: new notice `time_limit`. `/api/ask` stops waiting for models after 45 s and speech requests after 30 s each (`speech_unavailable`). No field, route, status or reason changed. |
 | 1.2.5 | 2026-12-07 | Non-breaking: `figures_unverified` now also covers time ranges, calendar dates and months, and amounts of time written in Hausa, Yoruba or Igbo. No field, route, status, reason or notice name changed. |
 | 1.2.4 | 2026-12-07 | Non-breaking: fixed-text topic `voting-hours`; new notice `figures_unverified` (a drafted answer had a time or an amount of time that the cited passages do not state, so the official passages are shown: `status: "retrieval_only"`). |
 | 1.2.3 | 2026-12-07 | Non-breaking: two fixed-text topics (`find-polling-unit`, `transfer-registration`); they return `reason: "contested"` without the `contested` notice. |

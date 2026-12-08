@@ -13,6 +13,8 @@ export interface ChatRequest {
   maxTokens?: number;
   /** Structured copy of the passages in the prompt. Only the mock provider reads it. */
   passages?: Array<{ id: string; text: string }>;
+  /** Set by the router: aborted when it has stopped waiting, so the provider stops its request and does not retry. */
+  signal?: AbortSignal;
 }
 
 export interface ChatResult {
@@ -43,6 +45,8 @@ export interface IssueReport {
 
 export interface ModelProvider {
   readonly name: Provenance["provider"];
+  /** Most the router waits for one chat call to this provider, retries included. */
+  readonly timeoutMs?: number;
   chat(req: ChatRequest): Promise<ChatResult>;
   transcribe?(req: { audio: Uint8Array; language: Language; userId: string }): Promise<TranscribeResult>;
   speak?(req: { text: string; language: Language; userId: string }): Promise<SpeakResult>;

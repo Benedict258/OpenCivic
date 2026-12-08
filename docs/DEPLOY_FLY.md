@@ -6,6 +6,72 @@ Fly.io commands and `fly.toml` fields below follow Fly's documentation as read o
 
 **Command name on the development machine:** flyctl 0.5.27 was installed with `winget` (the package hash was verified by winget; the executable itself carries no Authenticode signature). The command it adds is `flyctl`, not `fly`; use `flyctl` wherever this page says `fly`, and open a new terminal so the updated PATH is picked up.
 
+## Demo-day checklist
+Run the commands in Git Bash from the repository root. Replace `flyctl` with its full path if the shell cannot find it. The Fly account must have a payment card, or the trial stops the machine on its own.
+
+**1. Start the N-ATLaS gateway on Kaggle** [notebook name TO BE CONFIRMED]
+- Open the gateway notebook, start a GPU session and run all cells, including the one that opens the Cloudflare tunnel.
+- Copy the new `https://….trycloudflare.com` address. It changes every time. Keep the notebook session running for the whole demo.
+
+**2. Give Fly the new address** (also update `OPENATLAS_BASE_URL` in the local `.env`)
+```sh
+read -rs URL     # paste the address, press Enter; it is not shown
+flyctl secrets set OPENATLAS_BASE_URL="$URL" --app opencivic-ng
+unset URL
+```
+Do not add `--stage`: staged values wait for the next deploy. If the gateway key changed too, set `OPENATLAS_API_KEY` the same way.
+
+**3. Start the machine and check health**
+```sh
+flyctl machine start 857490a4991478 --app opencivic-ng
+APP=https://opencivic-ng.fly.dev
+curl -s "$APP/api/health"; echo
+```
+Expect `"ok":true`, library `4d5ab7b01f17`, 458 passages. Health does not test the gateway; step 4 does.
+
+**4. One question per language** (each browser ID counts once against the licence cap)
+```sh
+curl -s "$APP/api/ask" -H "content-type: application/json" -H "x-oc-session: demo-check-session-0001" \
+  --data-binary @- <<'JSON'
+{"question": "What if my PVC is lost or damaged?", "language": "en", "detail": "simple"}
+JSON
+echo
+curl -s "$APP/api/ask" -H "content-type: application/json" -H "x-oc-session: demo-check-session-0001" \
+  --data-binary @- <<'JSON'
+{"question": "Menene zan yi idan katin zaɓena (PVC) ya ɓace ko ya lalace?", "language": "ha", "detail": "simple"}
+JSON
+echo
+curl -s "$APP/api/ask" -H "content-type: application/json" -H "x-oc-session: demo-check-session-0001" \
+  --data-binary @- <<'JSON'
+{"question": "Ki ni mo gbodọ̀ ṣe ti PVC mi ba sọnu tabi baje?", "language": "yo", "detail": "simple"}
+JSON
+echo
+curl -s "$APP/api/ask" -H "content-type: application/json" -H "x-oc-session: demo-check-session-0001" \
+  --data-binary @- <<'JSON'
+{"question": "Gịnị ka m ga-eme ma ọ bụrụ na PVC m efuo ma ọ bụ mebie?", "language": "ig", "detail": "simple"}
+JSON
+echo
+```
+Look for `"status":"answered"` and `"natlas":true`. `fallback_model` or `retrieval_only` means N-ATLaS did not write it: check the gateway and `flyctl logs --app opencivic-ng`.
+
+**5. Fixed topics** (these need no model for the text)
+```sh
+curl -s "$APP/api/ask" -H "content-type: application/json" -H "x-oc-session: demo-check-session-0001" \
+  -d '{"question": "What time do polling units open and close?", "language": "en", "detail": "simple"}'; echo
+curl -s "$APP/api/ask" -H "content-type: application/json" -H "x-oc-session: demo-check-session-0001" \
+  -d '{"question": "How do I find my polling unit?", "language": "en", "detail": "simple"}'; echo
+curl -s "$APP/api/ask" -H "content-type: application/json" -H "x-oc-session: demo-check-session-0001" \
+  -d '{"question": "How do I transfer my registration to a new location?", "language": "en", "detail": "simple"}'; echo
+```
+Each returns `"reason":"contested"` with citations.
+
+**6. Stop**
+```sh
+flyctl machine stop 857490a4991478 --app opencivic-ng
+flyctl machine list --app opencivic-ng     # state: stopped
+```
+Then stop the Kaggle session.
+
 ## What happened at the first deploy (7 December 2026)
 The test app `opencivic-ng` runs in Johannesburg (`jnb`), one machine, 256 MB, with the 1 GB volume `opencivic_var`. Results of the CHECK items:
 - **`fly secrets set` restarts a running machine.** It updated the machine (a new launch event, machine updated and restarted). `--stage` only stores the values; they apply at the next deploy.

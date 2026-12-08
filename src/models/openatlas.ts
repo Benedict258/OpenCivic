@@ -28,14 +28,16 @@ export class OpenAtlasProvider implements ModelProvider {
   private readonly base: string;
   private readonly apiKey: string;
   private readonly fetchImpl: typeof fetch;
-  private readonly timeoutMs: number;
+  readonly timeoutMs: number;
+  private readonly speechTimeoutMs: number;
 
-  constructor(options: { apiKey: string; baseURL?: string; timeoutMs?: number; fetch?: typeof fetch }) {
+  constructor(options: { apiKey: string; baseURL?: string; timeoutMs?: number; speechTimeoutMs?: number; fetch?: typeof fetch }) {
     // The SDK adds "/v1/..." itself; a base URL that already ends in /v1 produced HTTP 404 (seen 2026-12-05).
     this.base = options.baseURL ? options.baseURL.replace(/\/+$/, "").replace(/\/v1$/, "") : "https://api.getopenatlas.xyz";
     this.apiKey = options.apiKey;
     this.fetchImpl = options.fetch ?? fetch;
-    this.timeoutMs = options.timeoutMs ?? 120_000;
+    this.timeoutMs = options.timeoutMs ?? 25_000;
+    this.speechTimeoutMs = options.speechTimeoutMs ?? 30_000;
     this.client = new OpenAtlas({
       apiKey: options.apiKey,
       baseURL: this.base,
@@ -100,7 +102,7 @@ export class OpenAtlasProvider implements ModelProvider {
   /** POST to the gateway (JSON string or multipart form). Outages, timeouts and 5xx (incl. tunnel 524) → unavailable. */
   private async request(path: string, body: string | FormData): Promise<Response> {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    const timer = setTimeout(() => controller.abort(), this.speechTimeoutMs);
     try {
       const headers: Record<string, string> = { Authorization: `Bearer ${this.apiKey}` };
       if (typeof body === "string") headers["Content-Type"] = "application/json";

@@ -14,7 +14,7 @@ export class OpenAICompatibleProvider implements ModelProvider {
   private readonly baseURL: string;
   private readonly host: string;
   private readonly fetchImpl: typeof fetch;
-  private readonly timeoutMs: number;
+  readonly timeoutMs: number;
   private readonly retryDelayMs: number;
 
   private readonly extraBody: Record<string, unknown>;
@@ -39,7 +39,7 @@ export class OpenAICompatibleProvider implements ModelProvider {
     this.baseURL = options.baseURL.replace(/\/$/, "");
     this.host = options.host || new URL(this.baseURL).host;
     this.fetchImpl = options.fetch ?? fetch;
-    this.timeoutMs = options.timeoutMs ?? 60_000;
+    this.timeoutMs = options.timeoutMs ?? 12_000;
     this.retryDelayMs = options.retryDelayMs ?? 2000;
     this.extraBody = options.extraBody ?? {};
     this.hostFromResponse = options.hostFromResponse ?? false;
@@ -56,10 +56,26 @@ export class OpenAICompatibleProvider implements ModelProvider {
       max_tokens: req.maxTokens ?? 512,
       ...this.extraBody,
     };
-    let res = await this.post(body);
-    if (res.status === 503 || res.status === 429) {
+    // At most one retry per call: on HTTP 503/429 or a failed connection, never after a timeout.
+    let retriesLeft = 1;
+    const send = async (): Promise<Response> => {
+      try {
+        return await this.post(body, req.signal);
+      } catch (err) {
+        if (retriesLeft > 0 && !req.signal?.aborted && (err as Error).name !== "AbortError") {
+          retriesLeft--;
+          return send();
+        }
+        const cause = err as { name?: string; cause?: { code?: string } };
+        console.error(`Second fallback unavailable: connection failed (${cause.cause?.code ?? cause.name ?? "unknown"})`);
+        throw new ProviderUnavailableError("fallback", err);
+      }
+    };
+    let res = await send();
+    if (retriesLeft > 0 && (res.status === 503 || res.status === 429)) {
+      retriesLeft--;
       await new Promise((r) => setTimeout(r, this.retryDelayMs));
-      res = await this.post(body);
+      if (!req.signal?.aborted) res = await send();
     }
     if (!res.ok) {
       // Log the status and the host's short reason (e.g. "temporarily rate-limited upstream"), never the request.
@@ -88,27 +104,19 @@ export class OpenAICompatibleProvider implements ModelProvider {
     return { text, provenance: this.provenance(this.hostFromResponse ? data.provider : undefined) };
   }
 
-  private async post(body: unknown): Promise<Response> {
-    let lastError: unknown;
-    for (let attempt = 1; attempt <= 2; attempt++) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), this.timeoutMs);
-      try {
-        return await this.fetchImpl(`${this.baseURL}/chat/completions`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${this.apiKey}` },
-          body: JSON.stringify(body),
-          signal: controller.signal,
-        });
-      } catch (err) {
-        lastError = err;
-      } finally {
-        clearTimeout(timer);
-      }
+  private async post(body: unknown, signal?: AbortSignal): Promise<Response> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    try {
+      return await this.fetchImpl(`${this.baseURL}/chat/completions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${this.apiKey}` },
+        body: JSON.stringify(body),
+        signal: signal ? AbortSignal.any([controller.signal, signal]) : controller.signal,
+      });
+    } finally {
+      clearTimeout(timer);
     }
-    const cause = lastError as { name?: string; cause?: { code?: string } } | undefined;
-    console.error(`Second fallback unavailable: connection failed (${cause?.cause?.code ?? cause?.name ?? "unknown"})`);
-    throw new ProviderUnavailableError("fallback", lastError);
   }
 
   private provenance(upstream?: string): Provenance {

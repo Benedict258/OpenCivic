@@ -11,8 +11,15 @@ const EnvSchema = z.object({
   FALLBACK_BASE_URL: z.string().default(""),
   /** Gemma 4 thinking level. "minimal" avoids reasoning output and is fastest; "" leaves the model default. */
   FALLBACK_THINKING_LEVEL: z.string().default("minimal"),
-  /** Retries on HTTP 503/429 for the first fallback, with growing waits (2 s, 4 s, ...). */
-  FALLBACK_RETRIES: z.coerce.number().int().min(0).max(4).default(2),
+  /** Retries on HTTP 503/429 for the first fallback: 0 or 1. A larger value counts as 1. */
+  FALLBACK_RETRIES: z.coerce.number().int().min(0).default(1),
+  /** Longest wait for one chat call to each provider, retries included (docs/DECISIONS.md D-037). */
+  NATLAS_TIMEOUT_MS: z.coerce.number().int().positive().default(25_000),
+  FALLBACK_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
+  FALLBACK2_TIMEOUT_MS: z.coerce.number().int().positive().default(12_000),
+  SPEECH_TIMEOUT_MS: z.coerce.number().int().positive().default(30_000),
+  /** Longest one question waits for models in total; after it the official passages are shown. */
+  REQUEST_LIMIT_MS: z.coerce.number().int().positive().default(45_000),
   /** Second fallback, tried after the first one: "llama" (OpenAI-compatible endpoint, e.g. a hosted Meta Llama). */
   FALLBACK2_PROVIDER: z.string().default(""),
   FALLBACK2_MODEL: z.string().default(""),

@@ -289,3 +289,26 @@ Cited passages are approximated by all passages of the cited sections, so the co
 **Decision.** All parts on by default (`FIGURE_CHECK=on`; `off` disables the whole check).
 
 **Limits.** It checks only times, ranges, dates and amounts of time. Names, places, money amounts and every other claim are not checked by it. It does not check what a figure refers to: a supported date or number attached to the wrong thing passes, as does "after" for "before". Number words are read in English and Hausa only; Yoruba and Igbo amounts are checked in digits. "May" and "March" count only next to a day or year. A time with no opening or closing word, outside a range, is checked for presence only. The local-language word lists are unreviewed, needs native speaker. The sample comes from the same question set.
+
+## D-037 · Timeouts, retries and a request limit
+
+Reliability only; no answer rule changed.
+
+| Limit | Value | Setting |
+|---|---|---|
+| N-ATLaS, one chat call | 25 s | `NATLAS_TIMEOUT_MS` |
+| First fallback (Gemma, Google), one call | 15 s | `FALLBACK_TIMEOUT_MS` |
+| Second fallback (OpenRouter), one call | 12 s | `FALLBACK2_TIMEOUT_MS` |
+| Speech to text, text to speech, one request | 30 s | `SPEECH_TIMEOUT_MS` |
+| One question, all its model calls together | 45 s | `REQUEST_LIMIT_MS` |
+
+- Each provider limit covers the whole call, including its retry.
+- At most one retry per call: on HTTP 503 or a failed connection (the fallbacks also retry once on 429). No retry after a timeout.
+- A provider that timed out is not tried again within the same question.
+- When the 45 s run out, no further model is called. The existing rules for "no model available" then apply, so the official passages are shown, with the added notice `time_limit`. Refusals and fixed texts that need no further model call are unchanged.
+
+**Why these values.** Measured on 8 December 2026 with a few calls: Gemma replies took 2 to 10 s; a Gemma call that failed with 503 after two retries took 19 s; OpenRouter failures took 3 to 15 s. N-ATLaS healthy reply times have not been measured; 25 s is a judgement and should be checked when the gateway is back.
+
+**Trade-off.** A provider that would have replied after its limit is now skipped, and one retry instead of two means more passages-only replies during bursts of 503.
+
+**Worst case for one question** (calculated from the code, not measured). Before: with every provider hanging, about 6 minutes per model call and up to 3 or 4 calls, so about 12 minutes in English and 18 in the other languages (slow 503 replies could make it longer). After: 45 s of model waiting. Speech: before 2 minutes per request (4 if the gateway rejected the first upload shape), after 30 s (60 s).

@@ -25,6 +25,7 @@ How to run OpenCivic on any host that can run a Docker container (a VPS, a conta
 | `SESSION_HASH_SECRET` | A long random value. **Required.** Without it, browser IDs are hashed with a per-process secret, so the licence-cap count restarts on every restart. |
 | `TRUST_PROXY` | `true` only when a reverse proxy sits in front. Rate limits then apply per user, not per proxy. Leave `false` when the app is exposed directly. |
 | `FIGURE_CHECK` | `on` (default). Deterministic check of times, dates and amounts of time in answers (D-036). |
+| `NATLAS_TIMEOUT_MS`, `FALLBACK_TIMEOUT_MS`, `FALLBACK2_TIMEOUT_MS`, `SPEECH_TIMEOUT_MS`, `REQUEST_LIMIT_MS` | Longest waits for models (defaults 25000, 15000, 12000, 30000, 45000; D-037). |
 | `CLAIM_CHECK` | `off` (default; see D-032). `on` checks every language; `en` checks English only. |
 | `CLAIM_JUDGE` | `natlas` (default). `fallback` makes Gemma judge instead; only relevant if `CLAIM_CHECK=on`. |
 | `TRANSLATE_MODE` | `off` (default). Don't enable it until Benedict decides. |

@@ -81,18 +81,18 @@ describe("Gemma fallback via the Gemini API", () => {
     await expect(new GeminiProvider({ apiKey: "k", model: "m", fetch: impl, retryDelayMs: 0 }).chat(req)).rejects.toBeInstanceOf(ProviderUnavailableError);
   });
 
-  it("retries after overloads (503 twice in a row, as seen live) and then succeeds", async () => {
+  it("retries once after an overload and then succeeds", async () => {
     let n = 0;
-    const { impl } = fakeFetch(() => (++n <= 2 ? { status: 503 } : reply({ text: "ok [P1]" })));
+    const { impl } = fakeFetch(() => (++n <= 1 ? { status: 503 } : reply({ text: "ok [P1]" })));
     expect((await new GeminiProvider({ apiKey: "k", model: "m", fetch: impl, retryDelayMs: 0 }).chat(req)).text).toBe("ok [P1]");
-    expect(n).toBe(3);
+    expect(n).toBe(2);
   });
 
-  it("gives up after the configured retries", async () => {
+  it("never retries more than once, even if configured higher", async () => {
     let n = 0;
     const { impl } = fakeFetch(() => (++n, { status: 503 }));
-    await expect(new GeminiProvider({ apiKey: "k", model: "m", fetch: impl, retryDelayMs: 0, retries: 2 }).chat(req)).rejects.toBeInstanceOf(ProviderUnavailableError);
-    expect(n).toBe(3);
+    await expect(new GeminiProvider({ apiKey: "k", model: "m", fetch: impl, retryDelayMs: 0, retries: 4 }).chat(req)).rejects.toBeInstanceOf(ProviderUnavailableError);
+    expect(n).toBe(2);
   });
 
   it("treats a blocked reply as unavailable", async () => {

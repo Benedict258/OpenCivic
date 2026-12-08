@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { NoModelAvailableError, type ModelRouter } from "../models/router.ts";
+import { NoModelAvailableError, RequestBudget, type ModelRouter } from "../models/router.ts";
 import { CLAIMS_SYSTEM_PROMPT, claimsUserMessage, parseClaimsReply, removeSentences, splitSentences } from "./claims.ts";
 import { RELEVANCE_SYSTEM_PROMPT, RESTATE_SYSTEM_PROMPT, checkGrounding, composeSystemPrompt, labelPassages, parseRelevanceReply, type PromptPassage } from "./compose.ts";
 import { checkTranslation, translateSystemPrompt } from "./translate.ts";
@@ -14,6 +14,8 @@ import { cleanText } from "./text.ts";
 import type { AskResult, Citation, Detail, Language, LibraryIndex, Passage, Provenance } from "./types.ts";
 
 export interface AskInput {
+  /** Set by `ask`: the time this request may still spend on models. */
+  budget?: import("../models/router.ts").RequestBudget;
   question: string;
   language: Language;
   detail: Detail;
@@ -47,7 +49,7 @@ export class AnswerService {
     glossary: Glossary,
     router: ModelRouter,
     contested: ContestedTopics | null = null,
-    options: { claimCheck?: boolean; claimCheckLanguages?: Language[]; translate?: boolean; claimJudge?: "natlas" | "fallback"; figureCheck?: boolean } = {},
+    options: { claimCheck?: boolean; claimCheckLanguages?: Language[]; translate?: boolean; claimJudge?: "natlas" | "fallback"; figureCheck?: boolean; requestLimitMs?: number } = {},
   ) {
     this.library = library;
     this.glossary = glossary;
@@ -59,6 +61,7 @@ export class AnswerService {
     this.translateMode = options.translate ?? false;
     this.claimJudgeFallback = options.claimJudge === "fallback";
     this.figureCheck = options.figureCheck ?? true;
+    this.requestLimitMs = options.requestLimitMs ?? 45_000;
     for (const p of library.passages) {
       const key = `${p.documentId}|${p.section}`;
       this.sections.set(key, [...(this.sections.get(key) ?? []), p]);
@@ -66,9 +69,20 @@ export class AnswerService {
     for (const list of this.sections.values()) list.sort((a, b) => a.start - b.start);
   }
 
+  private readonly requestLimitMs: number;
   private readonly sections = new Map<string, Passage[]>();
 
+  /** Answers one question within the request limit. The limit only cuts waiting short; it changes no answer rule. */
   async ask(input: AskInput): Promise<AskResult> {
+    const budget = new RequestBudget(this.requestLimitMs);
+    const result = await this.answer({ ...input, budget });
+    if (budget.expired && (result.status === "retrieval_only" || result.reason === "no_passage")) {
+      return { ...result, notices: [...result.notices, "time_limit"] };
+    }
+    return result;
+  }
+
+  private async answer(input: AskInput & { budget: RequestBudget }): Promise<AskResult> {
     const { language, detail } = input;
     const base = { answerId: randomUUID(), language, detail, libraryVersion: this.library.version };
     const question = cleanText(input.question, language);
@@ -137,7 +151,7 @@ export class AnswerService {
           maxTokens: detail === "simple" ? 256 : 512,
           passages: passages.map((p) => ({ id: p.label, text: p.text })),
         },
-        { skipNatlas: input.skipNatlas },
+        { skipNatlas: input.skipNatlas, budget: input.budget },
       );
     } catch (err) {
       if (err instanceof NoModelAvailableError) {
@@ -271,7 +285,7 @@ export class AnswerService {
     try {
       const reply = await this.router.chat(
         { task: "claims", system: CLAIMS_SYSTEM_PROMPT, user: claimsUserMessage(sentences, passages), language: input.language, userId: input.userId, maxTokens: 12 * sentences.length + 24 },
-        { skipNatlas: input.skipNatlas || this.claimJudgeFallback },
+        { skipNatlas: input.skipNatlas || this.claimJudgeFallback, budget: input.budget },
       );
       const verdicts = parseClaimsReply(reply.text, sentences.length);
       if (!verdicts) {
@@ -297,7 +311,7 @@ export class AnswerService {
     try {
       const reply = await this.router.chat(
         { task: "translate", system: translateSystemPrompt(language), user: english, language, userId: input.userId, maxTokens: 700 },
-        { skipNatlas: input.skipNatlas },
+        { skipNatlas: input.skipNatlas, budget: input.budget },
       );
       const problems = checkTranslation(english, reply.text.trim());
       return { ok: problems.length === 0, text: reply.text.trim(), model: reply.provenance.model ?? undefined, problems };
@@ -352,7 +366,7 @@ export class AnswerService {
     try {
       const reply = await this.router.chat(
         { task: "relevance", system: RELEVANCE_SYSTEM_PROMPT, user: `QUESTION:\n${question}\n\nANSWER:\n${answer}`, language: input.language, userId: input.userId, maxTokens: 8 },
-        { skipNatlas: input.skipNatlas },
+        { skipNatlas: input.skipNatlas, budget: input.budget },
       );
       return { verdict: parseRelevanceReply(reply.text), checkedBy: reply.provenance.model ?? undefined };
     } catch (err) {
@@ -377,7 +391,7 @@ export class AnswerService {
     try {
       const reply = await this.router.chat(
         { task: "guard", system: GUARD_SYSTEM_PROMPT, user: question, language: input.language, userId: input.userId, maxTokens: 8 },
-        { skipNatlas: input.skipNatlas },
+        { skipNatlas: input.skipNatlas, budget: input.budget },
       );
       return parseGuardReply(reply.text);
     } catch {
@@ -390,7 +404,7 @@ export class AnswerService {
     try {
       const reply = await this.router.chat(
         { task: "restate", system: RESTATE_SYSTEM_PROMPT, user: question, language: input.language, userId: input.userId, maxTokens: 40 },
-        { skipNatlas: input.skipNatlas },
+        { skipNatlas: input.skipNatlas, budget: input.budget },
       );
       return reply.text.slice(0, 200);
     } catch {

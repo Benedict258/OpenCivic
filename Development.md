@@ -302,6 +302,7 @@ No further changes to the answer pipeline without Benedict's say-so.
 | `TRUST_PROXY` | `false` (the Fly test app uses `true` with `CLIENT_IP_HEADER=fly-client-ip`) |
 | Test-tunnel token | empty; forced empty in the image |
 | Rate limits per minute | 60 general; ask 20, speak 20, transcribe 10, feedback 10 |
+| Waits for models (D-037) | N-ATLaS 25 s, Gemma 15 s, OpenRouter 12 s, speech 30 s; 45 s per question; one retry at most |
 | Licence cap | `CAP_LIMIT=1000`, soft ratio 0.9 |
 | Feedback retention | 30 days |
 
@@ -335,3 +336,11 @@ Speech input uses N-ATLaS speech recognition; speech output requests Meta MMS-TT
 - Not yet done: WCAG 2.2 AA test, low-end phone and 2G test, usability test.
 
 **Final redeploy check (7 Dec 2026):** health ok; the three fixed topics returned their text. No written English answer was obtained: N-ATLaS connection failed, Gemini returned HTTP 503 and OpenRouter HTTP 429, so one ask ended `model_declined` (fallback model) and one `retrieval_only`. The Fly account is on a trial, which stops the machine after 5 minutes, so it cannot stay up until a payment card is added. Machine stopped.
+
+---
+
+## 2026-12-08 · Reliability: timeouts and request limit (D-037)
+
+- Per-provider timeouts, one retry at most, a 45 s limit per question and the notice `time_limit` (API 1.2.6). No answer rule changed. Tests: `tests/timeouts.test.ts`; two Gemini retry tests updated; 237 passing.
+- The N-ATLaS gateway address in `.env` (a Cloudflare quick tunnel) did not respond: connect timeout, then DNS lookup failed. Demo-day checklist added to `docs/DEPLOY_FLY.md`.
+- Not deployed.

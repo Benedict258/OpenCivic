@@ -19,7 +19,7 @@ export function createRouter(config: Config): ModelRouter {
   const wantNatlas = config.MODEL_MODE === "auto" || config.MODEL_MODE === "openatlas";
   const wantFallback = config.MODEL_MODE === "auto" || config.MODEL_MODE === "fallback";
   if (wantNatlas && config.OPENATLAS_API_KEY) {
-    chain.push(new OpenAtlasProvider({ apiKey: config.OPENATLAS_API_KEY, baseURL: config.OPENATLAS_BASE_URL }));
+    chain.push(new OpenAtlasProvider({ apiKey: config.OPENATLAS_API_KEY, baseURL: config.OPENATLAS_BASE_URL, timeoutMs: config.NATLAS_TIMEOUT_MS, speechTimeoutMs: config.SPEECH_TIMEOUT_MS }));
   }
   if (wantFallback && config.FALLBACK_PROVIDER) {
     const fallback = createFallback(config);
@@ -46,6 +46,7 @@ function createSecondFallback(config: Config): ModelProvider | null {
       }
       return new OpenAICompatibleProvider({
         apiKey,
+        timeoutMs: config.FALLBACK2_TIMEOUT_MS,
         model: config.FALLBACK2_MODEL,
         baseURL: config.FALLBACK2_BASE_URL || "https://openrouter.ai/api/v1",
         host: config.FALLBACK2_HOST || "OpenRouter",
@@ -62,6 +63,7 @@ function createSecondFallback(config: Config): ModelProvider | null {
       }
       return new OpenAICompatibleProvider({
         apiKey: config.FALLBACK2_API_KEY,
+        timeoutMs: config.FALLBACK2_TIMEOUT_MS,
         model: config.FALLBACK2_MODEL,
         baseURL: config.FALLBACK2_BASE_URL,
         host: config.FALLBACK2_HOST,
@@ -86,6 +88,7 @@ function createFallback(config: Config): ModelProvider | null {
         baseURL: config.FALLBACK_BASE_URL,
         thinkingLevel: config.FALLBACK_THINKING_LEVEL,
         retries: config.FALLBACK_RETRIES,
+        timeoutMs: config.FALLBACK_TIMEOUT_MS,
       });
     default:
       console.warn(`Unknown FALLBACK_PROVIDER "${config.FALLBACK_PROVIDER}"; continuing without a fallback.`);

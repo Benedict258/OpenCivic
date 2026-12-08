@@ -32,6 +32,7 @@ const app = await buildApp({
   answers: new AnswerService(library, glossary, router, ContestedTopics.load("data/contested.json", glossary, library), {
     claimCheck: config.CLAIM_CHECK !== "off",
   figureCheck: config.FIGURE_CHECK !== "off",
+  requestLimitMs: config.REQUEST_LIMIT_MS,
     ...(config.CLAIM_CHECK === "en" ? { claimCheckLanguages: ["en" as const] } : {}),
     claimJudge: config.CLAIM_JUDGE,
     translate: config.TRANSLATE_MODE === "on",
