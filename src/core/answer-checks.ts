@@ -51,12 +51,12 @@ const CHECKING_REGISTRATION = /((check|know|confirm|find out)\w*.{0,30}regist|am
 /** Ways of checking that section 19 does not give (it gives the registration area and the website). */
 const NOT_A_WAY_TO_CHECK = /\b(polling (units?|stations?)|(election|electoral|inec) (office|officials?)|bvas|accredit\w*|ask (someone|staff|an? official)|ibudo idibo|ile[- ]ise idibo|ebe (ntuli aka|a na-atu)|rumfar zabe|ofishin zabe)\b/;
 
-export function checkAnswer(answer: string, citedText: string, question: string, extra = false): AnswerFinding | null {
+export function checkAnswer(answer: string, citedText: string, question: string, extra: { registration?: boolean; patterns?: boolean } = {}): AnswerFinding | null {
   const text = fold(answer);
   const cited = fold(citedText);
   const parts = sentences(text);
 
-  if (extra && CHECKING_REGISTRATION.test(fold(question))) {
+  if (extra.registration && CHECKING_REGISTRATION.test(fold(question))) {
     const claim = parts.find((s) => NOT_A_WAY_TO_CHECK.test(s) && !DENIES.test(s));
     if (claim) return { check: "registration_check", topic: null, detail: claim };
   }
@@ -81,7 +81,7 @@ export function checkAnswer(answer: string, citedText: string, question: string,
     }
   }
 
-  for (const place of extra ? [...PLACES, ...EXTRA_PLACES] : PLACES) {
+  for (const place of extra.patterns ? [...PLACES, ...EXTRA_PLACES] : PLACES) {
     const claim = parts.find((s) => place.answer.test(s) && !DENIES.test(s));
     if (claim && !place.source.test(cited)) return { check: "unsupported_place", topic: null, detail: `${place.name}: ${claim}` };
   }

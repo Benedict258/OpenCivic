@@ -53,6 +53,8 @@ export interface AppDeps {
   /** Optional features, each absent unless its flag is on. */
   agent?: Orchestrator;
   counters?: Counters;
+  /** With counters on: GET /api/counters/export exists only when this is set. */
+  exportToken?: string;
   lite?: { contested: ContestedTopics };
   status?: () => Promise<unknown>;
   about?: () => Record<string, unknown>;
@@ -203,6 +205,17 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       const body = AskBody.safeParse(req.body);
       if (!body.success) return reply.code(400).send({ error: "invalid_request" });
       return liteResult(await answer(body.data, userId));
+    });
+  }
+
+  if (deps.counters && deps.exportToken) {
+    const counters = deps.counters;
+    const token = deps.exportToken;
+    app.get("/api/counters/export", { config: { rateLimit: { max: 5, timeWindow: "1 minute" } } }, async (req, reply) => {
+      const sent = /^Bearer (.+)$/.exec(req.headers.authorization ?? "")?.[1];
+      if (!tokenMatches(sent, token)) return reply.code(401).header("WWW-Authenticate", "Bearer").send({ error: "unauthorized" });
+      reply.header("Cache-Control", "no-store");
+      return { exportedAt: new Date().toISOString(), note: "Counts since the counter file was created. On free hosting it is lost at each restart or redeploy.", topics: counters.rows() };
     });
   }
 

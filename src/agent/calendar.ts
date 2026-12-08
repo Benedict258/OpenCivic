@@ -37,7 +37,7 @@ export function upcoming(events: ElectionEvent[], today: string): ElectionEvent[
 }
 
 /** Hausa, Yoruba and Igbo wording is unreviewed, needs native speaker. */
-const TEXT: Record<Language, { event: (name: string, date: string, days: number) => string; none: string; missing: string; confirm: string }> = {
+export const CALENDAR_TEXT: Record<Language, { event: (name: string, date: string, days: number) => string; none: string; missing: string; confirm: string }> = {
   en: {
     event: (name, date, days) => `${name}: ${date} (${days === 0 ? "today" : `${days} days from today`}).`,
     none: "The calendar we have shows no upcoming election.",
@@ -65,10 +65,10 @@ const TEXT: Record<Language, { event: (name: string, date: string, days: number)
 };
 
 export function calendarText(language: Language, events: ElectionEvent[], today: string): string {
-  const t = TEXT[language];
+  const t = CALENDAR_TEXT[language];
   const next = upcoming(events, today);
   const lines = next.length ? next.map((e) => t.event(e.name, e.date, daysBetween(today, e.date))) : [t.none];
   return [...lines, t.confirm].join("\n");
 }
 
-export const missingDateText = (language: Language) => `${TEXT[language].missing} ${TEXT[language].confirm}`;
+export const missingDateText = (language: Language) => `${CALENDAR_TEXT[language].missing} ${CALENDAR_TEXT[language].confirm}`;

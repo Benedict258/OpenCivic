@@ -96,6 +96,37 @@ describe("anonymous counters", () => {
   });
 });
 
+describe("counters export", () => {
+  const token = "t".repeat(32);
+  const counters = () => new Counters(join(dir(), "counters.json"));
+  const get = (server: Awaited<ReturnType<typeof app>>, authorization?: string) => server.inject({ url: "/api/counters/export", headers: authorization ? { authorization } : {} });
+
+  it("does not exist without a token, or without counters", async () => {
+    expect((await get(await app({ counters: counters() }), `Bearer ${token}`)).statusCode).toBe(404);
+    expect((await get(await app({ exportToken: token }), `Bearer ${token}`)).statusCode).toBe(404);
+    expect(loadConfig({}).COUNTERS_EXPORT_TOKEN).toBe("");
+    expect(() => loadConfig({ COUNTERS_EXPORT_TOKEN: "short" })).toThrow();
+  });
+  it("needs the bearer token", async () => {
+    const server = await app({ counters: counters(), exportToken: token });
+    for (const authorization of [undefined, "Bearer wrong", token, `Basic ${token}`]) expect((await get(server, authorization)).statusCode).toBe(401);
+  });
+  it("returns aggregates only", async () => {
+    const server = await app({ counters: counters(), exportToken: token });
+    await server.inject({ method: "POST", url: "/api/ask", headers: session, payload: { question: "What time does voting start?", language: "en" } });
+    const r = await get(server, `Bearer ${token}`);
+    expect(r.json().topics).toEqual([{ topic: "fixed:voting-hours", total: 1, hasFixedAnswer: true, languages: { en: 1 }, outcomes: { "not_confirmed:contested": 1 } }]);
+    expect(r.body).not.toMatch(/What time|0b7c1d2e|127\.0\.0\.1|ttttt/);
+    expect(r.headers["cache-control"]).toBe("no-store");
+  });
+  it("is rate-limited, failed attempts included", async () => {
+    const server = await app({ counters: counters(), exportToken: token });
+    const codes: number[] = [];
+    for (let i = 0; i < 7; i++) codes.push((await get(server, "Bearer guess")).statusCode);
+    expect(codes).toEqual([401, 401, 401, 401, 401, 429, 429]);
+  });
+});
+
 describe("low-bandwidth endpoints", () => {
   it("are absent unless switched on", async () => {
     expect((await (await app()).inject({ url: "/api/lite/fixed?language=en" })).statusCode).toBe(404);

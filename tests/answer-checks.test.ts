@@ -35,7 +35,7 @@ describe("answer checks", () => {
 });
 
 describe("proposed extra patterns (off by default; wording unreviewed, needs native speaker)", () => {
-  const extra = (answer: string, question = "Where is information?", cited = "") => checkAnswer(answer, cited, question, true)?.check ?? null;
+  const extra = (answer: string, question = "Where is information?", cited = "") => checkAnswer(answer, cited, question, { registration: true, patterns: true })?.check ?? null;
   it("catches Yoruba and Igbo website claims the first patterns miss", () => {
     const yo = "O le ṣayẹwo eyi lori ayelujara lori oju opo wẹẹbu INEC.";
     expect(checkAnswer(yo, "", "?")).toBeNull();
@@ -48,6 +48,17 @@ describe("proposed extra patterns (off by default; wording unreviewed, needs nat
     expect(extra(wrong, "How do I check if I am registered to vote?")).toBe("registration_check");
     expect(extra("The documents do not explain how to use a polling station for this.", "Am I registered?")).toBeNull();
     expect(extra("The Presiding Officer is at the polling unit.", "Who runs a polling unit?")).toBeNull();
+  });
+});
+
+describe("registration check for English only", () => {
+  it("applies to English answers and no others", async () => {
+    const draft = "To check if you are registered, find the polling station [P1].";
+    const router = new ModelRouter([{ name: "fallback", chat: async (r: { task: string }) => ({ text: r.task === "guard" ? "ALLOWED" : r.task === "relevance" ? "YES" : r.task === "restate" ? "check if registered to vote" : draft, provenance: { provider: "fallback", model: "m", attribution: null, natlas: false } }) }]);
+    const service = new AnswerService(library, glossary, router, topics, { claimCheck: false, registrationCheck: true });
+    const ask = (language: "en" | "ha") => service.ask({ question: "How do I check if I am registered to vote?", language, detail: "simple", userId: "u" });
+    expect((await ask("en")).notices).toContain("claims_unverified");
+    expect((await ask("ha")).notices).not.toContain("claims_unverified");
   });
 });
 

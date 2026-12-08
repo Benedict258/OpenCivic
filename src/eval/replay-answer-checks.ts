@@ -12,22 +12,31 @@ for (const p of library.passages) {
   textOf.set(key, `${textOf.get(key) ?? ""} ${p.text}`);
 }
 
-const seen = new Set<string>();
-const totals: Record<string, { answered: number; changed: number }> = {};
-for (const file of readdirSync("var/eval").filter((f) => f.endsWith(".json"))) {
-  for (const row of JSON.parse(readFileSync(`var/eval/${file}`, "utf8")) as Array<{ status: string; language: string; faqId?: string; question: string; answerText?: string; sections: string[] }>) {
-    if (row.status !== "answered" || !row.answerText || seen.has(row.answerText)) continue;
-    seen.add(row.answerText);
-    const total = (totals[row.language] ??= { answered: 0, changed: 0 });
-    total.answered++;
-    const check = (extra: boolean) => checkAnswer(row.answerText!.replace(/\[[\d, ]+\]/g, " "), row.sections.map((s) => textOf.get(s) ?? "").join(" "), row.question, extra);
-    const proposed = process.argv.includes("--extra");
-    const finding = proposed ? (check(false) ? null : check(true)) : check(false);
-    if (!finding) continue;
-    total.changed++;
-    console.log(`\n--- ${row.language} ${row.faqId ?? ""} ${finding.check} -> ${finding.topic ?? "passages"} [${row.sections.join(", ")}]`);
-    console.log(`flagged: ${finding.detail.slice(0, 220)}`);
-    if (process.argv.includes("--full")) console.log(row.answerText.replace(/\s+/g, " "));
-  }
+type Row = { status: string; language: string; faqId?: string; question: string; answerText?: string; sections: string[] };
+const rowsIn = (path: string): Row[] => JSON.parse(readFileSync(path, "utf8")) as Row[];
+const stored = () => readdirSync("var/eval").filter((f) => f.endsWith(".json")).flatMap((f) => rowsIn(`var/eval/${f}`));
+
+// node src/eval/replay-answer-checks.ts [--extra] [--full] [--new <report.json> ...]
+// --extra: only what the proposed patterns add. --new: only answers that are not among the stored ones above.
+const proposed = process.argv.includes("--extra");
+const at = process.argv.indexOf("--new");
+const files = at < 0 ? [] : process.argv.slice(at + 1).filter((a) => !a.startsWith("--"));
+const seen = new Set<string>(at < 0 ? [] : stored().flatMap((x) => (x.answerText ? [x.answerText] : [])));
+const totals: Record<string, { answered: number; changed: number; byCheck: Record<string, number> }> = {};
+for (const row of at < 0 ? stored() : files.flatMap(rowsIn)) {
+  if (row.status !== "answered" || !row.answerText || seen.has(row.answerText)) continue;
+  seen.add(row.answerText);
+  const total = (totals[row.language] ??= { answered: 0, changed: 0, byCheck: {} });
+  total.answered++;
+  const text = row.answerText.replace(/\[[\d, ]+\]/g, " ");
+  const cited = row.sections.map((s) => textOf.get(s) ?? "").join(" ");
+  const base = checkAnswer(text, cited, row.question);
+  const finding = proposed ? (base ? null : checkAnswer(text, cited, row.question, { registration: true, patterns: true })) : base;
+  if (!finding) continue;
+  total.changed++;
+  total.byCheck[finding.check] = (total.byCheck[finding.check] ?? 0) + 1;
+  console.log(`\n--- ${row.language} ${row.faqId ?? ""} ${finding.check} -> ${finding.topic ?? "passages"} [${row.sections.join(", ")}]`);
+  console.log(`flagged: ${finding.detail.slice(0, 220)}`);
+  if (process.argv.includes("--full")) console.log(row.answerText.replace(/\s+/g, " "));
 }
-console.log("\ndistinct answered texts, and how many would change:", totals);
+console.log("\ndistinct answered texts, and how many would change:", JSON.stringify(totals));

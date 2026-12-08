@@ -374,6 +374,7 @@ From live evaluation runs (`docs/evaluation/`); only `answerId` values are rando
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-05 | First published contract. |
+| 1.3.1 | 2026-12-08 | Additive: `GET /api/counters/export`, present only when counters are on and an export token is set. |
 | 1.3 | 2026-12-08 | Additive, each behind a flag that is off by default: `context` on `/api/ask`, `trace` and reason `clarify` (AGENT); notice `source_changed` (SOURCE_FRESHNESS); `/api/lite/fixed`, `/api/lite/ask` (LITE_API); `/api/status`, `/api/about` (STATUS_API). Always present: `topic` on fixed-text replies. No field, route or status removed or renamed. |
 | 1.2.8 | 2026-12-08 | Additive: new notice `claims_unverified`; a drafted answer with a known wrong claim may be replaced by a fixed topic reply. No field, route or status removed or renamed. |
 | 1.2.7 | 2026-12-08 | Additive: refusal reasons `harmful` and `out_of_scope` can now be returned; the `results_validity` text changed; fixed topics reply without calling a model. No field, route or status removed or renamed. |
@@ -400,3 +401,5 @@ From live evaluation runs (`docs/evaluation/`); only `answerId` values are rando
 **`STATUS_API=on`.**
 - `GET /api/status` → `{ checkedAt, providers: [{ name, model, reachable }] }`, cached for 5 minutes. "Reachable" means a list or key request succeeded, not that an answer will. No hosts, URLs or keys.
 - `GET /api/about` → library version, sources, glossary version, default settings, last evaluation (`null` until `data/last-eval.json` exists) and the README's limitations.
+
+**Counters export.** `GET /api/counters/export` exists only when `COUNTERS=on` and `COUNTERS_EXPORT_TOKEN` (at least 24 characters) is set. Send `Authorization: Bearer <token>`; 401 otherwise; 5 requests a minute. Reply: `{ exportedAt, note, topics: [{ topic, total, hasFixedAnswer, languages, outcomes }] }`. No question text, IP address or session ID. **Counts reset on every restart and redeploy on free hosting.**

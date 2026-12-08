@@ -398,3 +398,7 @@ Orchestrator and tools, source staging and freshness, anonymous counters, low-ba
 ## 2026-12-08 · Proposed extra answer checks (D-051, off)
 
 Yoruba and Igbo patterns and a registration check behind ANSWER_CHECKS_EXTRA, with tests and an offline replay.
+
+## 2026-12-08 · Pending prompts listed, counters export, registration check split (D-051, D-052)
+
+Prompts document has a pending-approval section. Protected counters export with tests. English-only registration flag (off) and a replay mode for new answers.

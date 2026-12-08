@@ -31,6 +31,9 @@ export interface AskInput {
   revise?: string[];
 }
 
+/** Added to the question for the agent's single rewrite. Pending approval (docs/prompts/PROMPTS.md). */
+export const reviseNote = (problems: string[]) => `A first draft was rejected (${problems.slice(0, 3).join("; ")}). Write it again using only the passages, citing each sentence.`;
+
 const NO_PROVENANCE: Provenance = { provider: "none", model: null, attribution: null, natlas: false };
 
 export interface Hybrid {
@@ -60,7 +63,7 @@ export class AnswerService {
     glossary: Glossary,
     router: ModelRouter,
     contested: ContestedTopics | null = null,
-    options: { claimCheck?: boolean; claimCheckLanguages?: Language[]; translate?: boolean; claimJudge?: "natlas" | "fallback"; figureCheck?: boolean; requestLimitMs?: number; hybrid?: Hybrid; semantic?: SemanticTopics; mergeGuardRestate?: boolean; answerChecks?: boolean; answerChecksExtra?: boolean } = {},
+    options: { claimCheck?: boolean; claimCheckLanguages?: Language[]; translate?: boolean; claimJudge?: "natlas" | "fallback"; figureCheck?: boolean; requestLimitMs?: number; hybrid?: Hybrid; semantic?: SemanticTopics; mergeGuardRestate?: boolean; answerChecks?: boolean; answerChecksExtra?: boolean; registrationCheck?: boolean } = {},
   ) {
     this.library = library;
     this.glossary = glossary;
@@ -78,6 +81,7 @@ export class AnswerService {
     this.mergeGuardRestate = options.mergeGuardRestate ?? false;
     this.answerChecks = options.answerChecks ?? true;
     this.answerChecksExtra = options.answerChecksExtra ?? false;
+    this.registrationCheck = options.registrationCheck ?? false;
     for (const p of library.passages) {
       const key = `${p.documentId}|${p.section}`;
       this.sections.set(key, [...(this.sections.get(key) ?? []), p]);
@@ -91,6 +95,7 @@ export class AnswerService {
   private readonly mergeGuardRestate: boolean;
   private readonly answerChecks: boolean;
   private readonly answerChecksExtra: boolean;
+  private readonly registrationCheck: boolean;
   private readonly sections = new Map<string, Passage[]>();
 
   /** Answers one question within the request limit. The limit only cuts waiting short; it changes no answer rule. */
@@ -174,7 +179,7 @@ export class AnswerService {
           system: composeSystemPrompt(this.library, passages, writeIn, detail),
           user: [
             writeIn !== language && restated ? `${question}\n(In English: ${restated})` : question,
-            ...(input.revise ? [`A first draft was rejected (${input.revise.slice(0, 3).join("; ")}). Write it again using only the passages, citing each sentence.`] : []),
+            ...(input.revise ? [reviseNote(input.revise)] : []),
           ].join("\n"),
           language: writeIn,
           userId: input.userId,
@@ -212,7 +217,7 @@ export class AnswerService {
         draft.displayText.replace(/[[d, ]+]/g, " "),
         passages.filter((q) => cited.has(q.passageId)).map((q) => q.text).join(" "),
         [question, restated].join(" "),
-        this.answerChecksExtra,
+        { patterns: this.answerChecksExtra, registration: this.answerChecksExtra || (this.registrationCheck && language === "en") },
       );
       if (!finding) return null;
       const fixed = finding.topic ? this.contested?.byId(finding.topic) : null;

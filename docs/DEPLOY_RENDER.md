@@ -122,3 +122,11 @@ Each returns `"reason":"contested"` with citations.
 - The app's own licence-cap counter cannot be relied on here, because it restarts from zero. The N-ATLaS limit of 1,000 active users per 30 days still applies.
 - Hosting location and how Render handles request data: **TO BE CONFIRMED** (`docs/PRIVACY.md`).
 - The safety conditions (named reviewers, complaints channel, native-speaker review) still apply.
+
+## Anonymous counters (optional)
+
+To collect them set `COUNTERS=on`. To read them, also set `COUNTERS_EXPORT_TOKEN` in the Render dashboard (a random value of at least 24 characters; never put it in a file in the repository), then:
+
+    curl -H "Authorization: Bearer $COUNTERS_EXPORT_TOKEN" https://<your service address>/api/counters/export
+
+**Counts reset on every restart, spin-down and redeploy** on the free tier, so export before you redeploy and treat the numbers as partial.

@@ -5,6 +5,11 @@ import { NOT_IN_SOURCES, RELEVANCE_SYSTEM_PROMPT, RESTATE_SYSTEM_PROMPT, compose
 import { GUARD_SYSTEM_PROMPT } from "../core/guard.ts";
 import { MESSAGES, type MessageKey } from "../core/messages.ts";
 import { translateSystemPrompt } from "../core/translate.ts";
+import { CALENDAR_TEXT } from "../agent/calendar.ts";
+import { INTENT_SYSTEM_PROMPT } from "../agent/orchestrator.ts";
+import { CLARIFY_TEXT } from "../agent/tools.ts";
+import { GUARD_RESTATE_SYSTEM_PROMPT } from "../core/guard.ts";
+import { reviseNote } from "../core/pipeline.ts";
 import type { Detail, Language, LibraryIndex } from "../core/types.ts";
 
 const block = (s: string) => "```text\n" + s + "\n```\n";
@@ -66,5 +71,37 @@ out += `\n### 3.2 Fixed and contested topics (\`data/contested.json\`)\n`;
 for (const t of topics) {
   out += `\n#### \`${t.id}\` (${t.title})\n`;
   for (const l of languages) out += `\n**${names[l]}**\n${block(t.message[l])}`;
+}
+
+out += `
+## 4. Switched off: pending approval; local-language text unreviewed
+
+Nothing in this section is sent or shown unless a flag that is off by default is switched on.
+
+### 4.1 Agent: sort an ambiguous date question (\`AGENT\`)
+
+**Pending approval.** Reply limit 6 tokens; anything but ELECTION_DATE means a normal answer. Source: \`src/agent/orchestrator.ts\`.
+
+**System message**
+${block(INTENT_SYSTEM_PROMPT)}
+**User message**
+${block("{question}")}
+### 4.2 Agent: the single rewrite (\`AGENT\`)
+
+**Pending approval.** Prompt 2.3 or 2.4 again, with this line after the question:
+${block(reviseNote(["{reason 1}", "{reason 2}"]))}
+### 4.3 Merged guard and search restatement (\`MERGE_GUARD_RESTATE\`)
+
+**Pending approval.** Built from prompts 2.1 and 2.2; only the reply format differs. Source: \`src/core/guard.ts\`.
+${block(GUARD_RESTATE_SYSTEM_PROMPT)}
+### 4.4 Agent fixed texts (\`AGENT\`)
+
+**Pending approval; local-language text unreviewed, needs native speaker.** Election names and dates are filled in from the calendar page.
+`;
+for (const l of languages) {
+  const t = CALENDAR_TEXT[l];
+  out += `\n**${names[l]}**\n`;
+  out += `- Election: ${t.event("{election}", "{date}", 39)}\n- Election today: ${t.event("{election}", "{date}", 0)}\n`;
+  out += `- No upcoming election: ${t.none}\n- Date not in the documents: ${t.missing}\n- Closing line: ${t.confirm}\n- Clarifying question: ${CLARIFY_TEXT[l]}\n`;
 }
 writeFileSync("docs/prompts/PROMPTS.md", out);

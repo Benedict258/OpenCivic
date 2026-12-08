@@ -33,6 +33,14 @@ export interface ToolContext {
 const Language = z.enum(LANGUAGES);
 const Section = z.object({ passageId: z.string(), documentId: z.string(), section: z.string(), text: z.string() });
 
+/** Hausa, Yoruba and Igbo wording is unreviewed, needs native speaker. */
+export const CLARIFY_TEXT = {
+  en: "Can you say a little more? For example: registration, your voter's card, voting day, or results.",
+  ha: "Za ka iya kara bayani? Misali: rajista, katin zabe, ranar zabe, ko sakamako.",
+  yo: "Ṣé o lè ṣàlàyé díẹ̀ sí i? Fún àpẹẹrẹ: ìforúkọsílẹ̀, káàdì ìdìbò, ọjọ́ ìdìbò, tàbí èsì.",
+  ig: "Ị nwere ike ikwu ntakịrị ọzọ? Dịka: ndebanye aha, kaadị vootu, ụbọchị ntuli aka, ma ọ bụ nsonaazụ.",
+};
+
 const tool = <I, O>(t: Tool<I, O>) => t;
 
 export function buildTools(ctx: ToolContext) {
@@ -123,15 +131,7 @@ export function buildTools(ctx: ToolContext) {
       label: "Asked what you meant",
       input: z.object({ language: Language }),
       output: z.object({ question: z.string() }),
-      // Hausa, Yoruba and Igbo wording is unreviewed, needs native speaker.
-      run: ({ language }) => ({
-        question: {
-          en: "Can you say a little more? For example: registration, your voter's card, voting day, or results.",
-          ha: "Za ka iya kara bayani? Misali: rajista, katin zabe, ranar zabe, ko sakamako.",
-          yo: "Ṣé o lè ṣàlàyé díẹ̀ sí i? Fún àpẹẹrẹ: ìforúkọsílẹ̀, káàdì ìdìbò, ọjọ́ ìdìbò, tàbí èsì.",
-          ig: "Ị nwere ike ikwu ntakịrị ọzọ? Dịka: ndebanye aha, kaadị vootu, ụbọchị ntuli aka, ma ọ bụ nsonaazụ.",
-        }[language],
-      }),
+      run: ({ language }) => ({ question: CLARIFY_TEXT[language] }),
     }),
     transcribe: tool({
       name: "transcribe",

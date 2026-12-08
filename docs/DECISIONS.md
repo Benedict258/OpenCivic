@@ -431,3 +431,7 @@ Reachability by list or key requests only, cached. Facts are read from repositor
 **Proposed** (unreviewed, needs native speaker): wider Yoruba and Igbo website and office wording, and a check for "am I registered?" answers that send people to a polling unit, election office or BVAS (section 19 gives the registration area and the website).
 
 **Replay** (`node src/eval/replay-answer-checks.ts --extra`), additional answers changed: English 5, Hausa 0, Yoruba 2, Igbo 3. On our reading 8 are wrong; 2 are mostly supported with a website mention that their cited section does not contain (one Yoruba, one Igbo). The patterns were written after reading these answers, so the figures say nothing about unseen text. Off until the wording is reviewed and the team lead decides.
+
+## D-052 · Protected counters export
+
+Render's free tier has no shell, so counters could not be read there. The route exists only with counters on and a token set; bearer token compared in constant time; 5 requests a minute; aggregates only. It does not stop the counts being lost at restart or redeploy. The request log records method, path and status, not headers.

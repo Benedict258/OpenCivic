@@ -80,6 +80,10 @@ const EnvSchema = z.object({
   STATUS_API: z.enum(["on", "off"]).default("off"),
   /** Proposed Yoruba and Igbo patterns and the registration check (D-051). Unreviewed. */
   ANSWER_CHECKS_EXTRA: z.enum(["on", "off"]).default("off"),
+  /** The registration check of D-051 for English answers only. */
+  REGISTRATION_CHECK_EN: z.enum(["on", "off"]).default("off"),
+  /** At least 24 characters. Unset: the counters export route does not exist. Set it in the host's settings only. */
+  COUNTERS_EXPORT_TOKEN: z.union([z.literal(""), z.string().min(24, "COUNTERS_EXPORT_TOKEN must be at least 24 characters")]).default(""),
   LIBRARY_PATH: z.string().default("sources/index/library.json"),
   GLOSSARY_PATH: z.string().default("data/glossary.json"),
   DATA_DIR: z.string().default("var"),
