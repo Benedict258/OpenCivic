@@ -390,3 +390,16 @@ Question-side routing is not tuned further (D-042). Instead a drafted answer is 
 | Mostly supported (one added line) | 0 | 0 | 0 | 1 |
 
 **Limits.** The patterns were built from failures in these same reports, and two faults found in the first replay were fixed against it, so these figures show few false alarms on known text and say nothing about how many new errors are caught. The judgement is ours; no native speaker has reviewed it. No Yoruba answer was flagged, which may mean the Yoruba patterns miss. Some wrong "am I registered?" answers that send people to an office or polling station still pass.
+
+## D-045 · Offline glossary expansion from embeddings (not adopted)
+
+Tried as a way to get the gain of hybrid search with no runtime calls (`src/eval/glossary-expansion.ts`): for each non-generic glossary term, the 5 most distinctive words of its 3 closest passages were added to its search expansion. The method was fixed before measuring and run once.
+
+| Correct section in top 4 | all | en | ha | yo | ig | first (all) |
+|---|---|---|---|---|---|---|
+| Current glossary | 58/80 | 17/20 | 14/20 | 13/20 | 14/20 | 51/80 |
+| Widened glossary | 58/80 | 15/20 | 14/20 | 14/20 | 15/20 | 49/80 |
+
+No gain, so the glossary is unchanged. A different method might do better; choosing one against this gold set would overfit it.
+
+A test now confirms that a question containing personal data causes no embedding call with hybrid search and semantic routing both on.

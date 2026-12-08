@@ -98,3 +98,18 @@ describe("merged guard and restatement", () => {
     expect(tasks).toEqual(["guard", "compose"]);
   });
 });
+
+describe("personal data never reaches the embedding provider", () => {
+  it("screens before any embedding call, with both features on", async () => {
+    const sent: string[] = [];
+    const spy: Embedder = { ...fake, embed: async (texts, kind, signal) => (sent.push(...texts), fake.embed(texts, kind, signal)) };
+    const index = new VectorIndex({ model: "fake", dimensions: 2, libraryVersion: library.version, builtAt: "", vectors: Object.fromEntries(library.passages.map((p: { id: string }) => [p.id, encodeVector(Float32Array.from([0, 1]))])) }, library.passages, library.version);
+    const service = new AnswerService(library, glossary, new ModelRouter([]), topics, { hybrid: { embedder: spy, index }, semantic: new SemanticTopics(spy, { "voting-hours": ["zebra"] }, 0.9) });
+    for (const question of ["My phone number is 08031234567, who can observe an election?", "Email me at ada@example.com about election observers"]) {
+      expect((await ask(service, question)).reason).toBe("personal_data");
+    }
+    expect(sent).toEqual([]);
+    await ask(service, "Who can observe an election?");
+    expect(sent).toContain("Who can observe an election?");
+  });
+});
