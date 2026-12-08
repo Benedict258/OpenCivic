@@ -65,6 +65,8 @@ const EnvSchema = z.object({
   EMBEDDINGS_PATH: z.string().default("sources/index/embeddings.json"),
   /** One model call for the guard and the search restatement in Hausa, Yoruba and Igbo (D-043). Off until evaluated. */
   MERGE_GUARD_RESTATE: z.enum(["on", "off"]).default("off"),
+  /** Code checks for known wrong claims in drafted answers (D-044). */
+  ANSWER_CHECKS: z.enum(["on", "off"]).default("on"),
   LIBRARY_PATH: z.string().default("sources/index/library.json"),
   GLOSSARY_PATH: z.string().default("data/glossary.json"),
   DATA_DIR: z.string().default("var"),

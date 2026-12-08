@@ -368,3 +368,25 @@ Caveats: the gold set is our own, unreviewed, and the same questions have been u
 - **Restatement for English:** already skipped (the code only restates Hausa, Yoruba and Igbo).
 - **Merged guard and restatement** (`MERGE_GUARD_RESTATE`): built, **off**, not yet evaluated.
 - **Code check instead of the model relevance check:** not built. The stored reports keep 688 approved drafts and none of the 52 rejected ones, so agreement on rejections cannot be measured. Evaluation runs now save what the relevance check saw and said, so this can be revisited.
+
+## D-044 · Answer-side checks for known wrong claims (ON)
+
+Question-side routing is not tuned further (D-042). Instead a drafted answer is checked in code, before the figure and relevance checks:
+
+| Pattern | Result |
+|---|---|
+| A way to find a polling unit the sources do not give (card, officials, website, NIN), for polling-unit questions | fixed polling-unit text |
+| Extra documents for a registration transfer ("proof of residency") | fixed transfer text |
+| An opening time other than 8:00/8:30am, or a closing time other than 2:30pm | fixed voting-hours text |
+| An office, police station, website or phone line that no cited passage names | official passages, notice `claims_unverified` |
+
+**Replay** of every stored report, no model calls (`node src/eval/replay-answer-checks.ts`): 18 of 402 distinct answered texts change.
+
+| | en | ha | yo | ig |
+|---|---|---|---|---|
+| Distinct answers | 110 | 99 | 94 | 99 |
+| Changed | 8 | 5 | 0 | 5 |
+| Of those, wrong on our reading | 8 | 5 | 0 | 4 |
+| Mostly supported (one added line) | 0 | 0 | 0 | 1 |
+
+**Limits.** The patterns were built from failures in these same reports, and two faults found in the first replay were fixed against it, so these figures show few false alarms on known text and say nothing about how many new errors are caught. The judgement is ours; no native speaker has reviewed it. No Yoruba answer was flagged, which may mean the Yoruba patterns miss. Some wrong "am I registered?" answers that send people to an office or polling station still pass.

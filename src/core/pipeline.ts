@@ -3,6 +3,7 @@ import { NoModelAvailableError, RequestBudget, type ModelRouter } from "../model
 import { CLAIMS_SYSTEM_PROMPT, claimsUserMessage, parseClaimsReply, removeSentences, splitSentences } from "./claims.ts";
 import { RELEVANCE_SYSTEM_PROMPT, RESTATE_SYSTEM_PROMPT, checkGrounding, composeSystemPrompt, labelPassages, parseRelevanceReply, type PromptPassage } from "./compose.ts";
 import { checkTranslation, translateSystemPrompt } from "./translate.ts";
+import { checkAnswer } from "./answer-checks.ts";
 import { checkFigures } from "./figures.ts";
 import type { ContestedTopics } from "./contested.ts";
 import { expandQuery, type Glossary } from "./glossary.ts";
@@ -57,7 +58,7 @@ export class AnswerService {
     glossary: Glossary,
     router: ModelRouter,
     contested: ContestedTopics | null = null,
-    options: { claimCheck?: boolean; claimCheckLanguages?: Language[]; translate?: boolean; claimJudge?: "natlas" | "fallback"; figureCheck?: boolean; requestLimitMs?: number; hybrid?: Hybrid; semantic?: SemanticTopics; mergeGuardRestate?: boolean } = {},
+    options: { claimCheck?: boolean; claimCheckLanguages?: Language[]; translate?: boolean; claimJudge?: "natlas" | "fallback"; figureCheck?: boolean; requestLimitMs?: number; hybrid?: Hybrid; semantic?: SemanticTopics; mergeGuardRestate?: boolean; answerChecks?: boolean } = {},
   ) {
     this.library = library;
     this.glossary = glossary;
@@ -73,6 +74,7 @@ export class AnswerService {
     this.hybrid = options.hybrid ?? null;
     this.semantic = options.semantic ?? null;
     this.mergeGuardRestate = options.mergeGuardRestate ?? false;
+    this.answerChecks = options.answerChecks ?? true;
     for (const p of library.passages) {
       const key = `${p.documentId}|${p.section}`;
       this.sections.set(key, [...(this.sections.get(key) ?? []), p]);
@@ -84,6 +86,7 @@ export class AnswerService {
   private readonly hybrid: Hybrid | null;
   private readonly semantic: SemanticTopics | null;
   private readonly mergeGuardRestate: boolean;
+  private readonly answerChecks: boolean;
   private readonly sections = new Map<string, Passage[]>();
 
   /** Answers one question within the request limit. The limit only cuts waiting short; it changes no answer rule. */
@@ -190,6 +193,29 @@ export class AnswerService {
       return { ...base, status: "not_confirmed", reason: "grounding_failed", text: message(language, "not_confirmed"), citations: this.cite(results.map((r) => r.passage.id), sectionText), provenance: reply.provenance, notices: [...providerNotices, "related_passages"], diagnostics: grounding.problems };
     }
 
+    // 5a. Known failure patterns in a drafted answer (D-044). Before the figure check, so wrong hours get the fixed text.
+    // With the claim check on, this runs after it instead, on what is left.
+    const claiming = this.claimCheck && (!this.claimLanguages || this.claimLanguages.includes(language));
+    const knownWrong = (draft: typeof grounding): AskResult | null => {
+      if (!this.answerChecks) return null;
+      const cited = new Set(draft.cited);
+      const finding = checkAnswer(
+        draft.displayText.replace(/[[d, ]+]/g, " "),
+        passages.filter((q) => cited.has(q.passageId)).map((q) => q.text).join(" "),
+        [question, restated].join(" "),
+      );
+      if (!finding) return null;
+      const fixed = finding.topic ? this.contested?.byId(finding.topic) : null;
+      const diagnostics = ["answer check " + finding.check + ": " + finding.detail.slice(0, 120)];
+      if (fixed) {
+        return { ...base, status: "not_confirmed", reason: "contested", text: fixed.topic.message[language], citations: this.cite(fixed.passages.map((p) => p.id)), provenance: NO_PROVENANCE, notices: [...notices, ...(fixed.topic.kind === "fixed" ? [] : ["contested"])], diagnostics };
+      }
+      const passagesOnly = this.retrievalOnly(base, results, providerNotices, false);
+      return { ...passagesOnly, notices: [...passagesOnly.notices, "claims_unverified"], diagnostics };
+    };
+    const early = claiming ? null : knownWrong(grounding);
+    if (early) return early;
+
     // 5b. Deterministic figure check (no model): a time of day must appear in the cited passages in the same role (open or
     // close), and an amount of time ("90 days") with the same unit. If not, show the official passages only.
     if (this.figureCheck) {
@@ -232,6 +258,9 @@ export class AnswerService {
         extraNotices.push("claims_removed");
       }
     }
+
+    const late = claiming ? knownWrong(checked) : null;
+    if (late) return late;
 
     // 7. Relevance check on the text the user would see: does it address the question? If the check cannot run or its
     // reply is unclear, show the official passages only.

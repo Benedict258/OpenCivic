@@ -23,6 +23,7 @@ const service = new AnswerService(library, glossary, router, ContestedTopics.loa
   claimCheck: config.CLAIM_CHECK !== "off",
     ...embeddingFeatures(config, library),
     mergeGuardRestate: config.MERGE_GUARD_RESTATE === "on",
+    answerChecks: config.ANSWER_CHECKS === "on",
   figureCheck: config.FIGURE_CHECK !== "off",
   requestLimitMs: config.REQUEST_LIMIT_MS,
   ...(config.CLAIM_CHECK === "en" ? { claimCheckLanguages: ["en" as const] } : {}),

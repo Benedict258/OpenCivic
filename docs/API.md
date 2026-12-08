@@ -321,6 +321,7 @@ A drafted answer that only says "the documents do not explain this" is returned 
 | `related_passages` | Citations are related passages, not sources of an answer | "Related official passages" |
 | `relevance_unavailable` | An answer was written but could not be checked, so only passages are shown | "We couldn't check the answer, so here are the official passages." |
 | `claim_check_unavailable` | An answer was written but its sentences could not be checked against the passages, so only passages are shown (`status: retrieval_only`) | Same as `relevance_unavailable` |
+| `claims_unverified` | A drafted answer named an office, website or phone line that no cited passage names, so only passages are shown (`status: retrieval_only`) | Same as `relevance_unavailable` |
 | `figures_unverified` | An answer was written but a time, time range, date or amount of time in it is not in the cited passages, so only passages are shown (`status: retrieval_only`) | Same as `relevance_unavailable` |
 | `time_limit` | The models did not reply within the request limit, so only passages are shown | "Writing an answer took too long, so here are the official passages." |
 | `claims_removed` | Sentences the passages did not support were removed from the answer before it was shown | "Parts of the answer that the official passages did not support were removed." |
@@ -373,6 +374,7 @@ From live evaluation runs (`docs/evaluation/`); only `answerId` values are rando
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-05 | First published contract. |
+| 1.2.8 | 2026-12-08 | Additive: new notice `claims_unverified`; a drafted answer with a known wrong claim may be replaced by a fixed topic reply. No field, route or status removed or renamed. |
 | 1.2.7 | 2026-12-08 | Additive: refusal reasons `harmful` and `out_of_scope` can now be returned; the `results_validity` text changed; fixed topics reply without calling a model. No field, route or status removed or renamed. |
 | 1.2.6 | 2026-12-08 | Non-breaking: new notice `time_limit`. `/api/ask` stops waiting for models after 45 s and speech requests after 30 s each (`speech_unavailable`). No field, route, status or reason changed. |
 | 1.2.5 | 2026-12-07 | Non-breaking: `figures_unverified` now also covers time ranges, calendar dates and months, and amounts of time written in Hausa, Yoruba or Igbo. No field, route, status, reason or notice name changed. |

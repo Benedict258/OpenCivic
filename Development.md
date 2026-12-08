@@ -382,3 +382,7 @@ Hybrid search raised gold-set retrieval from 58 to 69 of 80; the semantic routin
 ## 2026-12-08 · Call reductions (D-043)
 
 Built the merged guard and restatement call behind a flag (off). Evaluation preload now records relevance-check inputs and replies.
+
+## 2026-12-08 · Answer-side checks (D-044)
+
+Added `src/core/answer-checks.ts` (on by default) with tests and an offline replay. README states how often fixed topics miss unseen wording.
