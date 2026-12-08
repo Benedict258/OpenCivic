@@ -64,5 +64,22 @@ for (const [id, f] of Object.entries(exp.faq)) {
 out.push("", "## 3. Contested topics (`data/contested.json`)", "", "| Topic | Checked against | Checked on | Reviewer agrees with wording? |", "|---|---|---|---|");
 for (const t of contested.topics) out.push(`| ${t.title} | ${t.checkedAgainst} | ${t.checkedOn} | |`);
 out.push("", "## Sign-off", "", "- Source library owner: [TO BE NAMED]", "- Date:", "- Library version reviewed:");
+// Section 4 goes before the sign-off.
+out.splice(out.findIndex((l) => l.includes("## Sign-off")), 0, ...[
+  "## 4. Staged pages (`sources/staging/`)",
+  "",
+  "For files made by `npm run sources:fetch`. Nothing is added to the library automatically.",
+  "",
+  "Reviewer name: __________  Date: __________  Staged file: __________",
+  "",
+  "- [ ] The URL is the official publisher's page, and the site's terms permit this use.",
+  "- [ ] The staged text matches the page as seen in a browser: no missing tables, dates or paragraphs.",
+  "- [ ] It is a public page and contains no personal data.",
+  "- [ ] What changed compared with the current library copy: __________",
+  "- [ ] Fixed answers, calendar dates and glossary entries affected: __________",
+  "",
+  "To accept: copy the text into `sources/text/` and update `sources/manifest.json` (URL, retrieval date, hash); record the staged file's `sha256` for that URL in `data/source-baseline.json`; run `npm run ingest`, `npm run embed`, `npm test` and the evaluation; commit with the reviewer's name. To reject: delete the staged files and note why.",
+  ""
+]);
 writeFileSync("docs/reviews/SOURCE_REVIEW_CHECKLIST.md", `${out.join("\n")}\n`);
 console.log(`${pages.length} OCR pages listed; priority A: ${pages.filter((p) => contestedPages.has(p) || goldPages.has(p)).join(", ")}`);

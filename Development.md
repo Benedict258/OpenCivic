@@ -390,3 +390,7 @@ Added `src/core/answer-checks.ts` (on by default) with tests and an offline repl
 ## 2026-12-08 · Offline glossary expansion tried (D-045)
 
 No retrieval gain; not adopted. Added a test that personal data never reaches the embedding provider. Queued repeat evaluations for hybrid search and the merged call.
+
+## 2026-12-08 · B4 to B8 built, all off by default (D-046 to D-050)
+
+Orchestrator and tools, source staging and freshness, anonymous counters, low-bandwidth and status endpoints; API 1.3. Tests use fakes; no live model or Firecrawl calls. Review checklist regenerated with a section for staged pages.

@@ -403,3 +403,23 @@ Tried as a way to get the gain of hybrid search with no runtime calls (`src/eval
 No gain, so the glossary is unchanged. A different method might do better; choosing one against this gold set would overfit it.
 
 A test now confirms that a question containing personal data causes no embedding call with hybrid search and semantic routing both on.
+
+## D-046 · One bounded orchestrator with typed tools (`AGENT`, off)
+
+One agent, not several. Order: personal-data screen, rules, follow-up merge, fixed answers, intent by rules (a model only for an ambiguous date question), tools, then the existing answer pipeline with its checks, with at most one rewrite after a failed grounding check; at most 8 steps within the 45 s request limit. Models never decide facts. Not measured by the answer evaluation, so it stays off. The intent prompt and the Hausa, Yoruba and Igbo calendar and clarify wording are new and unreviewed.
+
+## D-047 · Source fetching and freshness (`SOURCE_FRESHNESS`, off)
+
+`npm run sources:fetch` stages allowlisted official pages after checking robots.txt; a person reviews them; nothing merges itself. Freshness compares the hash of the fetched text with the hash a reviewer recorded (`data/source-baseline.json`), not with the library's hash of the raw PDF or HTML, which cannot match fetched text. With no recorded hash the result is "unknown". Live text is never used to answer. Firecrawl has not been run live (no key); its reply shape comes from its documentation, which says nothing about robots.txt, so our tool checks it.
+
+## D-048 · Anonymous counters (`COUNTERS`, off)
+
+Counts per (fixed topic or top two cited sections, language, outcome). No question text, IP address or session ID. On Render's free tier the file is lost at each restart or deploy and there is no shell, so `npm run faq:report` only helps where the disk and a shell exist.
+
+## D-049 · Low-bandwidth endpoints (`LITE_API`, off)
+
+A cacheable bundle of fixed answers and a text-only ask. The interface does not use them yet.
+
+## D-050 · Status and about endpoints (`STATUS_API`, off)
+
+Reachability by list or key requests only, cached. Facts are read from repository files.

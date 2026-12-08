@@ -29,7 +29,8 @@ ENV TUNNEL_ACCESS_TOKEN=
 COPY --from=deps /app/node_modules ./node_modules
 COPY package.json ./
 COPY src ./src
-COPY data/contested.json data/glossary.json data/review-status.json data/topic-examples.json ./data/
+COPY data/contested.json data/glossary.json data/review-status.json data/topic-examples.json data/source-allowlist.json ./data/
+COPY README.md ./README.md
 COPY sources/manifest.json ./sources/manifest.json
 COPY sources/index/library.json ./sources/index/library.json
 COPY sources/index/embeddings.json ./sources/index/embeddings.json

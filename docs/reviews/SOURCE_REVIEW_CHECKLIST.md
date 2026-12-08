@@ -60,7 +60,7 @@ A = Electoral Act 2026 section, G = INEC Guidelines page, C = INEC calendar page
 | FAQ-001 | How do I check if I am registered to vote? | A:9, A:15, A:17, A:19, A:20 | no | | |
 | FAQ-002 | What documents do I need to register? | A:10, A:12 | yes | | |
 | FAQ-003 | How do I collect my Permanent Voter Card (PVC)? | A:16, A:18 | yes | | |
-| FAQ-004 | What if my PVC is lost or damaged? | A:18 | no | | |
+| FAQ-004 | What if my PVC is lost or damaged? | A:18 | yes | | |
 | FAQ-005 | Can I vote without a PVC? | A:47, A:18, G:8, G:10, G:11, C:Election Day Directives & Polling Information | yes | | |
 | FAQ-006 | What time do polling units open and close? | A:45, G:10, G:11, C:Election Day Directives & Polling Information | no | | |
 | FAQ-007 | How do I find my polling unit? | A:40, A:44, A:56 | yes | | |
@@ -82,8 +82,26 @@ A = Electoral Act 2026 section, G = INEC Guidelines page, C = INEC calendar page
 
 | Topic | Checked against | Checked on | Reviewer agrees with wording? |
 |---|---|---|---|
-| Using a downloadable copy of the voter card | Electoral Act 2026 s.47(1) and s.18(1); INEC Regulations and Guidelines 2026 pp. 8, 10, 11 and 38 (OCR text); INEC election calendar page retrieved 2026-12-04 | 2026-12-05 | |
+| Using a downloadable copy of the voter card | Electoral Act 2026 s.47(1) and s.18(1); INEC Regulations and Guidelines 2026 pp. 8, 10, 11 and 38 (OCR text); INEC election calendar page retrieved 2026-12-04; answer-side routing added 2026-12-05 after the Hausa review (FAQ-003) | 2026-12-05 | |
+| A lost or damaged voter card (s.18) | Electoral Act 2026 s.18(1)-(3) and s.47(1); INEC Regulations and Guidelines 2026 pp. 8, 10 and 11 (OCR text). No passage in the Guidelines about replacing a card was found. | 2026-12-08 | |
 | Voters still queuing when the poll closes | Electoral Act 2026 s.59; INEC Regulations and Guidelines 2026 pp. 11 and 15 (OCR text) | 2026-12-05 | |
+| How to find your polling unit (the documents do not say) | Electoral Act 2026 ss.40(2), 44, 56; INEC Regulations and Guidelines 2026 p.10 (OCR text). Fixed text added 2026-12-07 for one known unsupported-sentence failure; it covers only this question. | 2026-12-07 | |
+| Transferring your registration (s.13) | Electoral Act 2026 s.13(1)-(4). Fixed text added 2026-12-07 for one known unsupported-sentence failure (proof of residency / 90-day wording); it covers only transfer questions. | 2026-12-07 | |
+| Opening and closing times on election day | INEC Regulations and Guidelines 2026 pp. 10 and 11 (OCR text); INEC election calendar page retrieved 2026-12-04; Electoral Act 2026 ss.45 and 59. Fixed text added 2026-12-07 after the live answer 'open at 8:00 AM and close at 8:30 AM'; it covers only questions about voting hours. | 2026-12-07 | |
+
+## 4. Staged pages (`sources/staging/`)
+
+For files made by `npm run sources:fetch`. Nothing is added to the library automatically.
+
+Reviewer name: __________  Date: __________  Staged file: __________
+
+- [ ] The URL is the official publisher's page, and the site's terms permit this use.
+- [ ] The staged text matches the page as seen in a browser: no missing tables, dates or paragraphs.
+- [ ] It is a public page and contains no personal data.
+- [ ] What changed compared with the current library copy: __________
+- [ ] Fixed answers, calendar dates and glossary entries affected: __________
+
+To accept: copy the text into `sources/text/` and update `sources/manifest.json` (URL, retrieval date, hash); record the staged file's `sha256` for that URL in `data/source-baseline.json`; run `npm run ingest`, `npm run embed`, `npm test` and the evaluation; commit with the reviewer's name. To reject: delete the staged files and note why.
 
 ## Sign-off
 

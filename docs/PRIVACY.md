@@ -51,3 +51,9 @@ Not an INEC service, not an official ruling, not legal advice. It never tells yo
 ## Optional search features (off)
 
 If `HYBRID_RETRIEVAL` or `SEMANTIC_ROUTING` is switched on, question text that passes the personal-data screen is sent to **Google's Gemini embedding API** (free tier), also when N-ATLaS is working. Both are off. This notice must change before either is switched on.
+
+## Optional features (off)
+
+- **Counters (`COUNTERS`):** how often each topic, language and outcome occurs. No question text, IP address or session ID.
+- **Follow-up questions (`AGENT`):** the previous question is sent back by your browser with the next one, screened for personal data the same way, and not stored by the server.
+- **Source freshness (`SOURCE_FRESHNESS`):** the server may fetch an official page through Firecrawl. No question text or user data is sent.

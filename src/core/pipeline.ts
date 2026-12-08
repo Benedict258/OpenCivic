@@ -27,6 +27,8 @@ export interface AskInput {
   userId: string;
   /** Set by the licence-cap guard: this user must not be sent to N-ATLaS. */
   skipNatlas?: boolean;
+  /** Set by the orchestrator for its single rewrite: why the first draft was rejected. */
+  revise?: string[];
 }
 
 const NO_PROVENANCE: Provenance = { provider: "none", model: null, attribution: null, natlas: false };
@@ -91,7 +93,7 @@ export class AnswerService {
 
   /** Answers one question within the request limit. The limit only cuts waiting short; it changes no answer rule. */
   async ask(input: AskInput): Promise<AskResult> {
-    const budget = new RequestBudget(this.requestLimitMs);
+    const budget = input.budget ?? new RequestBudget(this.requestLimitMs);
     const result = await this.answer({ ...input, budget });
     if (budget.expired && (result.status === "retrieval_only" || result.reason === "no_passage")) {
       return { ...result, notices: [...result.notices, "time_limit"] };
@@ -122,6 +124,7 @@ export class AnswerService {
         ...base,
         status: "not_confirmed",
         reason: "contested",
+        topic: contested.topic.id,
         text: contested.topic.message[language],
         citations: this.cite(contested.passages.map((p) => p.id)),
         provenance: NO_PROVENANCE,
@@ -131,7 +134,8 @@ export class AnswerService {
 
     // 3b. Model-based guard, for what the rules miss.
     const merged = this.mergeGuardRestate && language !== "en" ? await this.guardAndRestate(question, input) : null;
-    const modelReason = merged ? merged.reason : await this.modelGuard(question, input);
+    // A rewrite of the same question has already passed the model guard.
+    const modelReason = input.revise ? null : merged ? merged.reason : await this.modelGuard(question, input);
     if (modelReason) {
       return { ...base, status: "refused", reason: modelReason, text: message(language, modelReason), citations: [], provenance: NO_PROVENANCE, notices: [] };
     }
@@ -166,7 +170,10 @@ export class AnswerService {
         {
           task: "compose",
           system: composeSystemPrompt(this.library, passages, writeIn, detail),
-          user: writeIn !== language && restated ? `${question}\n(In English: ${restated})` : question,
+          user: [
+            writeIn !== language && restated ? `${question}\n(In English: ${restated})` : question,
+            ...(input.revise ? [`A first draft was rejected (${input.revise.slice(0, 3).join("; ")}). Write it again using only the passages, citing each sentence.`] : []),
+          ].join("\n"),
           language: writeIn,
           userId: input.userId,
           maxTokens: detail === "simple" ? 256 : 512,
@@ -208,7 +215,7 @@ export class AnswerService {
       const fixed = finding.topic ? this.contested?.byId(finding.topic) : null;
       const diagnostics = ["answer check " + finding.check + ": " + finding.detail.slice(0, 120)];
       if (fixed) {
-        return { ...base, status: "not_confirmed", reason: "contested", text: fixed.topic.message[language], citations: this.cite(fixed.passages.map((p) => p.id)), provenance: NO_PROVENANCE, notices: [...notices, ...(fixed.topic.kind === "fixed" ? [] : ["contested"])], diagnostics };
+        return { ...base, status: "not_confirmed", reason: "contested", topic: fixed.topic.id, text: fixed.topic.message[language], citations: this.cite(fixed.passages.map((p) => p.id)), provenance: NO_PROVENANCE, notices: [...notices, ...(fixed.topic.kind === "fixed" ? [] : ["contested"])], diagnostics };
       }
       const passagesOnly = this.retrievalOnly(base, results, providerNotices, false);
       return { ...passagesOnly, notices: [...passagesOnly.notices, "claims_unverified"], diagnostics };
@@ -286,6 +293,7 @@ export class AnswerService {
         ...base,
         status: "not_confirmed",
         reason: "contested",
+        topic: strayed.topic.id,
         text: strayed.topic.message[language],
         citations: this.cite(strayed.passages.map((p) => p.id)),
         provenance: NO_PROVENANCE,
@@ -338,6 +346,12 @@ export class AnswerService {
     if (!this.semantic || !this.contested) return null;
     const id = await this.semantic.match(question);
     return id ? this.contested.byId(id) : null;
+  }
+
+  /** The same search a question gets, without model calls (used by the retrieve_sections tool). */
+  async search(query: string): Promise<ScoredPassage[]> {
+    const found = retrieve(this.index, [query, ...expandQuery(this.glossary, query).expansions]);
+    return this.wholeSections(await this.withEmbeddings(found, query, ""));
   }
 
   private async checkClaims(

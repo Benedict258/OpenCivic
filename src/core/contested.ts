@@ -79,6 +79,10 @@ export class ContestedTopics {
     return null;
   }
 
+  all(): ContestedMatch[] {
+    return this.topics.map((topic) => ({ topic, passages: this.resolve(topic) }));
+  }
+
   byId(id: string): ContestedMatch | null {
     const topic = this.topics.find((t) => t.id === id);
     return topic ? { topic, passages: this.resolve(topic) } : null;

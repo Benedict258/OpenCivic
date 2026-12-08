@@ -374,6 +374,7 @@ From live evaluation runs (`docs/evaluation/`); only `answerId` values are rando
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-05 | First published contract. |
+| 1.3 | 2026-12-08 | Additive, each behind a flag that is off by default: `context` on `/api/ask`, `trace` and reason `clarify` (AGENT); notice `source_changed` (SOURCE_FRESHNESS); `/api/lite/fixed`, `/api/lite/ask` (LITE_API); `/api/status`, `/api/about` (STATUS_API). Always present: `topic` on fixed-text replies. No field, route or status removed or renamed. |
 | 1.2.8 | 2026-12-08 | Additive: new notice `claims_unverified`; a drafted answer with a known wrong claim may be replaced by a fixed topic reply. No field, route or status removed or renamed. |
 | 1.2.7 | 2026-12-08 | Additive: refusal reasons `harmful` and `out_of_scope` can now be returned; the `results_validity` text changed; fixed topics reply without calling a model. No field, route or status removed or renamed. |
 | 1.2.6 | 2026-12-08 | Non-breaking: new notice `time_limit`. `/api/ask` stops waiting for models after 45 s and speech requests after 30 s each (`speech_unavailable`). No field, route, status or reason changed. |
@@ -383,3 +384,19 @@ From live evaluation runs (`docs/evaluation/`); only `answerId` values are rando
 | 1.1 | 2026-12-05 | Non-breaking: speech output always requests MMS (header names the real engine); contested responses can also come from answer routing; prose declines reported as `model_declined`. No field, route, status, reason or notice changed. |
 | 1.2 | 2026-12-05 | Non-breaking (additive): claim-support check on every drafted answer. New optional fields `claimsCheckedBy`, `translatedBy`; new notices `claims_removed`, `claim_check_unavailable`, `translated`, `translation_unavailable`. An answer the claim check empties is reported as `not_confirmed` / `grounding_failed` (existing reason). No field, route, status or reason removed or renamed. |
 | 1.2.1 | 2026-12-06 | Non-breaking: optional test-tunnel access gate (HTTP 401 `access_token_required`, header `X-OC-Access`), off unless the server is started with `TUNNEL_ACCESS_TOKEN`; forced off in the container image. |
+
+## 1.3 additions (all off by default)
+
+`topic`: on any reply whose text is a fixed topic's, the topic id.
+
+**Agent (`AGENT=on`).** `POST /api/ask` accepts `context: { previousQuestion?: string, clarified?: boolean }`. The client holds it for the session; the server stores nothing. The reply adds `trace: [{ step, label }]`: short fixed labels, never model text. Reason `clarify` (status `not_confirmed`): `text` is a question back to the user; send the next question with `context.clarified: true` and `previousQuestion`. At most one clarifying question. Election dates are answered from the library's calendar page with the days remaining computed in code.
+
+**Notice `source_changed`** (`SOURCE_FRESHNESS=on`): the official page differs from the reviewed copy. The answer is still from the reviewed copy; show the notice with the citation's URL.
+
+**Low bandwidth (`LITE_API=on`).**
+- `GET /api/lite/fixed?language=en|ha|yo|ig` → `{ version, libraryVersion, language, answers: [{ topic, title, text, sources: [{ title, section, page, url }] }] }`, with `ETag` and `Cache-Control: public, max-age=3600`. Cache it and show it offline; re-request with `If-None-Match` (304 when unchanged).
+- `POST /api/lite/ask`: same body and headers as `/api/ask`; reply `{ answerId, status, reason?, text, sources (at most 3, no passage text), notices }`.
+
+**`STATUS_API=on`.**
+- `GET /api/status` → `{ checkedAt, providers: [{ name, model, reachable }] }`, cached for 5 minutes. "Reachable" means a list or key request succeeded, not that an answer will. No hosts, URLs or keys.
+- `GET /api/about` → library version, sources, glossary version, default settings, last evaluation (`null` until `data/last-eval.json` exists) and the README's limitations.

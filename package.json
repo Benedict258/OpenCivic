@@ -26,7 +26,10 @@
     "docs:prompts": "node src/eval/prompts-doc.ts",
     "embed": "node --env-file-if-exists=.env src/ingest/embed.ts",
     "eval:retrieval": "node --env-file-if-exists=.env src/eval/retrieval.ts",
-    "eval:semantic": "node --env-file-if-exists=.env src/eval/semantic.ts"
+    "eval:semantic": "node --env-file-if-exists=.env src/eval/semantic.ts",
+    "sources:fetch": "node --env-file-if-exists=.env src/sources/cli.ts",
+    "faq:report": "node --env-file-if-exists=.env src/server/faq-cli.ts",
+    "faq:export": "node --env-file-if-exists=.env src/server/faq-cli.ts export"
   },
   "dependencies": {
     "@fastify/rate-limit": "^11.3.0",

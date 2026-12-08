@@ -64,7 +64,7 @@ export type AnswerStatus = "answered" | "not_confirmed" | "refused" | "retrieval
 
 export type RefusalReason = "partisan" | "legal_advice" | "personal_data" | "results_validity" | "out_of_scope" | "harmful";
 
-export type NotConfirmedReason = "no_passage" | "model_declined" | "grounding_failed" | "not_relevant" | "conflicting_sources" | "contested";
+export type NotConfirmedReason = "no_passage" | "model_declined" | "grounding_failed" | "not_relevant" | "conflicting_sources" | "contested" | "clarify";
 
 /** Who produced a piece of model output. Only `natlas: true` output may carry the N-ATLaS attribution. */
 export interface Provenance {
@@ -101,6 +101,8 @@ export interface AskResult {
   /** Answer text in the user's language (or a fixed, pre-written message for refusals and "not confirmed"). */
   text: string;
   reason?: RefusalReason | NotConfirmedReason;
+  /** Id of the fixed topic whose text this is. */
+  topic?: string;
   citations: Citation[];
   provenance: Provenance;
   /** Model that ran the relevance check on an answered result (may differ from the one that wrote it). */

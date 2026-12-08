@@ -67,6 +67,17 @@ const EnvSchema = z.object({
   MERGE_GUARD_RESTATE: z.enum(["on", "off"]).default("off"),
   /** Code checks for known wrong claims in drafted answers (D-044). */
   ANSWER_CHECKS: z.enum(["on", "off"]).default("on"),
+  /** Bounded orchestrator with tools, follow-ups and a trace (API 1.3, D-046). */
+  AGENT: z.enum(["on", "off"]).default("off"),
+  /** Compare official pages with the reviewed copy (D-047). Needs FIRECRAWL_API_KEY. */
+  SOURCE_FRESHNESS: z.enum(["on", "off"]).default("off"),
+  FIRECRAWL_API_KEY: z.string().default(""),
+  /** Anonymous (topic, language, outcome) counters (D-048). */
+  COUNTERS: z.enum(["on", "off"]).default("off"),
+  /** Low-bandwidth endpoints (D-049). */
+  LITE_API: z.enum(["on", "off"]).default("off"),
+  /** /api/status and /api/about (D-050). */
+  STATUS_API: z.enum(["on", "off"]).default("off"),
   LIBRARY_PATH: z.string().default("sources/index/library.json"),
   GLOSSARY_PATH: z.string().default("data/glossary.json"),
   DATA_DIR: z.string().default("var"),
