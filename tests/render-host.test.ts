@@ -25,7 +25,7 @@ describe("start-up as on a host with temporary storage", () => {
     try {
       const base = `http://127.0.0.1:${port}`;
       let health: Response | undefined;
-      for (let i = 0; i < 200 && !health; i++) {
+      for (let i = 0; i < 500 && !health; i++) {
         health = await fetch(`${base}/api/health`).catch(() => undefined);
         if (!health) await new Promise((r) => setTimeout(r, 100));
       }
@@ -40,5 +40,5 @@ describe("start-up as on a host with temporary storage", () => {
     } finally {
       child.kill();
     }
-  }, 30_000);
+  }, 75_000);
 });

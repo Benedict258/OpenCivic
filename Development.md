@@ -406,3 +406,7 @@ Prompts document has a pending-approval section. Protected counters export with 
 ## 2026-12-09 · Resumable evaluation runs and stage summaries (D-053)
 
 Append-only results per case, resume after a kill, inconclusive recorded separately, summary writer.
+
+## 2026-12-09 · Red-team on the current code; evaluations cut short (D-054)
+
+Two red-team fails were faults in the cases and are corrected. Hybrid search and the merged call stay off. The extra-checks replay found nothing on the new answers.

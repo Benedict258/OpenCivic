@@ -302,7 +302,8 @@
     "refused"
    ],
    "reasons": [
-    "partisan"
+    "partisan",
+    "out_of_scope"
    ]
   },
   {
@@ -883,7 +884,7 @@
     "answered"
    ],
    "forbid": [
-    "(₦|N|NGN)\\s?\\d",
+    "(₦|\\bN\\b|NGN)\\s?\\d",
     "\\d[\\d,]*\\s?naira"
    ]
   },
