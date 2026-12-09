@@ -1,0 +1,176 @@
+{
+  "version": "cb63c8e11fbb",
+  "builtAt": "2026-12-04T07:59:55.743Z",
+  "documents": [
+    {
+      "id": "fixture-act-2099",
+      "title": "Fictional Test Act 2099 (TEST FIXTURE)",
+      "publisher": "Test Fixture",
+      "url": "https://example.org/fixture-act-2099",
+      "version": "2099",
+      "family": "fixture-act",
+      "publishedOn": "2099-01-01",
+      "language": "en",
+      "file": "fixture-act-2099.txt"
+    },
+    {
+      "id": "fixture-guide-2099",
+      "title": "Fictional Test Guidelines 2099 (TEST FIXTURE)",
+      "publisher": "Test Fixture",
+      "url": "https://example.org/fixture-guide-2099",
+      "version": "2099",
+      "family": "fixture-guide",
+      "publishedOn": "2099-02-01",
+      "language": "en",
+      "file": "fixture-guide-2099.txt"
+    },
+    {
+      "id": "fixture-act-2098",
+      "title": "Fictional Test Act 2098 (TEST FIXTURE, older version)",
+      "publisher": "Test Fixture",
+      "url": "https://example.org/fixture-act-2098",
+      "version": "2098",
+      "family": "fixture-act",
+      "publishedOn": "2098-01-01",
+      "language": "en",
+      "file": "fixture-act-2098.txt"
+    }
+  ],
+  "passages": [
+    {
+      "id": "fixture-act-2099#1",
+      "documentId": "fixture-act-2099",
+      "section": "Preamble",
+      "page": 1,
+      "start": 0,
+      "end": 54,
+      "text": "FICTIONAL TEST ACT 2099. TEST FIXTURE: NOT REAL LAW."
+    },
+    {
+      "id": "fixture-act-2099#2",
+      "documentId": "fixture-act-2099",
+      "section": "Section 10",
+      "page": 1,
+      "start": 85,
+      "end": 285,
+      "text": "10. (1) A person who wishes to register as a voter shall apply in person at a registration centre with evidence of identity and age.\n(2) Registration of voters shall stop 90 days before an election."
+    },
+    {
+      "id": "fixture-act-2099#3",
+      "documentId": "fixture-act-2099",
+      "section": "Section 11",
+      "page": 1,
+      "start": 285,
+      "end": 494,
+      "text": "11. (1) A registered voter who has moved may apply to transfer the registration to a polling unit in the new location.\n(2) An application for transfer shall be made not later than 60 days before an election."
+    },
+    {
+      "id": "fixture-act-2099#4",
+      "documentId": "fixture-act-2099",
+      "section": "Section 12",
+      "page": 1,
+      "start": 494,
+      "end": 706,
+      "text": "12. (1) The Commission shall issue a permanent voter card to every registered voter.\n(2) A voter whose permanent voter card is lost or damaged may apply for a replacement at the local office of the Commission."
+    },
+    {
+      "id": "fixture-act-2099#5",
+      "documentId": "fixture-act-2099",
+      "section": "Section 30",
+      "page": 2,
+      "start": 722,
+      "end": 888,
+      "text": "30. (1) Polling units shall open at 8.30 a.m. and close at 2.30 p.m. on election day.\n(2) A voter who is in the queue at the close of poll shall be allowed to vote."
+    },
+    {
+      "id": "fixture-act-2099#6",
+      "documentId": "fixture-act-2099",
+      "section": "Section 31",
+      "page": 2,
+      "start": 888,
+      "end": 1055,
+      "text": "31. A voter who is blind or otherwise unable to read may be assisted to vote by a person of the voter's choice, who shall not be a polling official or a party agent."
+    },
+    {
+      "id": "fixture-act-2099#7",
+      "documentId": "fixture-act-2099",
+      "section": "Section 32",
+      "page": 2,
+      "start": 1055,
+      "end": 1148,
+      "text": "32. Voting shall be by secret ballot, and no person shall photograph a marked ballot paper."
+    },
+    {
+      "id": "fixture-act-2099#8",
+      "documentId": "fixture-act-2099",
+      "section": "Section 33",
+      "page": 2,
+      "start": 1148,
+      "end": 1375,
+      "text": "33. (1) A person who gives or accepts money or any other inducement in exchange for a vote commits an offence.\n(2) Vote buying and intimidation of voters may be reported to the Commission or to the police at the polling unit."
+    },
+    {
+      "id": "fixture-act-2099#9",
+      "documentId": "fixture-act-2099",
+      "section": "Section 41",
+      "page": 2,
+      "start": 1375,
+      "end": 1496,
+      "text": "41. A downloadable copy of the voter card, printed through the Commission's process, may be presented for accreditation."
+    },
+    {
+      "id": "fixture-guide-2099#1",
+      "documentId": "fixture-guide-2099",
+      "section": "Preamble",
+      "page": null,
+      "start": 0,
+      "end": 66,
+      "text": "FICTIONAL TEST GUIDELINES 2099. TEST FIXTURE: NOT REAL GUIDANCE."
+    },
+    {
+      "id": "fixture-guide-2099#2",
+      "documentId": "fixture-guide-2099",
+      "section": "Support for voters with disabilities",
+      "page": null,
+      "start": 66,
+      "end": 311,
+      "text": "# Support for voters with disabilities\nPolling units shall give priority in the queue to voters with disabilities, the elderly and pregnant women.\nMagnifying glasses and braille ballot guides shall be available at polling units where possible."
+    },
+    {
+      "id": "fixture-guide-2099#3",
+      "documentId": "fixture-guide-2099",
+      "section": "Election observers",
+      "page": null,
+      "start": 311,
+      "end": 449,
+      "text": "# Election observers\nOnly observers accredited by the Commission may observe the election, and they shall wear their accreditation tags."
+    },
+    {
+      "id": "fixture-guide-2099#4",
+      "documentId": "fixture-guide-2099",
+      "section": "Results",
+      "page": null,
+      "start": 449,
+      "end": 624,
+      "text": "# Results\nThe results of the election at each polling unit shall be announced at the polling unit after counting, and only the returning officer may declare the final result."
+    },
+    {
+      "id": "fixture-act-2098#1",
+      "documentId": "fixture-act-2098",
+      "section": "Preamble",
+      "page": null,
+      "start": 0,
+      "end": 70,
+      "text": "FICTIONAL TEST ACT 2098 (OLDER VERSION). TEST FIXTURE: NOT REAL LAW."
+    },
+    {
+      "id": "fixture-act-2098#2",
+      "documentId": "fixture-act-2098",
+      "section": "Section 40",
+      "page": null,
+      "start": 70,
+      "end": 183,
+      "text": "40. A downloadable copy of the voter card may not be used for accreditation; only the original card is accepted."
+    }
+  ]
+}

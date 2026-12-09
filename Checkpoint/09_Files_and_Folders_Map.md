@@ -1,6 +1,6 @@
 # 09 Files and folders map
 
-Generated or heavy folders that exist but are skipped below: `node_modules/`, `dist/` (built web app), `var/` (runtime state and local evaluation output), `.git/`, `sources/raw/` (downloaded PDFs, git-ignored), `sources/staging/` (git-ignored fetch staging), `docs/design-handoff/` (untracked).
+Generated or heavy folders that exist but are skipped below: `node_modules/`, `.git/`, and `sources/staging/` (git-ignored fetch staging). Tracked but generated or bulky, so not listed in detail: `dist/` (built web app), `var/` (evaluation reports, text extractions, synthetic test audio; its runtime state files `feedback.jsonl` and `cap.json` are deliberately untracked), `sources/raw/` (downloaded public PDFs) and `docs/evaluation/raw/` (raw run outputs and session scripts).
 
 ```
 OpenCivic/

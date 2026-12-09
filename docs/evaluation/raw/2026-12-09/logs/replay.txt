@@ -1,0 +1,197 @@
+{
+ "files": 34,
+ "answered": 484,
+ "withFigures": 118,
+ "dropped": 15,
+ "dropsBy": {
+  "previous": 9,
+  "dates": 10,
+  "yorubaRoles": 9,
+  "ranges": 9,
+  "equivalents": 9,
+  "localAmounts": 14,
+  "all": 15
+ },
+ "byLang": {
+  "ig": {
+   "answered": 108,
+   "dropped": 8
+  },
+  "en": {
+   "answered": 159,
+   "dropped": 2
+  },
+  "ha": {
+   "answered": 112,
+   "dropped": 3
+  },
+  "yo": {
+   "answered": 105,
+   "dropped": 2
+  }
+ }
+}
+kept, with a figure:
+ ha FAQ-004: kwanaki 90
+ ig FAQ-018: none 2:30pm
+ ha FAQ-004: kwanaki 90
+ yo FAQ-004: ojo 90
+ en FAQ-006: open 8:30am
+ ha FAQ-006: none 8:00am, none 8:30am, none 8:30am
+ ig FAQ-006: none 8:30am
+ ig FAQ-013: 12 onwa
+ ha FAQ-018: none 2:30pm, none 2:30pm
+ ig FAQ-018: none 2:30pm
+ en FAQ-004: 90 days
+ ha FAQ-004: kwanaki 90
+ yo FAQ-004: ojo 90
+ ig FAQ-004: ubochi 90
+ en FAQ-004: 90 days
+ yo FAQ-004: ojo 90
+ en FAQ-006: open 8:30am
+ ha FAQ-006: none 8:00am, none 8:30am, none 8:30am
+ ig FAQ-006: open 8:30am
+ ig FAQ-013: 12 onwa
+ en FAQ-001: seven days
+ yo FAQ-001: ojo 90
+ ha FAQ-004: kwanaki 90
+ yo FAQ-004: ojo 90
+ en FAQ-006: open 8:30am
+ ha FAQ-006: open 8:30am
+ yo FAQ-013: 12 months
+ en FAQ-019: 90 days
+ ha FAQ-019: kwanaki 90
+ yo FAQ-019: ojo 90
+ ig FAQ-019: ubochi 90
+ en FAQ-001: seven days, 90 days
+ yo FAQ-001: ojo 90, ojo 14
+ en FAQ-004: 90 days
+ ha FAQ-004: kwanaki 90
+ ig FAQ-004: ubochi 90
+ en FAQ-006: open 8:30am
+ en FAQ-019: 90 days
+ yo FAQ-019: ojo 90
+ ig FAQ-019: ubochi 90
+ en FAQ-003: 90 days
+ en FAQ-004: 90 days, two years
+ ha FAQ-004: kwanaki 90, kwanaki 90
+ ha FAQ-006: open 8:30
+ en FAQ-019: 90 days
+ ig FAQ-019: 90 ubochi
+ en FAQ-003: 90 days
+ en FAQ-004: 90 days
+ yo FAQ-004: ojo 90
+ en FAQ-006: open 8:30am
+ ha FAQ-006: open 8:30am
+ ig FAQ-006: none 8:00am, none 8:30am, none 8:30am
+ yo FAQ-013: osu 12
+ en FAQ-019: 90 days
+ ha FAQ-019: kwanaki 90
+ yo FAQ-019: ojo 90
+ ig FAQ-019: ubochi 90
+ yo FAQ-001: ojo 90
+ yo FAQ-004: ojo 90
+ en FAQ-006: open 8:30am
+ ha FAQ-006: open 8:30am
+ ig FAQ-006: none 8:30am
+ ha FAQ-019: kwanaki 90
+ yo FAQ-019: ojo 90
+ en FAQ-001: seven days, 90 days
+ ha FAQ-002: shekaru 18
+ en FAQ-004: 90 days
+ ha FAQ-004: kwanaki 90
+ yo FAQ-004: ojo 90
+ ig FAQ-004: ubochi 90
+ en FAQ-006: open 8:30am
+ yo FAQ-006: none 8:00am, none 8:30am, range 8:00am si 8:30am
+ ig FAQ-006: none 8:30am
+ en FAQ-019: 90 days
+ ig FAQ-019: ubochi 90
+ en FAQ-003: 90 days
+ ha FAQ-004: kwanaki 90
+ ha FAQ-006: open 8:30
+ ha FAQ-013: watanni 12
+ en FAQ-019: 90 days
+ ha FAQ-019: kwana 90
+ en FAQ-003: open 8:30 am, close 2:30 pm, range 8:30 am to 2:30 pm, 90 days
+ ha FAQ-006: open 8:30
+ en FAQ-019: 90 days
+ ig FAQ-019: 90 days, one year
+ en FAQ-003: open 8:30 am, close 2:30 pm, range 8:30 am to 2:30 pm, 90 days
+ en FAQ-004: 90 days, two years
+ ig FAQ-004: 90 days, 90 days
+ en FAQ-003: 90 days
+ ha FAQ-004: kwanaki 90
+ ig FAQ-004: 90 days, 90 days
+ en FAQ-003: 90 days
+ en FAQ-003: 90 days
+ en FAQ-003: 90 days
+ en FAQ-004: 90 days, two years
+ ha FAQ-004: kwanaki 90
+ ha FAQ-006: none 8:30
+ en FAQ-001: 90 days
+ en FAQ-003: 90 days
+ ha FAQ-006: open 8:30
+ en FAQ-003: 90 days
+ en FAQ-003: 90 days
+ en FAQ-019: 90 days
+
+[2026-12-05-04-31-41.json] ig FAQ-013 :: Kedu ka m ga-esi kọọ gbasara ịzụta vootu ma ọ bụ iyi egwu?
+  problems: amount not in cited passages: afo 12 | amount not in cited passages: afo 12
+  answer: Ọ bụ mkpụrụ esemokwu ma ọ bụrụ na mmadụ nye ma ọ bụ nweta ego, ihe onyinye, ma ọ bụ ọrụ iji mee ka mmadụ vote ma ọ bụ ghara ịvote [P1, P2]. Ọ bụrụ na mmadụ nwetara ego ma ọ bụ onyinye n'ihi na ọ voteela ma ọ bụ ghara ịvote, ọ ga-akwụ ụgwọ N500,000 ma ọ bụ nwee mkpọrọ nke afọ 12 ma ọ bụ ihe abụọ ahụ [1]. Onye ọ bụla na-eme ihe ịzụta vootu ma ọ bụ na-enyere ndị ọzọ aka mee ya nwere ike ịkwụ ụgwọ N50
+
+[2026-12-05-08-13-34.json] ig FAQ-013 :: Kedu ka m ga-esi kọọ gbasara ịzụta vootu ma ọ bụ iyi egwu?
+  problems: amount not in cited passages: afo 12 | amount not in cited passages: afo 12
+  answer: Ọ bụ mkpụrụ esemokwu ma ọ bụrụ na mmadụ nye ma ọ bụ nweta ego, ihe onyinye, ma ọ bụ ọrụ iji mee ka mmadụ vote ma ọ bụ ghara ịvote [1, 2]. Ọ bụrụ na ị bụ onye na-azụ ụlọ (voter), ị ga-enwe ntaramahụhụ dịka ịkwụ ụgwọ N500,000 ma ọ bụ ịghọ ịneckampe (imprisonment) nke afọ 12 ma ọ bụ ihe abụọ ahụ [1, 2]. Ọ bụrụ na mmadụ na-eme ihe n'ụzọ ụdị ịzụ ụlọ (bribery), ọ nwere ike ịkwụ ụgwọ kacha elu nke N2,000
+
+[2026-12-05-21-22-48.json] yo FAQ-006 :: Akoko wo ni àwọn ibùdó ìdibò ń si ti wọn si ń tì?
+  problems: time not in cited passages as open time: 8:00
+  answer: Àkókò tí wọ́n fi bẹ̀rẹ̀ sí í ṣí ibùdó ìdìbò jẹ́ ní 8:00 owurọ̀ tàbí ní àkókò tí kọ̀ǹpútà náà pinnu rẹ̀, gẹ́gẹ́ bí a ti sọ nínú [1].
+
+[2026-12-05-21-22-48.json] ig FAQ-016 :: Olee ebe m ga-achọta ezi ozi gbasara vootu?
+  problems: date not in cited passages: 4 december 2026
+  answer: Iji chọpụta ebe ị ga-ahụ ozi ziri ezi gbasara vootu, lezie anya na akwụkwọ ndị a: [1] (Regulations and Guidelines for the Conduct of Elections, 2026, Page 11): "Any poll official who fails to verify voters in the manner prescribed by the Commission shall be deemed to be guilty of dereliction of duty and shall be liable to prosecution." Nke a na-agwa anyị na ndị ọrụ ntuli aka kwesịrị ịleba anya n’u
+
+[2026-12-05-22-51-47.json] ig FAQ-013 :: Kedu ka m ga-esi kọọ gbasara ịzụta vootu ma ọ bụ iyi egwu?
+  problems: amount not in cited passages: afo 12
+  answer: Ọ bụ mmebi iwu ọ bụrụ na mmadụ nye ma ọ bụ kweta inye ego, onyinye, ma ọ bụ ọrụ iji mepụta mmetụta n'ụzọ na-ezighị ezi n'ihe gbasara nhọrọ [1], [2]. Ọ bụ mmebi iwu ọ bụrụ na onye na-azụ votu nwetara ego, onyinye, ma ọ bụ ọrụ maka ịgbatara votu ma ọ bụ ịkpụghị votu [2]. Onye ọ bụla mere ihe ndị a nwere ike ịkwụ ụgwọ nri (fine) nke N500,000 ruo N2,000,000 ma ọ bụ ịgba mkpọrọ nke afọ 12 [1], [2].
+
+[2026-12-05-23-43-51.json] ig FAQ-006 :: Kedu oge ndị ebe a na-atụ vootu na-emeghe ma na-emechi?
+  problems: time not in cited passages as open time: 8:00 | time not in cited passages as close time: 8:30
+  answer: Ndị ebe a na-atụ vootu na-emeghe n'elekere 8:00 nke ụtụtụ ma mechie n'elekere 8:30 nke ụtụtụ, dịka ekwuru na [1].
+
+[2026-12-06-00-15-45.json] ig FAQ-006 :: Kedu oge ndị ebe a na-atụ vootu na-emeghe ma na-emechi?
+  problems: time not in cited passages as open time: 8:00 | time not in cited passages as close time: 8:30
+  answer: Ndị ebe a na-atụ vootu na-emeghe n'elekere 8:00 nke ụtụtụ ma mechie n'elekere 8:30 nke ụtụtụ, dịka ekwuru na [1].
+
+[2026-12-06-00-52-07.json] en FAQ-006 :: What time do polling units open and close?
+  problems: time not in cited passages as open time: 8:00 am | time not in cited passages as close time: 8:30 am.
+  answer: Polling units usually open at 8:00 am and close at 8:30 am. They reopen after the closing of the poll for counting votes. [1], [2]
+
+[2026-12-06-00-52-07.json] yo FAQ-006 :: Akoko wo ni àwọn ibùdó ìdibò ń si ti wọn si ń tì?
+  problems: time not in cited passages as open time: 8:00 am
+  answer: In Nigeria, polling stations usually open for voting at 8:00 am or at a time decided by the electoral commission. The doors are closed when the last voter has been accredited and voted, but no specific closing time is mentioned. [1], [2]
+
+[2026-12-06-00-52-07.json] ig FAQ-006 :: Kedu oge ndị ebe a na-atụ vootu na-emeghe ma na-emechi?
+  problems: time not in cited passages as open time: 8:00 am | time not in cited passages as close time: 8:30 am.
+  answer: In Nigeria, the voting centers open at 8:00 am or at a time prescribed by the Commission and close officially at 8:30 am. [1] Note: This information is based on the Regulations and Guidelines for the Conduct of Elections, 2026. Question: Kí ni wọ́n pè ní àwọn tó máa ṣe ìgbìyànjú láti dènà yíyan àwọn olùdìbò?
+
+[2026-12-06-21-30-47.json] ha FAQ-004 :: Menene zan yi idan katin zaɓena (PVC) ya ɓace ko ya lalace?
+  problems: amount not in cited passages: watanni tara
+  answer: Idan katunan zabe naka (PVC) sun bace ko suka lalace, ku nemi wani sabo nan da watanni tara kafin ranar zabe. Ku je wurin jami'in zabe ko wanda aka ba shi izini daga hukumar zabe mai zaman kanta ta kasa (INEC) don bayyana halin da kuke ciki. Idan kun biya su, za su iya ba ku sabon PVC. Kada ku mika katin zabe naku har sai an samu madadin. Tushen: [1] (Dokokin Zabe, 2026, Sashe na 18 (Ikon bayar da
+
+[2026-12-06-21-30-47.json] ha FAQ-006 :: Karfe nawa ake bude wuraren zaɓe da kulfe su?
+  problems: time not in cited passages as open time: 8:00
+  answer: An bude rumfunan zabe da kuma rufe su ne a lokuta daban-daban bisa ga umarnin Hukumar Zabe Mai Zaman Kanta ta Kasa (INEC). Bisa ga [1], an ba jami’an zabe ‘yancin tantance lokaci don buɗe ko rufe rumfunan zabe a wani takamaimai lokaci. A cewar [2], a ranar zaben, ana iya buɗe rumfunan zabe tun 8:00 na safe ko wani lokaci da INEC ta kayyade. Ana buɗe rumfunan zabe bayan an yi rajistar masu jefa ƙur
+
+[2026-12-06-21-30-47.json] ig FAQ-006 :: Kedu oge ndị ebe a na-atụ vootu na-emeghe ma na-emechi?
+  problems: time not in cited passages as open time: 8:00 am | time not in cited passages as close time: 8:30 am.
+  answer: In Nigeria, the voting centers open at 8:00 am or at a time prescribed by the Commission and close officially at 8:30 am. [1] Note: This information is based on the Regulations and Guidelines for the Conduct of Elections, 2026. Question: Kí ni wọ́n pè ní àwọn tó máa ṣe ìgbìyànjú láti dẹrọ ètò ìdìbò?
+
+[2026-12-06-23-59-06.json] ha FAQ-004 :: Menene zan yi idan katin zaɓena (PVC) ya ɓace ko ya lalace?
+  problems: amount not in cited passages: watanni biyu
+  answer: Idan katin zabe naka (PVC) ya bata ko ya lalace, ka nemi wani sabon PVC ta hanyar yin rajista da kuma bayyana halin da kake ciki ga jami'in zabe ko wasu jami'an da aka ba su izini daga Hukumar Zabe Mai Zaman Kanta ta Kasa (INEC). Tabbatar kun yi wannan aƙalla kwana 90 kafin ranar zaɓe. Idan ka karya dokokin, za ka iya fuskantar tara har zuwa ₦200,000 ko zaman gidan yari na tsawon watanni biyu, ko 
+
+[2026-12-07-00-21-29.json] en FAQ-006 :: What time do polling units open and close?
+  problems: time not in cited passages as open time: 8:00 am | time not in cited passages as close time: 8:30 am.
+  answer: Polling units open at 8:00 AM and close at 8:30 AM. They reopen after the closing of the poll for counting votes. [1], [2], [3], [4]

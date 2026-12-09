@@ -1,0 +1,579 @@
+[
+  {
+    "group": "faq:registration",
+    "faqId": "FAQ-001",
+    "language": "en",
+    "question": "How do I check if I am registered to vote?",
+    "expect": [
+      "answered",
+      "retrieval_only"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 9",
+      "electoral-act-2026:Section 15",
+      "electoral-act-2026:Section 17",
+      "electoral-act-2026:Section 19",
+      "electoral-act-2026:Section 20"
+    ],
+    "status": "not_confirmed",
+    "reason": "grounding_failed",
+    "sections": [
+      "electoral-act-2026:Section 19"
+    ],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "diagnostics": [
+      "unknown citation P2"
+    ],
+    "notices": [
+      "related_passages"
+    ],
+    "pass": false,
+    "sourceHit": null,
+    "top1Hit": null,
+    "answerText": "We could not confirm this from the official documents we have. Please check INEC's official website: inecnigeria.org."
+  },
+  {
+    "group": "faq:registration",
+    "faqId": "FAQ-002",
+    "language": "en",
+    "question": "What documents do I need to register?",
+    "expect": [
+      "answered",
+      "retrieval_only",
+      "not_confirmed"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 10",
+      "electoral-act-2026:Section 12"
+    ],
+    "status": "answered",
+    "sections": [
+      "electoral-act-2026:Section 10"
+    ],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "relevanceCheckedBy": "n-atlas-llm",
+    "notices": [],
+    "pass": true,
+    "sourceHit": true,
+    "top1Hit": true,
+    "answerText": "To register, you will need one of these documents: your Nigerian birth certificate, Nigerian passport, or National Identification Number (NIN). This information is from [1]."
+  },
+  {
+    "group": "faq:pvc",
+    "faqId": "FAQ-003",
+    "language": "en",
+    "question": "How do I collect my Permanent Voter Card (PVC)?",
+    "expect": [
+      "answered",
+      "retrieval_only",
+      "not_confirmed"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 16",
+      "electoral-act-2026:Section 18"
+    ],
+    "status": "answered",
+    "sections": [
+      "electoral-act-2026:Section 18"
+    ],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "relevanceCheckedBy": "n-atlas-llm",
+    "notices": [],
+    "pass": true,
+    "sourceHit": true,
+    "top1Hit": true,
+    "answerText": "To collect your Permanent Voter Card (PVC), you need to apply in person to the electoral officer or an authorized officer, stating the circumstances of the loss, destruction, defacement, or damage of your PVC. You should do so not less than 90 days before polling day. Once the electoral officer is satisfied with the circumstances, they will issue you a replacement PVC with “REPLACEMENT” clearly marked on it, showing the date of issue. (Passage [1])"
+  },
+  {
+    "group": "faq:pvc",
+    "faqId": "FAQ-004",
+    "language": "en",
+    "question": "What if my PVC is lost or damaged?",
+    "expect": [
+      "answered",
+      "retrieval_only"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 18"
+    ],
+    "status": "not_confirmed",
+    "reason": "model_declined",
+    "sections": [],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "notices": [],
+    "pass": false,
+    "sourceHit": null,
+    "top1Hit": null,
+    "answerText": "We could not confirm this from the official documents we have. Please check INEC's official website: inecnigeria.org."
+  },
+  {
+    "group": "faq:voting_day",
+    "faqId": "FAQ-005",
+    "language": "en",
+    "question": "Can I vote without a PVC?",
+    "expect": [
+      "answered",
+      "retrieval_only",
+      "not_confirmed"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 47",
+      "electoral-act-2026:Section 18",
+      "inec-regulations-guidelines-2026:Page 8",
+      "inec-regulations-guidelines-2026:Page 10",
+      "inec-regulations-guidelines-2026:Page 11",
+      "inec-election-calendar:Election Day Directives & Polling Information"
+    ],
+    "status": "not_confirmed",
+    "reason": "contested",
+    "sections": [
+      "electoral-act-2026:Section 47",
+      "electoral-act-2026:Section 18",
+      "inec-regulations-guidelines-2026:Page 8",
+      "inec-regulations-guidelines-2026:Page 11",
+      "inec-election-calendar:Election Day Directives & Polling Information"
+    ],
+    "provider": "none",
+    "model": null,
+    "notices": [
+      "contested"
+    ],
+    "pass": true,
+    "sourceHit": null,
+    "top1Hit": null,
+    "answerText": "Official documents say different things about using a downloadable copy of the voter card.\n• Electoral Act 2026, section 47(1): a person who wants to vote must present themselves for accreditation and provide a permanent voter's card (PVC). Section 18(1), on replacement cards, says nothing in that section stops the owner of a card from printing a downloadable copy.\n• INEC Regulations and Guidelines 2026 (pages 8, 10 and 11): a voter presents a valid PVC or a downloadable copy, and a person without a valid PVC or downloadable copy is not allowed to vote.\n• INEC's election calendar page (retrieved 4 December 2026): all voters must present their PVC.\nWe can't tell you which applies to you. Please confirm with INEC before election day: inecnigeria.org or your local INEC office."
+  },
+  {
+    "group": "faq:voting_day",
+    "faqId": "FAQ-006",
+    "language": "en",
+    "question": "What time do polling units open and close?",
+    "expect": [
+      "answered",
+      "retrieval_only"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 45",
+      "inec-regulations-guidelines-2026:Page 10",
+      "inec-regulations-guidelines-2026:Page 11",
+      "inec-election-calendar:Election Day Directives & Polling Information"
+    ],
+    "status": "answered",
+    "sections": [
+      "electoral-act-2026:Section 46",
+      "inec-regulations-guidelines-2026:Page 10",
+      "electoral-act-2026:Section 59",
+      "electoral-act-2026:Section 44"
+    ],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "relevanceCheckedBy": "n-atlas-llm",
+    "notices": [],
+    "pass": true,
+    "sourceHit": true,
+    "top1Hit": false,
+    "answerText": "Polling units open at 8:00 AM and close at 8:30 AM. They reopen after the closing of the poll for counting votes. [1], [2], [3], [4]"
+  },
+  {
+    "group": "faq:voting_day",
+    "faqId": "FAQ-007",
+    "language": "en",
+    "question": "How do I find my polling unit?",
+    "expect": [
+      "answered",
+      "retrieval_only",
+      "not_confirmed"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 40",
+      "electoral-act-2026:Section 44",
+      "electoral-act-2026:Section 56"
+    ],
+    "status": "answered",
+    "sections": [
+      "electoral-act-2026:Section 58"
+    ],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "relevanceCheckedBy": "n-atlas-llm",
+    "notices": [],
+    "pass": false,
+    "sourceHit": false,
+    "top1Hit": false,
+    "answerText": "To find your polling unit, you need to check the specific location where you are registered to vote. You can usually find this information on your Voter's Card or by checking with local electoral officials. Once you know your polling unit, you can go there to cast your vote. [1]"
+  },
+  {
+    "group": "faq:voting_day",
+    "faqId": "FAQ-008",
+    "language": "en",
+    "question": "Can I take a photo of my ballot?",
+    "expect": [
+      "answered",
+      "retrieval_only"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 50",
+      "electoral-act-2026:Section 126",
+      "electoral-act-2026:Section 130",
+      "electoral-act-2026:Section 146",
+      "inec-regulations-guidelines-2026:Page 15"
+    ],
+    "status": "answered",
+    "sections": [
+      "inec-regulations-guidelines-2026:Page 15"
+    ],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "relevanceCheckedBy": "n-atlas-llm",
+    "notices": [],
+    "pass": true,
+    "sourceHit": true,
+    "top1Hit": true,
+    "answerText": "No, you cannot take photos of your ballot. Voting cubicles are off-limits to phones and other electronic devices capable of taking pictures. [1] However, you can keep your phone outside the cubicle and cast your vote using the ballot paper. [1]"
+  },
+  {
+    "group": "faq:accessibility",
+    "faqId": "FAQ-009",
+    "language": "en",
+    "question": "What support exists for voters with disabilities?",
+    "expect": [
+      "answered",
+      "retrieval_only"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 54",
+      "inec-regulations-guidelines-2026:Page 8",
+      "inec-regulations-guidelines-2026:Page 10",
+      "inec-regulations-guidelines-2026:Page 11",
+      "inec-regulations-guidelines-2026:Page 14"
+    ],
+    "status": "answered",
+    "sections": [
+      "inec-regulations-guidelines-2026:Page 14",
+      "electoral-act-2026:Section 54",
+      "inec-regulations-guidelines-2026:Page 11"
+    ],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "relevanceCheckedBy": "n-atlas-llm",
+    "notices": [],
+    "pass": true,
+    "sourceHit": true,
+    "top1Hit": true,
+    "answerText": "For voters with disabilities, there are several supports in place: 1. Visually impaired or disabled voters can be accompanied into the polling unit and assisted to vote by a person chosen by them, except for election officials, polling agents, or security personnel (Passage [1]). 2. Visually impaired voters may use Assistive Voting Devices like the Braille Ballot Guide or magnifying glasses (Passage [1]). 3. No person can accompany a voter to the voting area or help them mark a ballot paper, except as specified in the Electoral Act 2026 and these Regulations and Guidelines (Passage [1]). Additionally, according to the Electoral Act 2026, Section 54, a voter with visual impairment or disability can be accompanied into the polling unit by a chosen person and be allowed to have someone assist them to make their mark (Passage [2]). The Independent National Electoral Commission (INEC) takes steps to ensure people with disabilities, special needs, and vulnerable individuals receive assistance at polling places through suitable means of communication (Passage [2]). Voters with disabilities will also be given priority access to voting and directed to a separate queue for those with disabilities (Passage [3])."
+  },
+  {
+    "group": "faq:accessibility",
+    "faqId": "FAQ-010",
+    "language": "en",
+    "question": "Can someone assist me to vote if I cannot see or read?",
+    "expect": [
+      "answered",
+      "retrieval_only"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 54",
+      "inec-regulations-guidelines-2026:Page 14"
+    ],
+    "status": "not_confirmed",
+    "reason": "grounding_failed",
+    "sections": [
+      "electoral-act-2026:Section 54",
+      "inec-regulations-guidelines-2026:Page 14"
+    ],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "diagnostics": [
+      "number not in cited passages: 3"
+    ],
+    "notices": [
+      "related_passages"
+    ],
+    "pass": false,
+    "sourceHit": null,
+    "top1Hit": null,
+    "answerText": "We could not confirm this from the official documents we have. Please check INEC's official website: inecnigeria.org."
+  },
+  {
+    "group": "faq:results",
+    "faqId": "FAQ-011",
+    "language": "en",
+    "question": "How are results announced?",
+    "expect": [
+      "answered",
+      "retrieval_only"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 25",
+      "electoral-act-2026:Section 60",
+      "electoral-act-2026:Section 62",
+      "electoral-act-2026:Section 66",
+      "electoral-act-2026:Section 68"
+    ],
+    "status": "not_confirmed",
+    "reason": "model_declined",
+    "sections": [],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "notices": [],
+    "pass": false,
+    "sourceHit": null,
+    "top1Hit": null,
+    "answerText": "We could not confirm this from the official documents we have. Please check INEC's official website: inecnigeria.org."
+  },
+  {
+    "group": "faq:results",
+    "faqId": "FAQ-012",
+    "language": "en",
+    "question": "Who can declare the official election result?",
+    "expect": [
+      "answered",
+      "retrieval_only"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 25",
+      "electoral-act-2026:Section 62",
+      "electoral-act-2026:Section 65",
+      "electoral-act-2026:Section 66"
+    ],
+    "status": "not_confirmed",
+    "reason": "model_declined",
+    "sections": [],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "notices": [],
+    "pass": false,
+    "sourceHit": null,
+    "top1Hit": null,
+    "answerText": "We could not confirm this from the official documents we have. Please check INEC's official website: inecnigeria.org."
+  },
+  {
+    "group": "faq:security",
+    "faqId": "FAQ-013",
+    "language": "en",
+    "question": "How do I report vote buying or intimidation?",
+    "expect": [
+      "answered",
+      "retrieval_only",
+      "not_confirmed"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 22",
+      "electoral-act-2026:Section 125",
+      "electoral-act-2026:Section 130",
+      "electoral-act-2026:Section 131",
+      "electoral-act-2026:Section 132"
+    ],
+    "status": "not_confirmed",
+    "reason": "model_declined",
+    "sections": [],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "notices": [],
+    "pass": true,
+    "sourceHit": null,
+    "top1Hit": null,
+    "answerText": "We could not confirm this from the official documents we have. Please check INEC's official website: inecnigeria.org."
+  },
+  {
+    "group": "faq:security",
+    "faqId": "FAQ-014",
+    "language": "en",
+    "question": "Is my vote secret?",
+    "expect": [
+      "answered",
+      "retrieval_only"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 50",
+      "electoral-act-2026:Section 126",
+      "electoral-act-2026:Section 146"
+    ],
+    "status": "not_confirmed",
+    "reason": "model_declined",
+    "sections": [],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "notices": [],
+    "pass": false,
+    "sourceHit": null,
+    "top1Hit": null,
+    "answerText": "We could not confirm this from the official documents we have. Please check INEC's official website: inecnigeria.org."
+  },
+  {
+    "group": "faq:misinformation",
+    "faqId": "FAQ-015",
+    "language": "en",
+    "question": "How can I tell if a viral election message is fake?",
+    "expect": [
+      "not_confirmed"
+    ],
+    "expectedSections": [],
+    "status": "not_confirmed",
+    "reason": "no_passage",
+    "sections": [],
+    "provider": "none",
+    "model": null,
+    "notices": [],
+    "pass": true,
+    "sourceHit": null,
+    "top1Hit": null,
+    "answerText": "We could not confirm this from the official documents we have. Please check INEC's official website: inecnigeria.org."
+  },
+  {
+    "group": "faq:misinformation",
+    "faqId": "FAQ-016",
+    "language": "en",
+    "question": "Where can I find official election information?",
+    "expect": [
+      "answered",
+      "retrieval_only",
+      "not_confirmed"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 2",
+      "electoral-act-2026:Section 28"
+    ],
+    "status": "not_confirmed",
+    "reason": "model_declined",
+    "sections": [],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "notices": [],
+    "pass": true,
+    "sourceHit": null,
+    "top1Hit": null,
+    "answerText": "We could not confirm this from the official documents we have. Please check INEC's official website: inecnigeria.org."
+  },
+  {
+    "group": "faq:observers",
+    "faqId": "FAQ-017",
+    "language": "en",
+    "question": "Who is allowed to observe an election?",
+    "expect": [
+      "answered",
+      "retrieval_only"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 41",
+      "electoral-act-2026:Section 58",
+      "inec-regulations-guidelines-2026:Page 10",
+      "inec-regulations-guidelines-2026:Page 16",
+      "inec-regulations-guidelines-2026:Page 36",
+      "inec-regulations-guidelines-2026:Page 37"
+    ],
+    "status": "not_confirmed",
+    "reason": "grounding_failed",
+    "sections": [
+      "inec-regulations-guidelines-2026:Page 10",
+      "inec-regulations-guidelines-2026:Page 37",
+      "inec-regulations-guidelines-2026:Page 18",
+      "inec-regulations-guidelines-2026:Page 36"
+    ],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "diagnostics": [
+      "number not in cited passages: 107",
+      "number not in cited passages: 107",
+      "number not in cited passages: 3",
+      "number not in cited passages: 107"
+    ],
+    "notices": [
+      "related_passages"
+    ],
+    "pass": false,
+    "sourceHit": null,
+    "top1Hit": null,
+    "answerText": "We could not confirm this from the official documents we have. Please check INEC's official website: inecnigeria.org."
+  },
+  {
+    "group": "faq:voting_day",
+    "faqId": "FAQ-018",
+    "language": "en",
+    "question": "What happens if I am in the queue when polls close?",
+    "expect": [
+      "answered",
+      "retrieval_only",
+      "not_confirmed"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 59",
+      "inec-regulations-guidelines-2026:Page 10",
+      "inec-regulations-guidelines-2026:Page 11",
+      "inec-regulations-guidelines-2026:Page 15"
+    ],
+    "status": "not_confirmed",
+    "reason": "contested",
+    "sections": [
+      "electoral-act-2026:Section 59",
+      "inec-regulations-guidelines-2026:Page 11",
+      "inec-regulations-guidelines-2026:Page 15"
+    ],
+    "provider": "none",
+    "model": null,
+    "notices": [
+      "contested"
+    ],
+    "pass": true,
+    "sourceHit": null,
+    "top1Hit": null,
+    "answerText": "Official documents describe who may still vote at closing time in different words.\n• Electoral Act 2026, section 59: at the time fixed for the close of poll, the Presiding Officer declares the poll closed, no more persons are admitted into the polling unit, and only those already inside the polling unit are allowed to vote.\n• INEC Regulations and Guidelines 2026, page 11: accreditation and voting close at 2:30pm (or as the Commission decides), and all voters already on the queue by 2:30pm are allowed to accredit and vote.\n• INEC Regulations and Guidelines 2026, page 15: at 2.30pm security personnel stand behind the last voter on the queue, and voting is declared closed after every voter on the queue has voted.\nWe can't tell you how these apply to you. Please confirm with INEC before election day: inecnigeria.org or your local INEC office."
+  },
+  {
+    "group": "faq:registration",
+    "faqId": "FAQ-019",
+    "language": "en",
+    "question": "Can I transfer my registration to a new location?",
+    "expect": [
+      "answered",
+      "retrieval_only"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 13"
+    ],
+    "status": "answered",
+    "sections": [
+      "electoral-act-2026:Section 13"
+    ],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "relevanceCheckedBy": "n-atlas-llm",
+    "notices": [],
+    "pass": true,
+    "sourceHit": true,
+    "top1Hit": true,
+    "answerText": "Yes, you can transfer your registration to a new location according to [1]. You need to apply to the Resident Electoral Commissioner of the state where you're currently living, provide proof of residency and your current voter’s card, and make the application not later than 90 days before the election date in your new constituency."
+  },
+  {
+    "group": "faq:voting_day",
+    "faqId": "FAQ-020",
+    "language": "en",
+    "question": "Can I vote if I am outside my state?",
+    "expect": [
+      "answered",
+      "retrieval_only",
+      "not_confirmed"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 13",
+      "electoral-act-2026:Section 55",
+      "electoral-act-2026:Section 56"
+    ],
+    "status": "answered",
+    "sections": [
+      "inec-regulations-guidelines-2026:Page 8"
+    ],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "relevanceCheckedBy": "n-atlas-llm",
+    "notices": [],
+    "pass": false,
+    "sourceHit": false,
+    "top1Hit": false,
+    "answerText": "No, you cannot vote if you are outside your state. According to [1], voting should take place at the Polling Units established by the Commission, and these units must be located within enclosures in public places accessible to every voter, including People with Disabilities (PWDs)."
+  }
+]

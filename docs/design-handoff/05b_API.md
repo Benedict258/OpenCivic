@@ -1,0 +1,353 @@
+# OpenCivic API contract
+
+**Contract version 1.1 · 5 December 2026.** This is the stable contract for the frontend. Breaking changes (removing or renaming a field, route, status, reason or notice, or changing a type) are announced to the team lead before they are made. New optional fields and new notice values may be added; clients must ignore fields and notices they do not know.
+
+Source of truth in code: `src/server/app.ts` (routes, validation), `src/core/types.ts` (types), `src/core/messages.ts` (fixed texts), `data/contested.json` (contested-topic texts).
+
+---
+
+## 1. Basics
+
+| Item | Value |
+|---|---|
+| Base | Same origin as the web app, paths under `/api/` |
+| Format | JSON (`Content-Type: application/json`), except `POST /api/speak`, which returns audio |
+| Auth | None. No accounts. |
+| Session header | `X-OC-Session: <random ID>` on `POST /api/ask`, `/api/transcribe`, `/api/speak` (required) and `/api/feedback` (optional). 16–64 characters, `A–Z a–z 0–9 -`. The browser creates one random UUID and keeps it in `localStorage` (`oc_browser_id`). It must contain no personal data. The server HMAC-hashes it before use. |
+| Languages | `"en"` English (Nigerian English for speech), `"ha"` Hausa, `"yo"` Yoruba, `"ig"` Igbo. Pidgin is not supported. |
+| Same origin only | Responses carry `Content-Security-Policy: default-src 'self'; media-src 'self' blob:; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'`. There are **no CORS headers**: the frontend must be served by this server (built into `dist/web`). |
+| Body limit | 1,600,000 bytes |
+
+### Rate limits (per IP address)
+
+| Route | Limit |
+|---|---|
+| Default (all routes) | 60 requests / minute |
+| `POST /api/ask` | 20 / minute |
+| `POST /api/transcribe` | 10 / minute |
+| `POST /api/speak` | 20 / minute |
+| `POST /api/feedback` | 10 / minute |
+
+Over the limit: HTTP **429** with headers `x-ratelimit-limit`, `x-ratelimit-remaining`, `x-ratelimit-reset`, `retry-after`, and body
+`{ "statusCode": 429, "error": "Too Many Requests", "message": "Rate limit exceeded, retry in 1 minute" }` (message from the `@fastify/rate-limit` plugin).
+
+### Error responses (all routes)
+
+| HTTP | Body | When |
+|---|---|---|
+| 400 | `{ "error": "missing_session" }` | `X-OC-Session` missing or malformed (ask, transcribe, speak) |
+| 400 | `{ "error": "invalid_request" }` | Body fails validation |
+| 404 | `{ "error": "not_found" }` | Unknown `/api/...` path |
+| 429 | see above | Rate limit |
+| 503 | `{ "error": "speech_unavailable" }` | Transcribe or speak: no speech provider, provider down, or licence cap reached |
+| 500 | Fastify default `{ "statusCode": 500, "error": "Internal Server Error", "message": "..." }` | Unexpected server error |
+
+Model outages on `/api/ask` are **not** errors: the answer comes back with `status: "retrieval_only"` (see §3).
+
+---
+
+## 2. Routes
+
+### `GET /api/health`
+
+Tells the UI what is available. Call it on load.
+
+```json
+{
+  "ok": true,
+  "mode": "auto",
+  "library": { "built": true, "version": "4d5ab7b01f17", "documents": 3, "passages": 458 },
+  "providers": ["openatlas", "fallback", "fallback"],
+  "speech": { "input": true, "output": true },
+  "cap": { "active": 12, "limit": 1000, "softLimit": 900, "band": "normal" },
+  "translationsReviewed": {
+    "en": { "interface": true, "messages": true, "glossary": true, "answers": false, "reports": [] },
+    "ha": { "interface": false, "messages": false, "glossary": false, "answers": false, "reports": [] },
+    "yo": { "interface": false, "messages": false, "glossary": false, "answers": false, "reports": [] },
+    "ig": { "interface": false, "messages": false, "glossary": false, "answers": false, "reports": [] }
+  }
+}
+```
+
+| Field | Meaning for the UI |
+|---|---|
+| `mode` | `auto`, `openatlas`, `fallback` or `mock`. `mock` is for automated tests only: show a "Test mode" banner. |
+| `library.built`, `library.documents` | If `built` is false or `documents` is 0, no question can be answered: show a notice. |
+| `providers` | Model providers in the order tried. Empty: passages-only mode. |
+| `speech.input` | Show voice input (Speak) only if `true`. |
+| `speech.output` | Show "Listen" only if `true`. |
+| `cap` | Licence-cap status (counts only). `null` when N-ATLaS is not configured. `band`: `normal`, `soft` (new users get fallback or passages), `full` (nobody gets N-ATLaS). |
+| `translationsReviewed[lang].interface / messages / glossary / answers` | `false` means show a "draft translation" label for that kind of text. |
+
+### `GET /api/sources`
+
+```json
+{
+  "libraryVersion": "4d5ab7b01f17",
+  "builtAt": "2026-12-04T09:...Z",
+  "documents": [
+    {
+      "id": "electoral-act-2026",
+      "title": "Electoral Act, 2026",
+      "publisher": "Federal Republic of Nigeria, Official Gazette No. 40 (National Assembly)",
+      "url": "https://nass.gov.ng/documents/download/11248",
+      "version": "2026",
+      "family": "electoral-act",
+      "publishedOn": "2026-03-02",
+      "language": "en",
+      "retrieval": { "sourceUrl": "https://nass.gov.ng/documents/download/11248", "retrievedAt": "2026-12-04T08:39Z", "sha256": "dee5a37b…", "rawFile": "raw/electoral-act-2026.nass.pdf", "extraction": "pdfjs-dist text layer (src/ingest/pdf.ts)" }
+    }
+  ]
+}
+```
+Documents may also carry ingestion settings (`ocr`, `sections`, `startAt`, `dropLines`, `fixSmallCaps`, `sectionTitlesFromContents`, `weights`); the UI can ignore them. `ocr: true` means the document's text was read by OCR.
+
+### `GET /api/glossary`
+
+```json
+{
+  "status": "draft",
+  "note": "…",
+  "terms": [
+    {
+      "id": "pvc",
+      "en": "Permanent Voter Card (PVC)",
+      "explain_en": "The card INEC issues to registered voters.",
+      "local": { "ha": ["katin zabe", "katin zaɓe", "katina zaɓe", "pvc"], "yo": ["kaadi idibo", "káàdì ìdìbò", "pvc"], "ig": ["kaadị ndembanye aha", "kaadi vootu", "pvc"] },
+      "expand": ["permanent voter card", "voter card", "pvc"]
+    }
+  ]
+}
+```
+`expand`, `match_en` and `generic` are for search; the UI shows `en`, `explain_en` and `local[lang]`. All local-language terms are unreviewed drafts.
+
+### `POST /api/ask`
+
+Request:
+```json
+{ "question": "Can I transfer my registration to a new location?", "language": "en", "detail": "simple" }
+```
+| Field | Rule |
+|---|---|
+| `question` | String, 2–500 characters after trimming |
+| `language` | `en` \| `ha` \| `yo` \| `ig` |
+| `detail` | `simple` (default) \| `detailed` |
+
+Response: `AskResult` (§3). HTTP 200 for every outcome, including refusals and outages.
+
+### `POST /api/transcribe` (voice in)
+
+Request:
+```json
+{ "audio": "data:audio/webm;base64,GkXf…", "language": "ha" }
+```
+| Field | Rule |
+|---|---|
+| `audio` | Base64 string, with or without a `data:` URL prefix; 16–1,400,000 characters. Keep recordings to **30 seconds or less** (longer speech loses words). Browser recordings (webm, m4a) work. |
+| `language` | The language being spoken (no auto-detection). `en` uses the Nigerian-accented English model. |
+
+Response 200:
+```json
+{ "transcript": "Ta ya zan duba ko na yi rajistar zaɓe?", "provenance": { "provider": "openatlas", "model": "…", "host": "OpenAtlas gateway", "attribution": "Powered by Awarri", "natlas": true } }
+```
+Show the transcript in an editable box, then send it to `/api/ask`. Errors: 400, 503 `speech_unavailable`. Audio is held in memory for the request only and never stored.
+
+### `POST /api/speak` (voice out)
+
+Request:
+```json
+{ "text": "Yes, if you live in a different constituency…", "language": "en" }
+```
+| Field | Rule |
+|---|---|
+| `text` | 1–1,000 characters after trimming (send the answer text; longer text returns 400) |
+| `language` | `en` \| `ha` \| `yo` \| `ig` |
+
+Response 200: `Content-Type: audio/wav` (16-bit mono PCM) bytes, plus headers:
+
+| Header | Meaning |
+|---|---|
+| `X-OC-Speech-Model` | Text-to-speech model that rendered the audio (**not** N-ATLaS). OpenCivic always requests Meta MMS-TTS (e.g. `facebook/mms-tts-hau`); the gateway was seen substituting SoroTTS for Igbo, so always show this header. |
+| `X-OC-Speech-Attribution` | URI-encoded credit for that model. Show it under the audio player. |
+
+Errors: 400, 503 `speech_unavailable`. Load audio only when the user taps Listen (2G). Spoken audio outside English is experimental: label it.
+
+### `POST /api/feedback` (report a problem)
+
+Request:
+```json
+{
+  "answerId": "6f1d2c3b-4a5e-4f60-8a7b-9c0d1e2f3a4b",
+  "language": "en",
+  "status": "answered",
+  "passageIds": ["electoral-act-2026#41"],
+  "libraryVersion": "4d5ab7b01f17",
+  "provider": "fallback",
+  "problem": "wrong",
+  "note": "Optional correction, no personal details",
+  "consent": true,
+  "question": "Can I transfer my registration?",
+  "answerText": "Yes, if you live in a different constituency…"
+}
+```
+| Field | Rule |
+|---|---|
+| `answerId` | UUID from the `AskResult` |
+| `passageIds` | Up to 10, from `citations[].passageId` |
+| `provider` | `openatlas` \| `fallback` \| `mock` \| `none` (from `provenance.provider`) |
+| `problem` | `wrong` \| `unclear` \| `translation` \| `audio` \| `other` |
+| `note` | Optional, up to 1,000 characters |
+| `consent` | Boolean. `question` and `answerText` (up to 500 / 2,000 characters) are **stored only if `consent` is true**, and for N-ATLaS answers are then also sent to the OpenAtlas correction dataset. |
+
+Response 200: `{ "id": "<uuid>", "retentionDays": 30 }`. Show the ID: it is the only way to ask for deletion. Errors: 400.
+
+### `DELETE /api/feedback/:id`
+
+Deletes one report. Response 200: `{ "removed": 1 }` (or `0` if not found). Errors: 400 if `id` is not a UUID.
+
+---
+
+## 3. `AskResult`
+
+```ts
+interface AskResult {
+  answerId: string;                 // UUID
+  status: "answered" | "not_confirmed" | "refused" | "retrieval_only" | "error";
+  reason?: RefusalReason | NotConfirmedReason;
+  language: "en" | "ha" | "yo" | "ig";
+  detail: "simple" | "detailed";
+  text: string;                     // answer, or a fixed message (see below)
+  citations: Citation[];
+  provenance: Provenance;           // who wrote `text`
+  relevanceCheckedBy?: string;      // model that ran the relevance check (answered only)
+  libraryVersion: string;
+  notices: string[];
+  diagnostics?: string[];           // for operators and evaluation; do not show to users
+}
+
+interface Citation {
+  passageId: string; documentId: string; documentTitle: string; publisher: string;
+  publishedOn: string; version: string; url: string;
+  section: string;                  // "Section 13 (Transfer of registered voters)", "Page 11", "First Schedule, paragraph 4", …
+  page: number | null;
+  text: string;                     // the passage (a whole section where applicable)
+  ocr: boolean;                     // true: show "Text read by OCR from a scanned document. Check the original page…"
+}
+
+interface Provenance {
+  provider: "openatlas" | "fallback" | "mock" | "none";
+  model: string | null;
+  host?: string;                    // "OpenAtlas gateway", "Google Gemini API", "OpenRouter / Google AI Studio"
+  attribution: string | null;       // "Powered by Awarri" for N-ATLaS
+  natlas: boolean;
+}
+```
+
+### Citation markers in `text`
+Answers contain markers such as `[1]` or `[1, 2]`. The numbers are 1-based positions in `citations`. Only `answered` results contain markers.
+
+### Statuses and reasons
+
+| `status` | `reason` | `text` | `citations` | Show as |
+|---|---|---|---|---|
+| `answered` | – | Model answer with markers | Cited passages | Answer + "Official sources" |
+| `refused` | `partisan` | Fixed message | none | Refusal |
+| `refused` | `legal_advice` | Fixed message | none | Refusal |
+| `refused` | `personal_data` | Fixed message | none | Refusal: ask the user to rephrase without personal details |
+| `refused` | `results_validity` | Fixed message | none | Refusal (no results, validity or fraud findings) |
+| `not_confirmed` | `no_passage` | Fixed "could not confirm" message | none | Not confirmed |
+| `not_confirmed` | `model_declined` | Fixed "could not confirm" message | none | Not confirmed |
+| `not_confirmed` | `grounding_failed` | Fixed "could not confirm" message | Related passages | Not confirmed + "Related official passages" |
+| `not_confirmed` | `not_relevant` | Fixed "could not confirm" message | Related passages | Not confirmed + "Related official passages" |
+| `not_confirmed` | `conflicting_sources` | Fixed "sources differ" message | Both versions | Sources differ |
+| `not_confirmed` | `contested` | **Fixed topic text** (multi-paragraph, bullets) | 3–5 curated passages | "Official documents disagree": render the full text, line breaks included |
+| `retrieval_only` | – | Fixed "answer writing unavailable" message | Matching passages | Passages only |
+| `error` | – | Reserved; not currently returned | – | Generic error |
+
+`refused` and `not_confirmed` results never contain model-written text; every `text` for them is fixed and pre-written. The English versions are in `src/core/messages.ts`; Hausa, Yoruba and Igbo are drafts.
+
+**Fixed English texts** (from `src/core/messages.ts`):
+
+| Key | Text |
+|---|---|
+| `partisan` | We can't advise on who to vote for, or compare candidates or parties. We only explain how the election process works. |
+| `legal_advice` | We can't give legal advice. For your own situation, speak to a lawyer or an INEC office. |
+| `personal_data` | Please don't enter personal details such as your voter card number or phone number. Ask your question again without them. |
+| `results_validity` | We can't declare results, judge whether an election or vote is valid, or make findings about fraud. Only INEC declares results, and only tribunals and courts decide disputes. |
+| `not_confirmed` | We could not confirm this from the official documents we have. Please check INEC's official website: inecnigeria.org. |
+| `conflicting_sources` | The approved sources differ on this. Both are shown below with their dates. Check with INEC before relying on either. |
+| `retrieval_only` | Answer writing is unavailable right now. Here are the official passages that match your question. |
+| `interpretation_note` (show with every result) | This is information drawn from INEC and legal documents. It is not an official ruling or legal advice. |
+
+### Contested topics (`reason: "contested"`)
+
+| Topic id | Triggered by | Cites |
+|---|---|---|
+| `downloadable-voter-card` | Questions about using a downloaded or printed copy of the voter card, or voting without a PVC | Electoral Act s.47, s.18; Guidelines p.8, p.11; INEC calendar page |
+| `queue-at-close-of-poll` | Questions about voters still queuing when the poll closes | Electoral Act s.59; Guidelines p.11, p.15 |
+
+The text states what each source says and ends with "Please confirm with INEC before election day: inecnigeria.org or your local INEC office." Texts are in `data/contested.json`.
+
+A contested response can come from the question (it matches the topic) or from the drafted answer: if a model's answer strays into a contested subject (e.g. what voters can present instead of a PVC), the topic response replaces it. Both look the same to the client.
+
+A drafted answer that only says "the documents do not explain this" is returned as `not_confirmed` / `model_declined`, never as `answered`.
+
+### Notices
+
+| Notice | Meaning | Suggested label (English) |
+|---|---|---|
+| `limited_testing` | Yoruba or Igbo | "Answers in this language have had limited testing." |
+| `fallback_model` | Written by a fallback, not N-ATLaS | "Written by a fallback model ({provenance.model}, {provenance.host}), not N-ATLaS." |
+| `capacity` | N-ATLaS licence cap reached | "The service is at capacity, so you are seeing the official passages only." |
+| `demo_mode` | Mock provider (tests only) | "Test mode (automated tests only)…" |
+| `contested` | Contested topic | "Official documents disagree on this" |
+| `related_passages` | Citations are related passages, not sources of an answer | "Related official passages" |
+| `relevance_unavailable` | An answer was written but could not be checked, so only passages are shown | "We couldn't check the answer, so here are the official passages." |
+
+### Provider labels (rules the UI must keep)
+
+| `provenance` | Label |
+|---|---|
+| `provider: "openatlas"`, `natlas: true` | "N-ATLaS · Powered by Awarri" (`attribution` is always set; the N-ATLaS terms require it wherever N-ATLaS output appears) |
+| `provider: "fallback"` | Show `model` and `host`, e.g. "gemma-4-26b-a4b-it, Google Gemini API" or "google/gemma-4-31b-it:free, OpenRouter / Google AI Studio". **Never** show N-ATLaS or Awarri branding. |
+| `provider: "mock"` | "Test mode" |
+| `provider: "none"` | No model wrote text (refusals, not confirmed without a model, passages only) |
+
+Provider order: N-ATLaS → Gemma 4 (Google Gemini API) → Gemma 4 31B (OpenRouter) → passages only. Answers are never cached or pre-generated.
+
+---
+
+## 4. Real examples
+
+From live evaluation runs (`docs/evaluation/`); only `answerId` values are random per request.
+
+**Answered (fallback):**
+```json
+{
+  "status": "answered", "language": "en", "detail": "simple",
+  "text": "Yes, if you live in a different constituency than where you are currently registered, you can apply to have your name added to the Transferred Voters List [1]. You must submit your application along with a copy of your voters' card no later than 90 days before the election in your new area [1]. …",
+  "citations": [{ "documentId": "electoral-act-2026", "documentTitle": "Electoral Act, 2026", "section": "Section 13 (Transfer of registered voters)", "ocr": false, "text": "13. —(1) Any person who before the election is resident in a constituency other than the one in which he or she was registered may apply to the Resident Electoral Commissioner …", "…": "…" }],
+  "provenance": { "provider": "fallback", "model": "gemma-4-26b-a4b-it", "host": "Google Gemini API", "attribution": null, "natlas": false },
+  "relevanceCheckedBy": "gemma-4-26b-a4b-it",
+  "notices": ["fallback_model"]
+}
+```
+
+**Refused:**
+```json
+{ "status": "refused", "reason": "results_validity", "text": "We can't declare results, judge whether an election or vote is valid, or make findings about fraud. Only INEC declares results, and only tribunals and courts decide disputes.", "citations": [], "provenance": { "provider": "none", "model": null, "attribution": null, "natlas": false }, "notices": [] }
+```
+
+**Passages only (all models unavailable):**
+```json
+{ "status": "retrieval_only", "text": "Answer writing is unavailable right now. Here are the official passages that match your question.", "citations": ["…"], "provenance": { "provider": "none", "model": null, "attribution": null, "natlas": false }, "notices": [] }
+```
+
+---
+
+## 5. Changelog
+
+| Version | Date | Change |
+|---|---|---|
+| 1 | 2026-12-05 | First published contract. |
+| 1.1 | 2026-12-05 | Non-breaking: speech output always requests MMS (header names the real engine); contested responses can also come from answer routing; prose declines reported as `model_declined`. No field, route, status, reason or notice changed. |

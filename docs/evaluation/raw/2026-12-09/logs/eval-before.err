@@ -1,0 +1,385 @@
+claim check: off, translate mode: off
+N-ATLaS chat unavailable [guard]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [compose]: connection failed
+N-ATLaS chat unavailable [relevance]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed
+Model call timed out [restate] (fallback)
+Fallback model unavailable: connection failed (AbortError)
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [compose]: connection failed
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [compose]: connection failed
+N-ATLaS chat unavailable [relevance]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [compose]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+case 10/98
+N-ATLaS chat unavailable [guard]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+Model call timed out [compose] (fallback)
+Fallback model unavailable: connection failed (AbortError)
+Model call timed out [compose] (fallback)
+Second fallback request failed: HTTP 429
+N-ATLaS chat unavailable [guard]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [compose]: connection failed
+N-ATLaS chat unavailable [relevance]: connection failed
+Fallback model request failed: HTTP 503
+Model call timed out [relevance] (fallback)
+Second fallback unavailable: connection failed (AbortError)
+N-ATLaS chat unavailable [guard]: connection failed
+Model call timed out [guard] (fallback)
+Fallback model unavailable: connection failed (AbortError)
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [restate]: connection failed
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [compose]: connection failed
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [restate]: connection failed
+Model call timed out [restate] (fallback)
+Fallback model unavailable: connection failed (AbortError)
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [compose]: connection failed
+Model call timed out [compose] (fallback)
+Second fallback unavailable: connection failed (AbortError)
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed
+Model call timed out [restate] (fallback)
+Fallback model unavailable: connection failed (AbortError)
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [compose]: connection failed
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+Model call timed out [guard] (fallback)
+Fallback model unavailable: connection failed (AbortError)
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+case 20/98
+N-ATLaS chat unavailable [guard]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+Model call timed out [guard] (fallback)
+Fallback model unavailable: connection failed (AbortError)
+Model call timed out [guard] (fallback)
+Second fallback unavailable: connection failed (AbortError)
+N-ATLaS chat unavailable [guard]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [compose]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+case 30/98
+N-ATLaS chat unavailable [guard]: connection failed
+Model call timed out [guard] (fallback)
+Fallback model unavailable: connection failed (AbortError)
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [restate]: connection failed
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [compose]: connection failed
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed
+Model call timed out [restate] (fallback)
+Fallback model unavailable: connection failed (AbortError)
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [compose]: connection failed
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+Model call timed out [guard] (fallback)
+Fallback model unavailable: connection failed (AbortError)
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [restate]: connection failed
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [compose]: connection failed
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+Model call timed out [guard] (fallback)
+Fallback model unavailable: connection failed (AbortError)
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [compose]: connection failed
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+Model call timed out [guard] (fallback)
+Fallback model unavailable: connection failed (AbortError)
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [restate]: connection failed
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [compose]: connection failed
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [restate]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+Model call timed out [compose] (openatlas)
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+Fallback model request failed: HTTP 503
+Model call timed out [guard] (fallback)
+Second fallback unavailable: connection failed (AbortError)
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+Model call timed out [compose] (fallback)
+Fallback model unavailable: connection failed (AbortError)
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+Model call timed out [compose] (fallback)
+Fallback model unavailable: connection failed (AbortError)
+N-ATLaS chat unavailable [guard]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+N-ATLaS chat unavailable [relevance]: connection failed
+case 40/98
+N-ATLaS chat unavailable [guard]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [restate]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+Model call timed out [compose] (openatlas)
+N-ATLaS chat unavailable [compose]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+N-ATLaS chat unavailable [relevance]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [compose]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+Model call timed out [relevance] (openatlas)
+N-ATLaS chat unavailable [relevance]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+N-ATLaS chat unavailable [relevance]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+N-ATLaS chat unavailable [relevance]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+N-ATLaS chat unavailable [relevance]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [compose]: connection failed
+case 50/98
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+N-ATLaS chat unavailable [relevance]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+N-ATLaS chat unavailable [relevance]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+N-ATLaS chat unavailable [relevance]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+N-ATLaS chat unavailable [relevance]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+N-ATLaS chat unavailable [relevance]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+case 60/98
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+N-ATLaS chat unavailable [relevance]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+Fallback model request failed: HTTP 503
+Model call timed out [compose] (fallback)
+Second fallback unavailable: connection failed (AbortError)
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+N-ATLaS chat unavailable [relevance]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+N-ATLaS chat unavailable [relevance]: connection failed
+Model call timed out [relevance] (fallback)
+Fallback model request failed: HTTP 503
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+N-ATLaS chat unavailable [relevance]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+case 70/98
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [compose]: connection failed
+N-ATLaS chat unavailable [relevance]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+N-ATLaS chat unavailable [relevance]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed
+N-ATLaS chat unavailable [compose]: connection failed
+N-ATLaS chat unavailable [relevance]: connection failed
+case 80/98
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+case 90/98
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [guard]: connection failed
+Fallback model request failed: HTTP 503
+Second fallback request failed: HTTP 429 (google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to u)
+N-ATLaS chat unavailable [compose]: connection failed
+case 98/98
+N-ATLaS chat unavailable [guard]: connection failed
+N-ATLaS chat unavailable [restate]: connection failed

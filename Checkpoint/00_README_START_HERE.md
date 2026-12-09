@@ -34,4 +34,4 @@ This folder lets someone with no memory of earlier sessions continue the work. E
 | `09_Files_and_Folders_Map.md` | Folder and file map |
 | `build-Context-Memory.json` | Machine-readable memory; update it after meaningful changes |
 
-Note: a different, older `Build-Context-Memory.json` (capital B) exists in the project root from the first session. It is not this checkpoint's file; leave it alone. It is kept out of git by a private local exclude rule; that rule also matched this checkpoint's file by name, so the first commit of `Checkpoint/build-Context-Memory.json` needed `git add -f`.
+Note: a different, older `Build-Context-Memory.json` (capital B) exists in the project root from the first session. It is not this checkpoint's file; leave it alone. It was kept out of git by a private local exclude rule (which also matched this checkpoint's file by name, so that file needed `git add -f` the first time). On 2026-12-09 the owner ordered everything except secrets pushed, so the old root file and the other first-session files are now tracked too.

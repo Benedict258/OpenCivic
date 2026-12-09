@@ -1,0 +1,17 @@
+﻿node : case 10/98
+At line:1 char:398
++ ... _MS='2500'; node --env-file=.env src/eval/cli.ts > var/eval-live3.log ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (case 10/98:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Fallback model request failed: HTTP 503
+case 20/98
+case 30/98
+case 40/98
+case 50/98
+case 60/98
+case 70/98
+case 80/98
+case 90/98
+case 98/98

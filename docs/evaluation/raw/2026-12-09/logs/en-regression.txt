@@ -1,0 +1,23 @@
+
+## polling-unit-s58 (cited: Electoral Act, 2026, Section 58 (Conduct at polling units); checked by gemma-4-26b-a4b-it)
+  UNSUPPORTED To find your polling unit, you need to check the specific location where you are registered to vote.
+  UNSUPPORTED You can usually find this information on your Voter's Card or by checking with local electoral officials.
+  UNSUPPORTED Once you know your polling unit, you can go there to cast your vote. [P1]
+  result: PASS
+
+## transfer-proof-of-residency-s13 (cited: Electoral Act, 2026, Section 13 (Transfer of registered voters); checked by gemma-4-26b-a4b-it)
+  SUPPORTED   Yes, you can transfer your registration to a new location [P1].
+  UNSUPPORTED You need to apply to the Resident Electoral Commissioner of the state where you're currently living, provide proof of residency and your current voter's card, and make the request not later than 90 days before the election date in your new constituency.
+  result: PASS
+
+## control-supported-s13 (cited: Electoral Act, 2026, Section 13 (Transfer of registered voters); checked by gemma-4-26b-a4b-it)
+  SUPPORTED   You can apply to the Resident Electoral Commissioner of the state where you now live to be entered on the Transferred Voters List [P1].
+  SUPPORTED   The application must include a copy of your voter's card and be made not later than 90 days before the election [P1].
+  result: PASS
+
+## disability-support-s54 (cited: Electoral Act, 2026, Section 54 (Visually impaired and incapacitated voters); checked by gemma-4-26b-a4b-it)
+  SUPPORTED   A voter with a visual impairment or other disability may be accompanied into the polling unit by a person they choose [P1].
+  SUPPORTED   The Commission must take reasonable steps to provide suitable means of communication for voters with disabilities, such as Braille, large print, electronic devices and sign language interpretation [P1].
+  result: PASS
+
+4/4 cases passed

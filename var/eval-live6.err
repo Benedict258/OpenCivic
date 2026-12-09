@@ -1,0 +1,60 @@
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+case 10/98
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+case 20/98
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+case 30/98
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+case 40/98
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+case 50/98
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model unavailable: connection failed (UND_ERR_CONNECT_TIMEOUT)
+Fallback model request failed: HTTP 503
+case 60/98
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+case 70/98
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+case 80/98
+Fallback model request failed: HTTP 503
+case 90/98
+Fallback model unavailable: connection failed (ECONNRESET)
+Fallback model unavailable: connection failed (UND_ERR_CONNECT_TIMEOUT)
+Fallback model unavailable: connection failed (ECONNRESET)
+case 98/98
+Fallback model unavailable: connection failed (AbortError)
+Fallback model unavailable: connection failed (ENOTFOUND)

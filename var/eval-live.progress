@@ -1,0 +1,45 @@
+﻿node : Fallback model request failed: HTTP 503
+At line:1 char:398
++ ... _MS='1500'; node --env-file=.env src/eval/cli.ts > var/eval-live.log  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Fallback model request failed: HTTP 503:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+case 10/98
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+case 20/98
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 429
+Fallback model request failed: HTTP 503
+case 30/98
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+case 40/98
+Fallback model request failed: HTTP 503
+case 50/98
+Fallback model request failed: HTTP 503
+case 60/98
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 429
+Fallback model request failed: HTTP 503
+case 70/98
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+case 80/98
+case 90/98
+case 98/98
