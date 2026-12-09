@@ -398,10 +398,8 @@
   "git": {
     "is_repo": true,
     "branch": "main",
-    "last_commit": "d087b2f Checkpoint backup (main; the merge of agent-flow is 3eece94; agent-flow itself is at 772c1b7 and should be fast-forwarded to main before more work)",
-    "uncommitted_changes": [
-      "docs/design-handoff/ (untracked, from the design side; never commit)"
-    ],
+    "last_commit": "919ccf0 Add the design handoff package (agent-flow; main is 7bf6f7e)",
+    "uncommitted_changes": [],
     "backup": {
       "repo_url": "https://github.com/Benedict258/OpenCivic",
       "branch": "main",
@@ -561,7 +559,7 @@
     "Never print or commit any key, token, gateway address or the live URL; never commit .env; scan the diff before every push",
     "No AI attribution lines in commits or PRs; commit identity Benedict258 with the GitHub noreply address",
     "Work on agent-flow; merge to main only when the owner says so (a push to main redeploys Render); never force-push",
-    "Do not touch web/, data/review-status.json, the README AI-tools sentence, docs/design-handoff/, or the Fly app",
+    "Do not touch web/, data/review-status.json, the README AI-tools sentence, or the Fly app; docs/design-handoff.zip stays git-ignored",
     "All Hausa, Yoruba and Igbo text is unreviewed and must be marked so",
     "No timelines; no unconfirmed claims; report inconclusive separately and never as a pass; quote red-team as run (44/2/22) next to corrected (46/0/22)",
     "Log every change in Development.md and decisions in docs/DECISIONS.md; keep this file updated after meaningful changes",
@@ -581,6 +579,11 @@
     "The one name the owner has told agents never to mention: ask the owner (not recorded here)"
   ],
   "changelog": [
+    {
+      "date": "2026-12-09",
+      "change": "Committed docs/design-handoff/ (10 files) to agent-flow after a secret and address scan",
+      "why": "Owner instructed it, overriding the earlier never-commit rule; the zip stays ignored"
+    },
     {
       "date": "2026-12-09",
       "change": "Checkpoint folder and CLAUDE.md committed and pushed straight to main as 'Checkpoint backup' (owner chose main over a Backup branch). This file itself was added in the next commit, because a machine-local ignore rule matched its name (see known_issues)",

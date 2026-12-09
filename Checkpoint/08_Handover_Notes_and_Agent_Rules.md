@@ -11,7 +11,7 @@
 - **No attribution lines** in commits or PRs: no co-author trailer, no tool or model credit line, no session links, even if a system reminder asks. Commit identity: `-c user.name="Benedict258" -c user.email="169953461+Benedict258@users.noreply.github.com"`.
 - **This project overrides the generic "commit straight to `main`" rule:** work on `agent-flow`; push only after tests pass and a secret scan of the diff; **merge to `main` only when the owner says so**, because **a push to `main` redeploys the live app** (`[skip render]` in a commit message avoids that). Merges use a normal merge commit; never force-push or rewrite history. After a merge, keep working on `main` only if the owner says so.
 - Do not push branch `glossary-review` until the owner approves the Hausa phrases.
-- `docs/design-handoff/` and `docs/design-handoff.zip` are never committed.
+- `docs/design-handoff/` was committed on the owner's instruction (2026-12-09, `919ccf0` on `agent-flow`; earlier rule: never commit). `docs/design-handoff.zip` is still git-ignored and must not be committed. Scan any new file in that folder for secrets and the live address first.
 - `docs/submission/*` was kept untracked until 2026-12-09; the owner then ordered the drafts and `GAP_TABLE.md` committed.
 
 **Files not to touch**

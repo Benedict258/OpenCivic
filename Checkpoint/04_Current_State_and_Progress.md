@@ -5,7 +5,7 @@
 - `main` is the branch last worked on: `d087b2f` ("Checkpoint backup", adds this folder and `CLAUDE.md`), pushed on 2026-12-09. Before it: `3eece94` ("Merge agent-flow into main", a normal merge commit). Pushes to `main` redeploy Render. Previous `main` before the merge was `64a28299ca3745b8eba1543f8b5669723bc75165` (rollback point; commands in `08`).
 - `agent-flow` is at `772c1b7`, fully contained in `main`. Working branch for new work: switch to `agent-flow` and fast-forward it to `main` (`git checkout agent-flow && git merge --ff-only main`) before continuing; merge to `main` again only when the owner says so.
 - Local branch `glossary-review` (2 commits ahead of `main`): draft Hausa glossary phrases. **Not pushed until the owner approves the Hausa phrases.**
-- Uncommitted: only `docs/design-handoff/` (untracked, from the design side; **never commit it**; `docs/design-handoff.zip` is ignored).
+- Uncommitted: nothing. `docs/design-handoff/` (the design side's handoff package, 10 files) was committed to `agent-flow` as `919ccf0` on the owner's instruction after being scanned; it is not yet on `main`. `docs/design-handoff.zip` stays git-ignored.
 - 88 commits since 2026-09-28.
 
 ## What works (verified by tests or runs)
