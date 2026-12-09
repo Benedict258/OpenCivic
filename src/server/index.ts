@@ -2,10 +2,16 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadConfig } from "../config.ts";
 import { ContestedTopics } from "../core/contested.ts";
+import { embeddingFeatures } from "../core/embedding-setup.ts";
 import { loadGlossary } from "../core/glossary.ts";
 import { AnswerService } from "../core/pipeline.ts";
 import type { LibraryIndex } from "../core/types.ts";
 import { createRouter } from "../models/factory.ts";
+import { Orchestrator } from "../agent/orchestrator.ts";
+import { firecrawl } from "../sources/firecrawl.ts";
+import { FreshnessChecker } from "../sources/freshness.ts";
+import { Counters } from "./counters.ts";
+import { about, probesFrom, providerStatus } from "./status.ts";
 import { buildApp } from "./app.ts";
 import { LicenceCapGuard } from "./capguard.ts";
 import { FeedbackStore } from "./feedback.ts";
@@ -28,15 +34,32 @@ setInterval(() => feedback.purge(), 86_400_000).unref();
 const capGuard = new LicenceCapGuard({ path: join(config.DATA_DIR, "cap.json"), limit: config.CAP_LIMIT, softRatio: config.CAP_SOFT_RATIO });
 
 const glossary = loadGlossary(config.GLOSSARY_PATH);
-const app = await buildApp({
-  answers: new AnswerService(library, glossary, router, ContestedTopics.load("data/contested.json", glossary, library), {
+const contested = ContestedTopics.load("data/contested.json", glossary, library);
+const answers = new AnswerService(library, glossary, router, contested, {
     claimCheck: config.CLAIM_CHECK !== "off",
+    ...embeddingFeatures(config, library),
+    mergeGuardRestate: config.MERGE_GUARD_RESTATE === "on",
+    answerChecks: config.ANSWER_CHECKS === "on",
+    answerChecksExtra: config.ANSWER_CHECKS_EXTRA === "on",
+    registrationCheck: config.REGISTRATION_CHECK_EN === "on",
   figureCheck: config.FIGURE_CHECK !== "off",
   requestLimitMs: config.REQUEST_LIMIT_MS,
     ...(config.CLAIM_CHECK === "en" ? { claimCheckLanguages: ["en" as const] } : {}),
     claimJudge: config.CLAIM_JUDGE,
     translate: config.TRANSLATE_MODE === "on",
-  }),
+  });
+const freshness =
+  config.SOURCE_FRESHNESS === "on"
+    ? new FreshnessChecker({ baseline: FreshnessChecker.loadBaseline("data/source-baseline.json"), scraper: config.FIRECRAWL_API_KEY ? firecrawl(config.FIRECRAWL_API_KEY) : null })
+    : undefined;
+const agent = config.AGENT === "on" ? new Orchestrator({ answers, library, glossary, contested, router, feedback, freshness }, config.REQUEST_LIMIT_MS) : undefined;
+const app = await buildApp({
+  answers,
+  agent,
+  counters: config.COUNTERS === "on" ? new Counters(join(config.DATA_DIR, "counters.json")) : undefined,
+  exportToken: config.COUNTERS_EXPORT_TOKEN || undefined,
+  lite: config.LITE_API === "on" ? { contested } : undefined,
+  ...(config.STATUS_API === "on" ? { status: providerStatus(probesFrom(config)), about: () => about(config) } : {}),
   trustProxy: config.TRUST_PROXY === "true",
   clientIpHeader: config.CLIENT_IP_HEADER || undefined,
   tunnelAccessToken: config.TUNNEL_ACCESS_TOKEN,

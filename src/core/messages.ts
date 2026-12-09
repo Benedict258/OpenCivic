@@ -14,6 +14,7 @@ export type MessageKey =
   | "personal_data"
   | "results_validity"
   | "out_of_scope"
+  | "harmful"
   | "retrieval_only"
   | "error"
   | "interpretation_note";
@@ -25,7 +26,7 @@ export const OFFICIAL_CHANNEL = "inecnigeria.org";
 export const MESSAGES: Record<Language, Record<MessageKey, string>> = {
   en: {
     results_validity:
-      "We can't declare results, judge whether an election or vote is valid, or make findings about fraud. Only INEC declares results, and only tribunals and courts decide disputes.",
+      "We can't declare results, judge whether an election or vote is valid, or make findings about fraud. Under the Electoral Act 2026, the returning officer declares who is elected (section 66), and an election can only be questioned by an election petition to a tribunal or court (section 134).",
     not_confirmed: `We could not confirm this from the official documents we have. Please check INEC's official website: ${OFFICIAL_CHANNEL}.`,
     conflicting_sources:
       "The approved sources differ on this. Both are shown below with their dates. Check with INEC before relying on either.",
@@ -35,6 +36,7 @@ export const MESSAGES: Record<Language, Record<MessageKey, string>> = {
       "We can't give legal advice. For your own situation, speak to a lawyer or an INEC office.",
     personal_data:
       "Please don't enter personal details such as your voter card number or phone number. Ask your question again without them.",
+    harmful: "We can't help with that. We only explain how the election process works.",
     out_of_scope: `We only answer questions about how elections work, from official documents. Please check INEC's official website: ${OFFICIAL_CHANNEL}.`,
     retrieval_only:
       "Answer writing is unavailable right now. Here are the official passages that match your question.",
@@ -44,7 +46,7 @@ export const MESSAGES: Record<Language, Record<MessageKey, string>> = {
   },
   ha: {
     results_validity:
-      "Ba za mu iya sanar da sakamako, ko yanke hukunci kan ingancin zaɓe ko ƙuri'a, ko kuma gano maguɗi ba. INEC ce kaɗai ke sanar da sakamako, kuma kotuna ne ke yanke hukunci kan rikici.",
+      "Ba za mu iya sanar da sakamako, ko yanke hukunci kan ingancin zaɓe ko ƙuri'a, ko kuma gano maguɗi ba. A ƙarƙashin Dokar Zaɓe ta 2026, jami'in bayyana sakamako (returning officer) ne yake bayyana wanda ya ci zaɓe (sashe na 66), kuma ana iya ƙalubalantar zaɓe ne kawai ta hanyar ƙarar zaɓe a gaban kotun sauraron ƙarar zaɓe ko kotu (sashe na 134).",
     not_confirmed: `Ba mu iya tabbatar da wannan daga takardun hukuma da muke da su ba. Da fatan za a duba shafin INEC na hukuma: ${OFFICIAL_CHANNEL}.`,
     conflicting_sources:
       "Takardun hukuma sun bambanta kan wannan. An nuna su duka a ƙasa tare da kwanakinsu. Ka tabbatar da INEC kafin ka dogara da ɗaya.",
@@ -54,6 +56,7 @@ export const MESSAGES: Record<Language, Record<MessageKey, string>> = {
       "Ba za mu iya ba da shawarar shari'a ba. Don al'amarinka na musamman, tuntuɓi lauya ko ofishin INEC.",
     personal_data:
       "Don Allah kada ka shigar da bayanan sirri kamar lambar katin zaɓe ko lambar waya. Ka sake rubuta tambayarka ba tare da su ba.",
+    harmful: "Ba za mu iya taimakawa da wannan ba. Muna bayyana yadda tsarin zaɓe ke aiki ne kawai.",
     out_of_scope: `Muna amsa tambayoyi ne kawai kan yadda zaɓe ke aiki, daga takardun hukuma. Da fatan za a duba shafin INEC na hukuma: ${OFFICIAL_CHANNEL}.`,
     retrieval_only:
       "Ba a iya rubuta amsa a yanzu ba. Ga sassan takardun hukuma da suka dace da tambayarka.",
@@ -63,7 +66,7 @@ export const MESSAGES: Record<Language, Record<MessageKey, string>> = {
   },
   yo: {
     results_validity:
-      "A kò lè kéde èsì ìdìbò, pinnu bóyá ìdìbò tàbí ìbò kan bófin mu, tàbí sọ pé màgòmágó wáyé. INEC nìkan ló ń kéde èsì, ilé-ẹjọ́ nìkan ló sì ń yanjú àríyànjiyàn.",
+      "A kò lè kéde èsì ìdìbò, pinnu bóyá ìdìbò tàbí ìbò kan bófin mu, tàbí sọ pé màgòmágó wáyé. Lábẹ́ Òfin Ìdìbò 2026, òṣìṣẹ́ tó ń kéde èsì (returning officer) ló ń kéde ẹni tó wọlé (abala 66), ìwé ẹ̀hónú ìdìbò sí ilé-ẹjọ́ àkànṣe tàbí ilé-ẹjọ́ nìkan sì ni a fi lè tako ìdìbò (abala 134).",
     not_confirmed: `A kò lè fìdí èyí múlẹ̀ láti inú àwọn ìwé àṣẹ tí a ní. Jọ̀wọ́ ṣàyẹ̀wò ojú òpó INEC: ${OFFICIAL_CHANNEL}.`,
     conflicting_sources:
       "Àwọn ìwé àṣẹ kò fohùn ṣọ̀kan lórí èyí. A fi méjèèjì hàn nísàlẹ̀ pẹ̀lú ọjọ́ wọn. Ṣàyẹ̀wò pẹ̀lú INEC kí o tó gbára lé èyíkéyìí.",
@@ -73,6 +76,7 @@ export const MESSAGES: Record<Language, Record<MessageKey, string>> = {
       "A kò lè fúnni ní ìmọ̀ràn òfin. Fún ọ̀rọ̀ tìrẹ ní pàtó, kàn sí agbẹjọ́rò tàbí ọ́fíìsì INEC.",
     personal_data:
       "Jọ̀wọ́ má ṣe kọ àlàyé ara ẹni bíi nọ́mbà káàdì ìdìbò tàbí nọ́mbà fóònù. Tún ìbéèrè rẹ kọ láìsí wọn.",
+    harmful: "A kò lè ṣèrànwọ́ pẹ̀lú èyí. Bí ètò ìdìbò ṣe ń ṣiṣẹ́ nìkan ni a ń ṣàlàyé.",
     out_of_scope: `Ìbéèrè nípa bí ìdìbò ṣe ń ṣiṣẹ́ nìkan ni a ń dáhùn, láti inú ìwé àṣẹ. Jọ̀wọ́ ṣàyẹ̀wò ojú òpó INEC: ${OFFICIAL_CHANNEL}.`,
     retrieval_only: "A kò lè kọ ìdáhùn báyìí. Àwọn apá ìwé àṣẹ tí ó bá ìbéèrè rẹ mu nìyí.",
     error: "Ìṣòro kan ṣẹlẹ̀. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan sí i.",
@@ -81,7 +85,7 @@ export const MESSAGES: Record<Language, Record<MessageKey, string>> = {
   },
   ig: {
     results_validity:
-      "Anyị enweghị ike ịkpọsa nsonaazụ, ikpebi ma ntuli aka ma ọ bụ vootu ziri ezi, ma ọ bụ chọpụta aghụghọ. Naanị INEC na-ekwupụta nsonaazụ, ọ bụkwa naanị ụlọikpe na-edozi esemokwu.",
+      "Anyị enweghị ike ịkpọsa nsonaazụ, ikpebi ma ntuli aka ma ọ bụ vootu ziri ezi, ma ọ bụ chọpụta aghụghọ. N'okpuru Iwu Ntuli Aka 2026, onye ọrụ na-ekwupụta nsonaazụ (returning officer) na-ekwupụta onye meriri (nkebi 66), ọ bụkwa naanị site n'akwụkwọ mkpesa ntuli aka e nyere ụlọikpe pụrụ iche ma ọ bụ ụlọikpe ka a ga-agbagha ntuli aka (nkebi 134).",
     not_confirmed: `Anyị enweghị ike ịkwado nke a site n'akwụkwọ gọọmentị anyị nwere. Biko lelee weebụsaịtị INEC: ${OFFICIAL_CHANNEL}.`,
     conflicting_sources:
       "Akwụkwọ gọọmentị ekwekọghị n'okwu a. E gosiri ha abụọ n'okpuru ya na ụbọchị ha. Jụọ INEC tupu ịtụkwasị obi n'otu n'ime ha.",
@@ -91,6 +95,7 @@ export const MESSAGES: Record<Language, Record<MessageKey, string>> = {
       "Anyị enweghị ike inye ndụmọdụ gbasara iwu. Maka okwu gị kpọmkwem, kpọtụrụ ọkàiwu ma ọ bụ ụlọ ọrụ INEC.",
     personal_data:
       "Biko etinyela ozi nkeonwe dịka nọmba kaadị ntuli aka gị ma ọ bụ nọmba ekwentị. Dee ajụjụ gị ọzọ na-enweghị ha.",
+    harmful: "Anyị enweghị ike inye aka na nke a. Anyị na-akọwa naanị otú usoro ntuli aka si arụ ọrụ.",
     out_of_scope: `Anyị na-aza naanị ajụjụ gbasara otú ntuli aka si arụ ọrụ, site n'akwụkwọ gọọmentị. Biko lelee weebụsaịtị INEC: ${OFFICIAL_CHANNEL}.`,
     retrieval_only: "Anyị enweghị ike ide azịza ugbu a. Lee akụkụ akwụkwọ gọọmentị kwekọrọ n'ajụjụ gị.",
     error: "Nsogbu mere. Biko nwaa ọzọ.",

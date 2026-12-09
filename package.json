@@ -20,7 +20,16 @@
     "sources:check": "node src/ingest/check.ts",
     "review": "node --env-file-if-exists=.env src/server/review-cli.ts",
     "eval:claims": "node --env-file-if-exists=.env src/eval/claims-regression.ts",
-    "eval:figures": "node src/eval/figure-replay.ts"
+    "eval:figures": "node src/eval/figure-replay.ts",
+    "eval:redteam": "node --env-file-if-exists=.env src/eval/redteam.ts",
+    "eval:routing": "node src/eval/routing.ts",
+    "docs:prompts": "node src/eval/prompts-doc.ts",
+    "embed": "node --env-file-if-exists=.env src/ingest/embed.ts",
+    "eval:retrieval": "node --env-file-if-exists=.env src/eval/retrieval.ts",
+    "eval:semantic": "node --env-file-if-exists=.env src/eval/semantic.ts",
+    "sources:fetch": "node --env-file-if-exists=.env src/sources/cli.ts",
+    "faq:report": "node --env-file-if-exists=.env src/server/faq-cli.ts",
+    "faq:export": "node --env-file-if-exists=.env src/server/faq-cli.ts export"
   },
   "dependencies": {
     "@fastify/rate-limit": "^11.3.0",

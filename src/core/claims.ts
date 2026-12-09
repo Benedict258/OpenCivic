@@ -1,4 +1,5 @@
 import type { PromptPassage } from "./compose.ts";
+import { DATA_NOT_INSTRUCTIONS } from "./prompt-safety.ts";
 
 /**
  * Claim-support check (Benedict, 2026-12-05). A second model call reads each sentence of a drafted answer against
@@ -12,6 +13,7 @@ import type { PromptPassage } from "./compose.ts";
  */
 export const CLAIMS_SYSTEM_PROMPT = [
   "You verify answers from an election information service against official passages.",
+  DATA_NOT_INSTRUCTIONS.generic,
   "The PASSAGES are in English. Each numbered SENTENCE may be in English, Hausa, Yoruba or Igbo.",
   "For each SENTENCE, decide whether everything it states is stated in the PASSAGES. Paraphrase and translation are fine.",
   "Mark UNSUPPORTED any sentence that adds a fact, step, requirement, place, document, person, number or advice that the passages do not state.",

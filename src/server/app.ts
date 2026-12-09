@@ -14,6 +14,10 @@ import { LicenceCapError, ProviderUnavailableError } from "../models/types.ts";
 import { redactPersonalData } from "../core/pii.ts";
 import type { FeedbackStore } from "./feedback.ts";
 import type { SessionHasher } from "./session.ts";
+import type { Orchestrator } from "../agent/orchestrator.ts";
+import type { ContestedTopics } from "../core/contested.ts";
+import type { Counters } from "./counters.ts";
+import { fixedBundle, liteResult } from "./lite.ts";
 
 /** Decides, per hashed user, whether N-ATLaS may be used (see LicenceCapGuard). */
 export interface CapGuard {
@@ -46,6 +50,14 @@ export interface AppDeps {
   clientIpHeader?: string;
   /** Test tunnels only (TUNNEL_ACCESS_TOKEN): requests through a proxy or tunnel must send this token. Off when empty. */
   tunnelAccessToken?: string;
+  /** Optional features, each absent unless its flag is on. */
+  agent?: Orchestrator;
+  counters?: Counters;
+  /** With counters on: GET /api/counters/export exists only when this is set. */
+  exportToken?: string;
+  lite?: { contested: ContestedTopics };
+  status?: () => Promise<unknown>;
+  about?: () => Record<string, unknown>;
 }
 
 const Language = z.enum(LANGUAGES);
@@ -53,6 +65,8 @@ const AskBody = z.object({
   question: z.string().trim().min(2).max(500),
   language: Language,
   detail: z.enum(["simple", "detailed"]).default("simple"),
+  /** Used only when the agent is on. Held by the client; nothing is stored here. */
+  context: z.object({ previousQuestion: z.string().trim().max(500).optional(), clarified: z.boolean().optional() }).optional(),
 });
 const TranscribeBody = z.object({
   /** Base64 audio, at most ~30 s of compressed speech. */
@@ -159,9 +173,60 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     if (!userId) return reply.code(400).send({ error: "missing_session" });
     const body = AskBody.safeParse(req.body);
     if (!body.success) return reply.code(400).send({ error: "invalid_request" });
-    const { skipNatlas } = capGuard.admit(userId);
-    return deps.answers.ask({ ...body.data, userId, skipNatlas });
+    return answer(body.data, userId);
   });
+
+  const answer = async (data: z.infer<typeof AskBody>, userId: string) => {
+    const { skipNatlas } = capGuard.admit(userId);
+    const { context, ...asked } = data;
+    const result = deps.agent ? await deps.agent.ask({ ...asked, context, userId, skipNatlas }) : await deps.answers.ask({ ...asked, userId, skipNatlas });
+    try {
+      deps.counters?.add(result);
+    } catch (err) {
+      app.log.error(`counter not saved: ${(err as Error).name}`);
+    }
+    return result;
+  };
+
+  if (deps.lite) {
+    const { contested } = deps.lite;
+    app.get("/api/lite/fixed", async (req, reply) => {
+      const language = Language.safeParse((req.query as { language?: string }).language);
+      if (!language.success) return reply.code(400).send({ error: "invalid_request" });
+      const bundle = fixedBundle(contested, (ids) => deps.answers.cite(ids), deps.answers.library.version, language.data);
+      const etag = `"${bundle.version}"`;
+      reply.header("ETag", etag).header("Cache-Control", "public, max-age=3600");
+      if (req.headers["if-none-match"] === etag) return reply.code(304).send();
+      return bundle;
+    });
+    app.post("/api/lite/ask", { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } }, async (req, reply) => {
+      const userId = userFor(req);
+      if (!userId) return reply.code(400).send({ error: "missing_session" });
+      const body = AskBody.safeParse(req.body);
+      if (!body.success) return reply.code(400).send({ error: "invalid_request" });
+      return liteResult(await answer(body.data, userId));
+    });
+  }
+
+  if (deps.counters && deps.exportToken) {
+    const counters = deps.counters;
+    const token = deps.exportToken;
+    app.get("/api/counters/export", { config: { rateLimit: { max: 5, timeWindow: "1 minute" } } }, async (req, reply) => {
+      const sent = /^Bearer (.+)$/.exec(req.headers.authorization ?? "")?.[1];
+      if (!tokenMatches(sent, token)) return reply.code(401).header("WWW-Authenticate", "Bearer").send({ error: "unauthorized" });
+      reply.header("Cache-Control", "no-store");
+      return { exportedAt: new Date().toISOString(), note: "Counts since the counter file was created. On free hosting it is lost at each restart or redeploy.", topics: counters.rows() };
+    });
+  }
+
+  if (deps.status) app.get("/api/status", async () => deps.status!());
+  if (deps.about) {
+    app.get("/api/about", async () => ({
+      libraryVersion: deps.answers.library.version,
+      sources: deps.answers.library.documents.map((d) => ({ id: d.id, title: d.title, publisher: d.publisher, publishedOn: d.publishedOn, url: d.url })),
+      ...deps.about!(),
+    }));
+  }
 
   app.post("/api/transcribe", { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } }, async (req, reply) => {
     const userId = userFor(req);

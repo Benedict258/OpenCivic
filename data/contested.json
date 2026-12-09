@@ -21,7 +21,10 @@
           "\\bwhat (else|other) .{0,30}\\b(document|card|id|identification)s?\\b.{0,40}\\b(vote|accredit|accreditation)\\b",
           "\\bmaimakon (pvc|katin)",
           "\\b(dipo|ni ipo) (pvc|kaadi)",
-          "\\b(kama|n.ono) (pvc|kaadi)"
+          "\\b(kama|n.ono) (pvc|kaadi)",
+          "\\bkwafi\\w* (na |ta )?(pvc|katin)",
+          "\\beda (pvc|kaadi)",
+          "\\bmbiputa (pvc|kaadi)"
         ]
       },
       "sources": [
@@ -60,14 +63,67 @@
         "\\bwithout (a |your |the )?(valid )?(pvc|voter.?s? card|voters card)\\b",
         "\\b(instead of|other than|alternative to|apart from|in place of) (a |your |the )?(pvc|voter.?s? card)\\b",
         "\\b(another|other|approved) (document|credential|voter credential)s?\\b.{0,60}\\b(vote|voting|accredit|accreditation|polling)\\b",
-        "\\b(sauke|zazzage|kwafi|kwafin)\\b",
+        "\\b(sauke|zazzage)\\b",
         "\\bba (ka|ki|ku) da (pvc|katin)",
         "\\bwani takardar zabe\\b",
         "\\b(gba sile|igbasile|eda kaadi|eda pvc)\\b",
         "\\b(laisi|ni aisi) (pvc|kaadi)",
         "\\b(budata|mbiputa)\\b",
         "\\bna-?enweghi (pvc|kaadi)"
-      ]
+      ],
+      "answerGuard": {
+        "question": [
+          "\\b(lost|stolen|damaged|defaced|torn|destroyed|missing|misplaced|spoil(t|ed))\\b",
+          "\\b(bace|lalace|yage|sace)\\b",
+          "\\b(sonu|baje|ti ya|won ji)\\b",
+          "\\b(efuo|mebie|emebiela|adowala|zuru)\\b"
+        ],
+        "answerAlso": [
+          "\\b(to vote|vote with|voting|accredit\\w*|polling units?)\\b",
+          "\\b(yin zabe|kada kuri|tantance|rumfar zabe)",
+          "\\b(lati dibo|fi dibo|ibudo idibo)\\b",
+          "\\b(tuo vootu|itu vootu|ituli vootu|ebe ntuli)"
+        ]
+      }
+    },
+    {
+      "id": "lost-damaged-card",
+      "kind": "fixed",
+      "title": "A lost or damaged voter card (s.18)",
+      "checkedOn": "2026-12-08",
+      "checkedAgainst": "Electoral Act 2026 s.18(1)-(3) and s.47(1); INEC Regulations and Guidelines 2026 pp. 8, 10 and 11 (OCR text). No passage in the Guidelines about replacing a card was found.",
+      "triggers": {
+        "patterns": [
+          "\\b(pvc|voter'?s'? card|voters? card|permanent voter'?s? card|katin (zabe|pvc)\\w*|katina zabe|kaadi( idibo| vootu| ndebanye aha)?)\\b.{0,60}\\b(lost|lose|stolen|stole|damaged?|defaced|torn|destroyed|missing|misplaced|spoil(t|ed)?|burnt|bace|lalace|yage|sace|sonu|so nu|baje|ti ya|won ji|ji kaadi|efuo|furu|mebie|emebiela|mebiri|adowala|dowara|zuru)\\b",
+          "\\b(lost|lose|stolen|stole|damaged?|defaced|torn|destroyed|missing|misplaced|spoil(t|ed)?|burnt|bace|lalace|yage|sace|sonu|so nu|baje|ti ya|won ji|ji kaadi|efuo|furu|mebie|emebiela|mebiri|adowala|dowara|zuru)\\b.{0,60}\\b(pvc|voter'?s'? card|voters? card|permanent voter'?s? card|katin (zabe|pvc)\\w*|katina zabe|kaadi( idibo| vootu| ndebanye aha)?)\\b"
+        ]
+      },
+      "sources": [
+        {
+          "documentId": "electoral-act-2026",
+          "section": "Section 18 "
+        },
+        {
+          "documentId": "electoral-act-2026",
+          "section": "Section 47 "
+        },
+        {
+          "documentId": "inec-regulations-guidelines-2026",
+          "section": "Page 8",
+          "contains": "downloadable"
+        },
+        {
+          "documentId": "inec-regulations-guidelines-2026",
+          "section": "Page 11",
+          "contains": "downloadable copy shall not be allowed"
+        }
+      ],
+      "message": {
+        "en": "Section 18 of the Electoral Act 2026 covers a voter's card that is lost, destroyed, defaced, torn or otherwise damaged.\n• Not less than 90 days before polling day, the owner applies in person to the electoral officer, or another officer authorised for that purpose by the Resident Electoral Commissioner, stating the circumstances (section 18(1)).\n• No replacement card is issued less than 90 days before polling day (section 18(2)).\n• If the officer is satisfied about the circumstances, he or she issues another copy of the original card marked \"REPLACEMENT\", showing the date of issue (section 18(3)).\n• Section 18(1) also says that nothing in that section stops the owner from printing a downloadable copy.\n• On voting with a downloaded copy the documents differ. Electoral Act 2026, section 47(1): a voter provides a permanent voter's card. INEC Regulations and Guidelines 2026, pages 8, 10 and 11: a voter presents a valid PVC or a downloadable copy.\nThe section does not mention theft by name. Please confirm with INEC: inecnigeria.org or your local INEC office.",
+        "ha": "Sashe na 18 na Dokar Zaɓe ta 2026 ya shafi katin zaɓe da ya ɓace, ya lalace, ya yage ko ya gurɓace.\n• Aƙalla kwana 90 kafin ranar zaɓe, mai katin zai je da kansa wurin jami'in zaɓe, ko wani jami'i da Kwamishinan Zaɓe na Jiha (Resident Electoral Commissioner) ya ba izini, ya bayyana yadda abin ya faru (sashe na 18(1)).\n• Ba a ba da katin maye gurbi idan saura ƙasa da kwana 90 kafin ranar zaɓe (sashe na 18(2)).\n• Idan jami'in ya gamsu da bayanin, zai ba da wani kwafin ainihin katin da aka rubuta \"REPLACEMENT\" a kai, tare da ranar da aka bayar (sashe na 18(3)).\n• Sashe na 18(1) ya kuma ce babu abin da ke cikin sashen da ke hana mai katin buga kwafin da aka sauke.\n• Kan yin zaɓe da kwafin da aka sauke, takardun sun bambanta. Dokar Zaɓe ta 2026, sashe na 47(1): mai zaɓe zai bayar da katin zaɓe na dindindin. Ƙa'idoji da Jagororin INEC na 2026, shafuka 8, 10 da 11: mai zaɓe zai gabatar da ingantaccen PVC ko kwafin da aka sauke.\nSashen bai ambaci sata da sunanta ba. Don Allah ka tabbatar da INEC: inecnigeria.org ko ofishin INEC na yankinka.",
+        "yo": "Abala 18 ti Òfin Ìdìbò 2026 kan káàdì olùdìbò tí ó sọnù, tí ó run, tí ó bàjẹ́ tàbí tí ó ya.\n• Ó kéré tán ọjọ́ 90 ṣáájú ọjọ́ ìdìbò, ẹni tí ó ni káàdì náà yóò lọ fúnra rẹ̀ sọ́dọ̀ òṣìṣẹ́ ìdìbò, tàbí òṣìṣẹ́ mìíràn tí Kọmíṣọ́nà Ìdìbò Ìpínlẹ̀ (Resident Electoral Commissioner) fún láṣẹ, yóò sì ṣàlàyé bí ó ṣe ṣẹlẹ̀ (abala 18(1)).\n• A kì í fúnni ní káàdì ìrọ́pò nígbà tí ó bá ku ọjọ́ tí kò tó 90 sí ọjọ́ ìdìbò (abala 18(2)).\n• Bí òṣìṣẹ́ náà bá ní ìtẹ́lọ́rùn, yóò fúnni ní ẹ̀dà mìíràn ti káàdì àtilẹ̀wá pẹ̀lú ọ̀rọ̀ \"REPLACEMENT\" lórí rẹ̀ àti ọjọ́ tí a fi fúnni (abala 18(3)).\n• Abala 18(1) tún sọ pé kò sí ohunkóhun nínú abala náà tí ó dí ẹni tí ó ni káàdì lọ́wọ́ láti tẹ ẹ̀dà tí a gbà sílẹ̀.\n• Lórí fífi ẹ̀dà tí a gbà sílẹ̀ dìbò, àwọn ìwé náà yàtọ̀. Òfin Ìdìbò 2026, abala 47(1): olùdìbò yóò pèsè káàdì ìdìbò alálòpẹ́. Àwọn Ìlànà àti Ìtọ́sọ́nà INEC 2026, ojú ìwé 8, 10 àti 11: olùdìbò yóò fi PVC tí ó wúlò tàbí ẹ̀dà tí a gbà sílẹ̀ hàn.\nAbala náà kò dárúkọ olè jíjà. Jọ̀wọ́ jẹ́rìísí pẹ̀lú INEC: inecnigeria.org tàbí ọ́fíìsì INEC àdúgbò rẹ.",
+        "ig": "Nkebi 18 nke Iwu Ntuli Aka 2026 gbasara kaadị vootu furu efu, mebiri emebi ma ọ bụ dọkara adọka.\n• Ọ dịkarịa ala ụbọchị 90 tupu ụbọchị ntuli aka, onye nwe kaadị ahụ ga-eji aka ya gakwuru onye ọrụ ntuli aka, ma ọ bụ onye ọrụ ọzọ Kọmishọna Ntuli Aka Steeti (Resident Electoral Commissioner) nyere ikike, kọwaa otu o si mee (nkebi 18(1)).\n• A naghị enye kaadị nnọchi mgbe ọ fọrọ ihe na-erughị ụbọchị 90 ka ụbọchị ntuli aka ruo (nkebi 18(2)).\n• Ọ bụrụ na nkọwa ahụ ju onye ọrụ ahụ afọ, ọ ga-enye otu mbipụta ọzọ nke kaadị mbụ e dere \"REPLACEMENT\" na ya, na-egosi ụbọchị e nyere ya (nkebi 18(3)).\n• Nkebi 18(1) kwukwara na ọ dịghị ihe dị na nkebi ahụ na-egbochi onye nwe kaadị ibipụta mbipụta a budatara.\n• Banyere iji mbipụta a budatara tuo vootu, akwụkwọ ndị ahụ dị iche. Iwu Ntuli Aka 2026, nkebi 47(1): onye ga-atụ vootu ga-eweta kaadị vootu na-adịgide adịgide. Ụkpụrụ na Ntụziaka INEC 2026, peeji nke 8, 10 na 11: onye ga-atụ vootu ga-egosi PVC dị irè ma ọ bụ mbipụta a budatara.\nNkebi ahụ akpọghị ohi aha. Biko jide n'aka site na INEC: inecnigeria.org ma ọ bụ ụlọ ọrụ INEC dị nso gị."
+      }
     },
     {
       "id": "queue-at-close-of-poll",
@@ -82,11 +138,18 @@
           ]
         ],
         "patterns": [
-          "\\b(queue|queuing|queueing|line)\\b.{0,60}\\b(close|closes|closed|closing|end|ends|over|2[.:]30)\\b",
+          "\\b(queue|queuing|queueing|line)\\b.{0,60}\\b(close|closes|closed|closing|end|ends|over|2[.:]30(\\s?pm)?)\\b",
           "\\b(close|closing|closed|end) of (the )?(poll|polls|voting)\\b.{0,60}\\b(queue|line|waiting)\\b",
           "\\blayi\\b.{0,60}\\b(rufe|rufewa)",
           "\\bila\\b.{0,80}\\b(tan|pari)\\b",
-          "\\bahiri\\b.{0,80}\\b(mechi|mechiri|emechi|mechie)"
+          "\\bahiri\\b.{0,80}\\b(mechi|mechiri|emechi|mechie)",
+          "\\b(close|closes|closed|ends?|over)\\b.{0,60}\\b(queue|queuing|queueing|in line|on the line)\\b",
+          "\\blayi\\b.{0,40}\\b2[.:]30\\b",
+          "\\b(kare|kurewa)\\b.{0,50}\\blayi\\b",
+          "\\bila\\b.{0,40}\\b2[.:]30\\b",
+          "\\b(tan|pari)\\b.{0,60}\\blori ila\\b",
+          "\\bahiri\\b.{0,40}\\b2[.:]30\\b",
+          "\\boge (agwu|gwuru)\\b.{0,60}\\bahiri\\b"
         ]
       },
       "sources": [
@@ -125,8 +188,16 @@
           "\\bwhere (is|are|do i find) (my|the) polling (unit|station)\\b",
           "\\bwhere (do|should|will) i vote\\b",
           "\\bgano\\b.{0,40}\\b(zabe|polling unit)\\b",
-          "\\bmo\\b.{0,25}\\bibudo idibo\\b",
-          "\\bchota\\b.{0,40}\\b(ebe|vootu)\\b"
+          "\\b(le|se) mo ibudo idibo\\b",
+          "\\bchota\\b.{0,40}\\b(ebe|vootu)\\b",
+          "\\b(gano|nemo)\\b.{0,40}(rumf|wurin zabe|wajen zabe|polling unit)",
+          "\\ba ina (ne )?zan (yi zabe|kada kuri|jefa kuri)",
+          "\\bwace rumf\\w* zabe\\b",
+          "\\bnibo ni (mo|n) (ti )?(maa |yoo |yio )?dibo\\b",
+          "\\bibudo idibo wo ni mo\\b",
+          "\\bebee ka m ga-?\\s?(atu|tuo) vootu\\b",
+          "\\bchota\\b.{0,40}\\b(ebe|vootu)",
+          "\\bkedu ebe (ntuli aka|ituli vootu) m (no|di)\\b"
         ]
       },
       "answerPatterns": [
@@ -172,7 +243,15 @@
         "patterns": [
           "\\b(transfer|transferring|move|moving|change|changing|shift)\\b.{0,30}\\b(my |your |the )?(voter'?s? )?(registration|pvc|voter'?s? card|polling unit|voting (location|place))\\b",
           "\\btransferred voters?\\b",
-          "\\bregistered in (another|a different) (state|constituency|lga|ward)\\b"
+          "\\bregistered in (another|a different) (state|constituency|lga|ward)\\b",
+          "\\b(canja|canza|sauya|mayar)\\w*\\b.{0,30}(rajista|rumfar zabe|wurin zabe)",
+          "\\bgbe iforukosile\\b",
+          "\\byi ibudo idibo (mi )?pada\\b",
+          "\\b(ibufe|bufee|igbanwe)\\b.{0,20}(ndebanye aha|ebe ntuli aka)"
+        ],
+        "exclude": [
+          "\\b(ballot box(es)?|results?|collation|election date)\\b",
+          "\\b(sakamako|akwatunan|ranar zabe|esi idibo|apoti idibo|ojo idibo|nsonaazu|igbe ntuli|ubochi ntuli)"
         ]
       },
       "sources": [
@@ -204,7 +283,20 @@
           "\\b(bude|buda|rufe)\\b.{0,30}\\b(wuraren|rumfunan|rumfar|wurin) zabe\\b",
           "\\bakoko wo\\b.{0,60}\\b(ibudo idibo|idibo)\\b",
           "\\boge\\b.{0,60}\\b(emeghe|emechi|meghe|mechi)\\b",
-          "\\bkedu oge\\b.{0,60}\\b(vootu|ntuli)"
+          "\\bkedu oge\\b.{0,60}\\b(vootu|ntuli)",
+          "\\bwhen\\b.{0,30}\\b(voting|polls?) (start|starts|begin|begins|end|ends|close|closes)\\b",
+          "\\b(until|till) what time\\b.{0,30}\\bvote\\b",
+          "\\byaushe ake (fara|bude|rufe) (yin )?(zabe|rumf)",
+          "\\bkarfe nawa\\b.{0,40}\\bzabe\\b",
+          "\\bnigba wo ni idibo (bere|maa bere|yoo bere|pari)\\b",
+          "\\baago melo\\b.{0,40}\\bdibo\\b",
+          "\\bmgbe ntuli aka na-?\\s?(amalite|ebido|akwusi)",
+          "\\belekere ole\\b.{0,50}\\bvootu\\b"
+        ],
+        "exclude": [
+          "\\b(registration|register|campaigns?|collation|office|results?)\\b",
+          "\\b(rajista|kamfen|ofishin|iforukosile|ipolongo|ofiisi|ndebanye aha|mkpoosa|ulo oru)\\b",
+          "\\bafter\\b.{0,20}\\b(polls?|voting) (close|closes|end|ends)"
         ]
       },
       "answerPatterns": [

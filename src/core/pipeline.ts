@@ -3,13 +3,17 @@ import { NoModelAvailableError, RequestBudget, type ModelRouter } from "../model
 import { CLAIMS_SYSTEM_PROMPT, claimsUserMessage, parseClaimsReply, removeSentences, splitSentences } from "./claims.ts";
 import { RELEVANCE_SYSTEM_PROMPT, RESTATE_SYSTEM_PROMPT, checkGrounding, composeSystemPrompt, labelPassages, parseRelevanceReply, type PromptPassage } from "./compose.ts";
 import { checkTranslation, translateSystemPrompt } from "./translate.ts";
+import { checkAnswer } from "./answer-checks.ts";
 import { checkFigures } from "./figures.ts";
 import type { ContestedTopics } from "./contested.ts";
 import { expandQuery, type Glossary } from "./glossary.ts";
-import { GUARD_SYSTEM_PROMPT, parseGuardReply, ruleCheck } from "./guard.ts";
+import { fuse, type Embedder, type VectorIndex } from "./embeddings.ts";
+import type { SemanticTopics } from "./semantic.ts";
+import type { ContestedMatch } from "./contested.ts";
+import { GUARD_RESTATE_SYSTEM_PROMPT, GUARD_SYSTEM_PROMPT, parseGuardReply, parseGuardRestateReply, ruleCheck } from "./guard.ts";
 import { message } from "./messages.ts";
 import { detectPersonalData } from "./pii.ts";
-import { Bm25Index, findVersionConflict, retrieve, type ScoredPassage } from "./retrieval.ts";
+import { DEFAULT_RETRIEVAL, Bm25Index, findVersionConflict, retrieve, type ScoredPassage } from "./retrieval.ts";
 import { cleanText } from "./text.ts";
 import type { AskResult, Citation, Detail, Language, LibraryIndex, Passage, Provenance } from "./types.ts";
 
@@ -23,9 +27,19 @@ export interface AskInput {
   userId: string;
   /** Set by the licence-cap guard: this user must not be sent to N-ATLaS. */
   skipNatlas?: boolean;
+  /** Set by the orchestrator for its single rewrite: why the first draft was rejected. */
+  revise?: string[];
 }
 
+/** Added to the question for the agent's single rewrite. Pending approval (docs/prompts/PROMPTS.md). */
+export const reviseNote = (problems: string[]) => `A first draft was rejected (${problems.slice(0, 3).join("; ")}). Write it again using only the passages, citing each sentence.`;
+
 const NO_PROVENANCE: Provenance = { provider: "none", model: null, attribution: null, natlas: false };
+
+export interface Hybrid {
+  embedder: Embedder;
+  index: VectorIndex;
+}
 
 export class AnswerService {
   readonly library: LibraryIndex;
@@ -49,7 +63,7 @@ export class AnswerService {
     glossary: Glossary,
     router: ModelRouter,
     contested: ContestedTopics | null = null,
-    options: { claimCheck?: boolean; claimCheckLanguages?: Language[]; translate?: boolean; claimJudge?: "natlas" | "fallback"; figureCheck?: boolean; requestLimitMs?: number } = {},
+    options: { claimCheck?: boolean; claimCheckLanguages?: Language[]; translate?: boolean; claimJudge?: "natlas" | "fallback"; figureCheck?: boolean; requestLimitMs?: number; hybrid?: Hybrid; semantic?: SemanticTopics; mergeGuardRestate?: boolean; answerChecks?: boolean; answerChecksExtra?: boolean; registrationCheck?: boolean } = {},
   ) {
     this.library = library;
     this.glossary = glossary;
@@ -62,6 +76,12 @@ export class AnswerService {
     this.claimJudgeFallback = options.claimJudge === "fallback";
     this.figureCheck = options.figureCheck ?? true;
     this.requestLimitMs = options.requestLimitMs ?? 45_000;
+    this.hybrid = options.hybrid ?? null;
+    this.semantic = options.semantic ?? null;
+    this.mergeGuardRestate = options.mergeGuardRestate ?? false;
+    this.answerChecks = options.answerChecks ?? true;
+    this.answerChecksExtra = options.answerChecksExtra ?? false;
+    this.registrationCheck = options.registrationCheck ?? false;
     for (const p of library.passages) {
       const key = `${p.documentId}|${p.section}`;
       this.sections.set(key, [...(this.sections.get(key) ?? []), p]);
@@ -70,11 +90,17 @@ export class AnswerService {
   }
 
   private readonly requestLimitMs: number;
+  private readonly hybrid: Hybrid | null;
+  private readonly semantic: SemanticTopics | null;
+  private readonly mergeGuardRestate: boolean;
+  private readonly answerChecks: boolean;
+  private readonly answerChecksExtra: boolean;
+  private readonly registrationCheck: boolean;
   private readonly sections = new Map<string, Passage[]>();
 
   /** Answers one question within the request limit. The limit only cuts waiting short; it changes no answer rule. */
   async ask(input: AskInput): Promise<AskResult> {
-    const budget = new RequestBudget(this.requestLimitMs);
+    const budget = input.budget ?? new RequestBudget(this.requestLimitMs);
     const result = await this.answer({ ...input, budget });
     if (budget.expired && (result.status === "retrieval_only" || result.reason === "no_passage")) {
       return { ...result, notices: [...result.notices, "time_limit"] };
@@ -92,23 +118,20 @@ export class AnswerService {
       return { ...base, status: "refused", reason: "personal_data", text: message(language, "personal_data"), citations: [], provenance: NO_PROVENANCE, notices: [] };
     }
 
-    // 2. Rule-based guard, then the model-based guard for what the rules miss.
+    // 2. Rule-based guard.
     const ruleReason = ruleCheck(question, language);
     if (ruleReason) {
       return { ...base, status: "refused", reason: ruleReason, text: message(language, ruleReason), citations: [], provenance: NO_PROVENANCE, notices: [] };
     }
-    const modelReason = await this.modelGuard(question, input);
-    if (modelReason) {
-      return { ...base, status: "refused", reason: modelReason, text: message(language, modelReason), citations: [], provenance: NO_PROVENANCE, notices: [] };
-    }
-
-    // 3. Hand-curated contested topics: the sources disagree, so say what each says and point to INEC.
-    const contested = this.contested?.match(question);
+    // 3. Hand-curated contested and fixed topics: matched in code and answered with fixed text, before any model call.
+    // Second stage, only when the keywords found nothing: similarity to example questions (SEMANTIC_ROUTING).
+    const contested = this.contested?.match(question) ?? (await this.semanticTopic(question));
     if (contested) {
       return {
         ...base,
         status: "not_confirmed",
         reason: "contested",
+        topic: contested.topic.id,
         text: contested.topic.message[language],
         citations: this.cite(contested.passages.map((p) => p.id)),
         provenance: NO_PROVENANCE,
@@ -116,15 +139,24 @@ export class AnswerService {
       };
     }
 
+    // 3b. Model-based guard, for what the rules miss.
+    const merged = this.mergeGuardRestate && language !== "en" ? await this.guardAndRestate(question, input) : null;
+    // A rewrite of the same question has already passed the model guard.
+    const modelReason = input.revise ? null : merged ? merged.reason : await this.modelGuard(question, input);
+    if (modelReason) {
+      return { ...base, status: "refused", reason: modelReason, text: message(language, modelReason), citations: [], provenance: NO_PROVENANCE, notices: [] };
+    }
+
     // 4. Retrieval: original question + glossary expansions + English restatement (when a model is available).
     const { expansions, specificTermIds } = expandQuery(this.glossary, question);
-    const restated = language === "en" ? "" : await this.restate(question, input);
+    const restated = language === "en" ? "" : merged ? merged.query : await this.restate(question, input);
     // A non-English question is only searchable through an English bridge: a model restatement or a specific
     // glossary term. Generic words alone ("vote") would match almost anything, so they do not count.
     const bridged = language === "en" || restated.trim().length > 0 || specificTermIds.length > 0;
     // Whole sections: a long section is stored in chunks, and a later chunk can rank first while the rule itself is in
     // an earlier one (found live: s.13's transfer steps were missed). The model and the user get the whole section.
-    const results = this.wholeSections(bridged ? retrieve(this.index, [question, ...expansions, restated]) : []);
+    const found = bridged ? retrieve(this.index, [question, ...expansions, restated]) : [];
+    const results = this.wholeSections(await this.withEmbeddings(found, question, restated));
     const sectionText = new Map(results.map((r) => [r.passage.id, r.passage]));
     const notices = this.languageNotices(language);
 
@@ -145,7 +177,10 @@ export class AnswerService {
         {
           task: "compose",
           system: composeSystemPrompt(this.library, passages, writeIn, detail),
-          user: writeIn !== language && restated ? `${question}\n(In English: ${restated})` : question,
+          user: [
+            writeIn !== language && restated ? `${question}\n(In English: ${restated})` : question,
+            ...(input.revise ? [reviseNote(input.revise)] : []),
+          ].join("\n"),
           language: writeIn,
           userId: input.userId,
           maxTokens: detail === "simple" ? 256 : 512,
@@ -171,6 +206,30 @@ export class AnswerService {
     if (!grounding.ok) {
       return { ...base, status: "not_confirmed", reason: "grounding_failed", text: message(language, "not_confirmed"), citations: this.cite(results.map((r) => r.passage.id), sectionText), provenance: reply.provenance, notices: [...providerNotices, "related_passages"], diagnostics: grounding.problems };
     }
+
+    // 5a. Known failure patterns in a drafted answer (D-044). Before the figure check, so wrong hours get the fixed text.
+    // With the claim check on, this runs after it instead, on what is left.
+    const claiming = this.claimCheck && (!this.claimLanguages || this.claimLanguages.includes(language));
+    const knownWrong = (draft: typeof grounding): AskResult | null => {
+      if (!this.answerChecks) return null;
+      const cited = new Set(draft.cited);
+      const finding = checkAnswer(
+        draft.displayText.replace(/[[d, ]+]/g, " "),
+        passages.filter((q) => cited.has(q.passageId)).map((q) => q.text).join(" "),
+        [question, restated].join(" "),
+        { patterns: this.answerChecksExtra, registration: this.answerChecksExtra || (this.registrationCheck && language === "en") },
+      );
+      if (!finding) return null;
+      const fixed = finding.topic ? this.contested?.byId(finding.topic) : null;
+      const diagnostics = ["answer check " + finding.check + ": " + finding.detail.slice(0, 120)];
+      if (fixed) {
+        return { ...base, status: "not_confirmed", reason: "contested", topic: fixed.topic.id, text: fixed.topic.message[language], citations: this.cite(fixed.passages.map((p) => p.id)), provenance: NO_PROVENANCE, notices: [...notices, ...(fixed.topic.kind === "fixed" ? [] : ["contested"])], diagnostics };
+      }
+      const passagesOnly = this.retrievalOnly(base, results, providerNotices, false);
+      return { ...passagesOnly, notices: [...passagesOnly.notices, "claims_unverified"], diagnostics };
+    };
+    const early = claiming ? null : knownWrong(grounding);
+    if (early) return early;
 
     // 5b. Deterministic figure check (no model): a time of day must appear in the cited passages in the same role (open or
     // close), and an amount of time ("90 days") with the same unit. If not, show the official passages only.
@@ -215,6 +274,9 @@ export class AnswerService {
       }
     }
 
+    const late = claiming ? knownWrong(checked) : null;
+    if (late) return late;
+
     // 7. Relevance check on the text the user would see: does it address the question? If the check cannot run or its
     // reply is unclear, show the official passages only.
     const relevanceQuestion = writeIn !== language && restated ? `${question}\n(In English: ${restated})` : question;
@@ -233,12 +295,13 @@ export class AnswerService {
 
     // 8. An answer that strays into a contested subject (e.g. alternatives to the PVC) gets the contested-topic response
     // instead (Hausa review, FAQ-003).
-    const strayed = this.contested?.matchAnswer(checked.displayText);
+    const strayed = this.contested?.matchAnswer(checked.displayText, question);
     if (strayed) {
       return {
         ...base,
         status: "not_confirmed",
         reason: "contested",
+        topic: strayed.topic.id,
         text: strayed.topic.message[language],
         citations: this.cite(strayed.passages.map((p) => p.id)),
         provenance: NO_PROVENANCE,
@@ -273,6 +336,30 @@ export class AnswerService {
       notices: [...providerNotices, ...extraNotices],
       ...(diagnostics.length ? { diagnostics } : {}),
     };
+  }
+
+  /** Hybrid search: embedding results fused with the keyword results. Never rescues an empty keyword search. */
+  private async withEmbeddings(found: ScoredPassage[], question: string, restated: string): Promise<ScoredPassage[]> {
+    if (!this.hybrid || found.length === 0) return found;
+    try {
+      const [query] = await this.hybrid.embedder.embed([restated || question], "query");
+      return fuse(found, this.hybrid.index.search(query!, DEFAULT_RETRIEVAL.limit * 2), DEFAULT_RETRIEVAL.limit);
+    } catch (err) {
+      console.error(`Embedding search unavailable: ${(err as Error).name}`);
+      return found;
+    }
+  }
+
+  private async semanticTopic(question: string): Promise<ContestedMatch | null> {
+    if (!this.semantic || !this.contested) return null;
+    const id = await this.semantic.match(question);
+    return id ? this.contested.byId(id) : null;
+  }
+
+  /** The same search a question gets, without model calls (used by the retrieve_sections tool). */
+  async search(query: string): Promise<ScoredPassage[]> {
+    const found = retrieve(this.index, [query, ...expandQuery(this.glossary, query).expansions]);
+    return this.wholeSections(await this.withEmbeddings(found, query, ""));
   }
 
   private async checkClaims(
@@ -396,6 +483,20 @@ export class AnswerService {
       return parseGuardReply(reply.text);
     } catch {
       return null; // The rule-based guard already ran; an unavailable model must not block answers.
+    }
+  }
+
+  /** One call for both. If it fails, null: the two separate calls are tried as usual. */
+  private async guardAndRestate(question: string, input: AskInput) {
+    if (!this.router.hasModel) return null;
+    try {
+      const reply = await this.router.chat(
+        { task: "guard", system: GUARD_RESTATE_SYSTEM_PROMPT, user: question, language: input.language, userId: input.userId, maxTokens: 56 },
+        { skipNatlas: input.skipNatlas, budget: input.budget },
+      );
+      return parseGuardRestateReply(reply.text);
+    } catch {
+      return null;
     }
   }
 

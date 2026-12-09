@@ -1,0 +1,44 @@
+{
+  "voting-hours": [
+    "What time do polling units open and close?",
+    "When does voting start and when does it end?",
+    "Karfe nawa ake bude rumfunan zabe a rufe su?",
+    "Akoko wo ni ibudo idibo n si ti o si n ti?",
+    "Kedu oge ebe ntuli aka na-emeghe ma na-emechi?"
+  ],
+  "find-polling-unit": [
+    "How do I find my polling unit?",
+    "Where do I go to vote?",
+    "Ta yaya zan gano rumfar zabena?",
+    "Bawo ni mo se le mo ibudo idibo mi?",
+    "Kedu ka m ga-esi chota ebe m ga-atu vootu?"
+  ],
+  "transfer-registration": [
+    "How do I transfer my voter registration to a new place?",
+    "I have moved house, can I vote at my new address?",
+    "Ta yaya zan mayar da rajistata zuwa sabon wuri?",
+    "Bawo ni mo se le gbe iforukosile mi lo si ibi tuntun?",
+    "Kedu ka m ga-esi bufee ndebanye aha m n'ebe ohuru?"
+  ],
+  "downloadable-voter-card": [
+    "Can I vote with a downloaded copy of my voter card?",
+    "Can I vote without my PVC?",
+    "Zan iya yin zabe da kwafin katin zabe da na sauke?",
+    "Se mo le fi eda kaadi idibo ti mo gba sile dibo?",
+    "Enwere m ike iji kaadi vootu m budatara tuo vootu?"
+  ],
+  "lost-damaged-card": [
+    "What should I do if my PVC is lost or damaged?",
+    "My voter card was stolen, how do I replace it?",
+    "Me zan yi idan katin zabena ya bace ko ya lalace?",
+    "Kini ki n se ti PVC mi ba sonu tabi baje?",
+    "Gini ka m ga-eme ma PVC m efuo ma o bu mebie?"
+  ],
+  "queue-at-close-of-poll": [
+    "Can I still vote if I am in the queue when polls close?",
+    "What happens to people waiting in line at closing time?",
+    "Idan ina kan layi lokacin da aka rufe, zan iya yin zabe?",
+    "Ti mo ba wa lori ila nigba ti idibo pari, se mo le dibo?",
+    "Oburu na m no n'ahiri mgbe ntuli aka mechiri, enwere m ike itu vootu?"
+  ]
+}

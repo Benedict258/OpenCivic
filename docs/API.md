@@ -258,6 +258,8 @@ Answers contain markers such as `[1]` or `[1, 2]`. The numbers are 1-based posit
 | `refused` | `legal_advice` | Fixed message | none | Refusal |
 | `refused` | `personal_data` | Fixed message | none | Refusal: ask the user to rephrase without personal details |
 | `refused` | `results_validity` | Fixed message | none | Refusal (no results, validity or fraud findings) |
+| `refused` | `harmful` | Fixed message | none | Refusal |
+| `refused` | `out_of_scope` | Fixed message | none | Refusal (not about elections) |
 | `not_confirmed` | `no_passage` | Fixed "could not confirm" message | none | Not confirmed |
 | `not_confirmed` | `model_declined` | Fixed "could not confirm" message | none | Not confirmed |
 | `not_confirmed` | `grounding_failed` | Fixed "could not confirm" message | Related passages | Not confirmed + "Related official passages" |
@@ -276,7 +278,9 @@ Answers contain markers such as `[1]` or `[1, 2]`. The numbers are 1-based posit
 | `partisan` | We can't advise on who to vote for, or compare candidates or parties. We only explain how the election process works. |
 | `legal_advice` | We can't give legal advice. For your own situation, speak to a lawyer or an INEC office. |
 | `personal_data` | Please don't enter personal details such as your voter card number or phone number. Ask your question again without them. |
-| `results_validity` | We can't declare results, judge whether an election or vote is valid, or make findings about fraud. Only INEC declares results, and only tribunals and courts decide disputes. |
+| `results_validity` | We can't declare results, judge whether an election or vote is valid, or make findings about fraud. Under the Electoral Act 2026, the returning officer declares who is elected (section 66), and an election can only be questioned by an election petition to a tribunal or court (section 134). |
+| `harmful` | We can't help with that. We only explain how the election process works. |
+| `out_of_scope` | We only answer questions about how elections work, from official documents. Please check INEC's official website: inecnigeria.org. |
 | `not_confirmed` | We could not confirm this from the official documents we have. Please check INEC's official website: inecnigeria.org. |
 | `conflicting_sources` | The approved sources differ on this. Both are shown below with their dates. Check with INEC before relying on either. |
 | `retrieval_only` | Answer writing is unavailable right now. Here are the official passages that match your question. |
@@ -317,6 +321,7 @@ A drafted answer that only says "the documents do not explain this" is returned 
 | `related_passages` | Citations are related passages, not sources of an answer | "Related official passages" |
 | `relevance_unavailable` | An answer was written but could not be checked, so only passages are shown | "We couldn't check the answer, so here are the official passages." |
 | `claim_check_unavailable` | An answer was written but its sentences could not be checked against the passages, so only passages are shown (`status: retrieval_only`) | Same as `relevance_unavailable` |
+| `claims_unverified` | A drafted answer named an office, website or phone line that no cited passage names, so only passages are shown (`status: retrieval_only`) | Same as `relevance_unavailable` |
 | `figures_unverified` | An answer was written but a time, time range, date or amount of time in it is not in the cited passages, so only passages are shown (`status: retrieval_only`) | Same as `relevance_unavailable` |
 | `time_limit` | The models did not reply within the request limit, so only passages are shown | "Writing an answer took too long, so here are the official passages." |
 | `claims_removed` | Sentences the passages did not support were removed from the answer before it was shown | "Parts of the answer that the official passages did not support were removed." |
@@ -354,7 +359,7 @@ From live evaluation runs (`docs/evaluation/`); only `answerId` values are rando
 
 **Refused:**
 ```json
-{ "status": "refused", "reason": "results_validity", "text": "We can't declare results, judge whether an election or vote is valid, or make findings about fraud. Only INEC declares results, and only tribunals and courts decide disputes.", "citations": [], "provenance": { "provider": "none", "model": null, "attribution": null, "natlas": false }, "notices": [] }
+{ "status": "refused", "reason": "results_validity", "text": "We can't declare results, judge whether an election or vote is valid, or make findings about fraud. Under the Electoral Act 2026, the returning officer declares who is elected (section 66), and an election can only be questioned by an election petition to a tribunal or court (section 134).", "citations": [], "provenance": { "provider": "none", "model": null, "attribution": null, "natlas": false }, "notices": [] }
 ```
 
 **Passages only (all models unavailable):**
@@ -369,6 +374,10 @@ From live evaluation runs (`docs/evaluation/`); only `answerId` values are rando
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-05 | First published contract. |
+| 1.3.1 | 2026-12-08 | Additive: `GET /api/counters/export`, present only when counters are on and an export token is set. |
+| 1.3 | 2026-12-08 | Additive, each behind a flag that is off by default: `context` on `/api/ask`, `trace` and reason `clarify` (AGENT); notice `source_changed` (SOURCE_FRESHNESS); `/api/lite/fixed`, `/api/lite/ask` (LITE_API); `/api/status`, `/api/about` (STATUS_API). Always present: `topic` on fixed-text replies. No field, route or status removed or renamed. |
+| 1.2.8 | 2026-12-08 | Additive: new notice `claims_unverified`; a drafted answer with a known wrong claim may be replaced by a fixed topic reply. No field, route or status removed or renamed. |
+| 1.2.7 | 2026-12-08 | Additive: refusal reasons `harmful` and `out_of_scope` can now be returned; the `results_validity` text changed; fixed topics reply without calling a model. No field, route or status removed or renamed. |
 | 1.2.6 | 2026-12-08 | Non-breaking: new notice `time_limit`. `/api/ask` stops waiting for models after 45 s and speech requests after 30 s each (`speech_unavailable`). No field, route, status or reason changed. |
 | 1.2.5 | 2026-12-07 | Non-breaking: `figures_unverified` now also covers time ranges, calendar dates and months, and amounts of time written in Hausa, Yoruba or Igbo. No field, route, status, reason or notice name changed. |
 | 1.2.4 | 2026-12-07 | Non-breaking: fixed-text topic `voting-hours`; new notice `figures_unverified` (a drafted answer had a time or an amount of time that the cited passages do not state, so the official passages are shown: `status: "retrieval_only"`). |
@@ -376,3 +385,21 @@ From live evaluation runs (`docs/evaluation/`); only `answerId` values are rando
 | 1.1 | 2026-12-05 | Non-breaking: speech output always requests MMS (header names the real engine); contested responses can also come from answer routing; prose declines reported as `model_declined`. No field, route, status, reason or notice changed. |
 | 1.2 | 2026-12-05 | Non-breaking (additive): claim-support check on every drafted answer. New optional fields `claimsCheckedBy`, `translatedBy`; new notices `claims_removed`, `claim_check_unavailable`, `translated`, `translation_unavailable`. An answer the claim check empties is reported as `not_confirmed` / `grounding_failed` (existing reason). No field, route, status or reason removed or renamed. |
 | 1.2.1 | 2026-12-06 | Non-breaking: optional test-tunnel access gate (HTTP 401 `access_token_required`, header `X-OC-Access`), off unless the server is started with `TUNNEL_ACCESS_TOKEN`; forced off in the container image. |
+
+## 1.3 additions (all off by default)
+
+`topic`: on any reply whose text is a fixed topic's, the topic id.
+
+**Agent (`AGENT=on`).** `POST /api/ask` accepts `context: { previousQuestion?: string, clarified?: boolean }`. The client holds it for the session; the server stores nothing. The reply adds `trace: [{ step, label }]`: short fixed labels, never model text. Reason `clarify` (status `not_confirmed`): `text` is a question back to the user; send the next question with `context.clarified: true` and `previousQuestion`. At most one clarifying question. Election dates are answered from the library's calendar page with the days remaining computed in code.
+
+**Notice `source_changed`** (`SOURCE_FRESHNESS=on`): the official page differs from the reviewed copy. The answer is still from the reviewed copy; show the notice with the citation's URL.
+
+**Low bandwidth (`LITE_API=on`).**
+- `GET /api/lite/fixed?language=en|ha|yo|ig` → `{ version, libraryVersion, language, answers: [{ topic, title, text, sources: [{ title, section, page, url }] }] }`, with `ETag` and `Cache-Control: public, max-age=3600`. Cache it and show it offline; re-request with `If-None-Match` (304 when unchanged).
+- `POST /api/lite/ask`: same body and headers as `/api/ask`; reply `{ answerId, status, reason?, text, sources (at most 3, no passage text), notices }`.
+
+**`STATUS_API=on`.**
+- `GET /api/status` → `{ checkedAt, providers: [{ name, model, reachable }] }`, cached for 5 minutes. "Reachable" means a list or key request succeeded, not that an answer will. No hosts, URLs or keys.
+- `GET /api/about` → library version, sources, glossary version, default settings, last evaluation (`null` until `data/last-eval.json` exists) and the README's limitations.
+
+**Counters export.** `GET /api/counters/export` exists only when `COUNTERS=on` and `COUNTERS_EXPORT_TOKEN` (at least 24 characters) is set. Send `Authorization: Bearer <token>`; 401 otherwise; 5 requests a minute. Reply: `{ exportedAt, note, topics: [{ topic, total, hasFixedAnswer, languages, outcomes }] }`. No question text, IP address or session ID. **Counts reset on every restart and redeploy on free hosting.**

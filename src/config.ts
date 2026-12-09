@@ -53,6 +53,37 @@ const EnvSchema = z.object({
    * Pass it in the process environment for a test session; do not write it to .env or any file.
    */
   TUNNEL_ACCESS_TOKEN: z.union([z.literal(""), z.string().min(24, "TUNNEL_ACCESS_TOKEN must be at least 24 characters")]).default(""),
+  /**
+   * Keyword plus embedding search, and a second, embedding-based stage for fixed topics (docs/DECISIONS.md D-042).
+   * Both send the question text to Google, also when N-ATLaS is working. Off by default.
+   */
+  HYBRID_RETRIEVAL: z.enum(["on", "off"]).default("off"),
+  SEMANTIC_ROUTING: z.enum(["on", "off"]).default("off"),
+  SEMANTIC_THRESHOLD: z.coerce.number().min(0).max(1).default(0.9),
+  EMBEDDING_MODEL: z.string().default("gemini-embedding-001"),
+  EMBED_TIMEOUT_MS: z.coerce.number().int().positive().default(4_000),
+  EMBEDDINGS_PATH: z.string().default("sources/index/embeddings.json"),
+  /** One model call for the guard and the search restatement in Hausa, Yoruba and Igbo (D-043). Off until evaluated. */
+  MERGE_GUARD_RESTATE: z.enum(["on", "off"]).default("off"),
+  /** Code checks for known wrong claims in drafted answers (D-044). */
+  ANSWER_CHECKS: z.enum(["on", "off"]).default("on"),
+  /** Bounded orchestrator with tools, follow-ups and a trace (API 1.3, D-046). */
+  AGENT: z.enum(["on", "off"]).default("off"),
+  /** Compare official pages with the reviewed copy (D-047). Needs FIRECRAWL_API_KEY. */
+  SOURCE_FRESHNESS: z.enum(["on", "off"]).default("off"),
+  FIRECRAWL_API_KEY: z.string().default(""),
+  /** Anonymous (topic, language, outcome) counters (D-048). */
+  COUNTERS: z.enum(["on", "off"]).default("off"),
+  /** Low-bandwidth endpoints (D-049). */
+  LITE_API: z.enum(["on", "off"]).default("off"),
+  /** /api/status and /api/about (D-050). */
+  STATUS_API: z.enum(["on", "off"]).default("off"),
+  /** Proposed Yoruba and Igbo patterns and the registration check (D-051). Unreviewed. */
+  ANSWER_CHECKS_EXTRA: z.enum(["on", "off"]).default("off"),
+  /** The registration check of D-051 for English answers only. */
+  REGISTRATION_CHECK_EN: z.enum(["on", "off"]).default("off"),
+  /** At least 24 characters. Unset: the counters export route does not exist. Set it in the host's settings only. */
+  COUNTERS_EXPORT_TOKEN: z.union([z.literal(""), z.string().min(24, "COUNTERS_EXPORT_TOKEN must be at least 24 characters")]).default(""),
   LIBRARY_PATH: z.string().default("sources/index/library.json"),
   GLOSSARY_PATH: z.string().default("data/glossary.json"),
   DATA_DIR: z.string().default("var"),

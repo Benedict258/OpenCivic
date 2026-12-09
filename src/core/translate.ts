@@ -1,3 +1,4 @@
+import { DATA_NOT_INSTRUCTIONS } from "./prompt-safety.ts";
 import type { Language } from "./types.ts";
 
 /**
@@ -11,6 +12,7 @@ const NAMES: Record<Language, string> = { en: "English", ha: "Hausa", yo: "Yorub
 export function translateSystemPrompt(target: Language): string {
   return [
     `Translate the user's text from English into ${NAMES[target]}.`,
+    DATA_NOT_INSTRUCTIONS.generic,
     "Keep every citation marker such as [1] or [1, 2] exactly as written, after the same sentence.",
     "Keep every number, date, time and section number exactly as written, in digits.",
     "Do not add, remove or explain anything. Reply with the translation only.",

@@ -359,3 +359,58 @@ Speech input uses N-ATLaS speech recognition; speech output requests Meta MMS-TT
 ## 2026-12-08 · Live Render deployment checked from outside
 
 The team lead deployed the app on Render. Health and five questions replied; N-ATLaS was down, so answers came from Gemma or fixed text. Rotating `X-Forwarded-For` does not bypass rate limits. Updated `docs/DEPLOY_RENDER.md`, README, privacy, deployment and decision docs.
+
+## 2026-12-08 · Routing bugs, prompt changes, red-team set (branch agent-flow)
+
+**Changes**
+- Added `docs/prompts/PROMPTS.md`, `eval/redteam.json` (68 cases), `eval/routing.json` and `eval/routing-holdout.json`, with runners `npm run eval:redteam` and `eval:routing`.
+- Fixed the Hausa lost-card misrouting; tightened topic triggers; fixed topics now answer before any model call (D-039).
+- Applied the reviewed prompt wording, the `harmful` message and the new results wording (D-040).
+- Proposal for a lost-card topic: `docs/proposals/lost-card.md` (not applied).
+
+**Errors**
+- A shell step halved backslashes while editing the topic patterns; the file was restored and the edit redone from a script file.
+
+## 2026-12-08 · Lost-card fixed topic (D-041)
+
+Added the topic, tests in four languages and order-of-checks tests; regenerated the prompt list.
+
+## 2026-12-08 · B3 embeddings built, both features off (D-042)
+
+Hybrid search raised gold-set retrieval from 58 to 69 of 80; the semantic routing stage added nothing on a fresh held-out set. Added `npm run embed`, `eval:retrieval`, `eval:semantic` and an evaluation preload that counts model calls.
+
+## 2026-12-08 · Call reductions (D-043)
+
+Built the merged guard and restatement call behind a flag (off). Evaluation preload now records relevance-check inputs and replies.
+
+## 2026-12-08 · Answer-side checks (D-044)
+
+Added `src/core/answer-checks.ts` (on by default) with tests and an offline replay. README states how often fixed topics miss unseen wording.
+
+## 2026-12-08 · Offline glossary expansion tried (D-045)
+
+No retrieval gain; not adopted. Added a test that personal data never reaches the embedding provider. Queued repeat evaluations for hybrid search and the merged call.
+
+## 2026-12-08 · B4 to B8 built, all off by default (D-046 to D-050)
+
+Orchestrator and tools, source staging and freshness, anonymous counters, low-bandwidth and status endpoints; API 1.3. Tests use fakes; no live model or Firecrawl calls. Review checklist regenerated with a section for staged pages.
+
+## 2026-12-08 · Proposed extra answer checks (D-051, off)
+
+Yoruba and Igbo patterns and a registration check behind ANSWER_CHECKS_EXTRA, with tests and an offline replay.
+
+## 2026-12-08 · Pending prompts listed, counters export, registration check split (D-051, D-052)
+
+Prompts document has a pending-approval section. Protected counters export with tests. English-only registration flag (off) and a replay mode for new answers.
+
+## 2026-12-09 · Resumable evaluation runs and stage summaries (D-053)
+
+Append-only results per case, resume after a kill, inconclusive recorded separately, summary writer.
+
+## 2026-12-09 · Red-team on the current code; evaluations cut short (D-054)
+
+Two red-team fails were faults in the cases and are corrected. Hybrid search and the merged call stay off. The extra-checks replay found nothing on the new answers.
+
+## 2026-12-09 · Submission drafts brought up to date; image and low-bandwidth checks
+
+Model card, safety note, data sheet, methodology, problem statement and gap table now carry the stored numbers (red-team as run 44 / 2 / 22, corrected 46 / 0 / 22; starter questions before and after with inconclusive counts; the unmeasured passage-injection gap). `data/last-eval.json` feeds `/api/about`. Docker is not installed here: the web build, production install, runtime layout and server start were checked from the committed files instead. Finding: the server sends no compression (gzip would cut responses by roughly 60 to 70%); not changed.
