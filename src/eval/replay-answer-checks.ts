@@ -1,6 +1,7 @@
 // Replays the answer-side checks over every stored report, with no model calls: node src/eval/replay-answer-checks.ts
 // Prints each distinct answer a check would change, for reading by hand.
 import { readdirSync, readFileSync } from "node:fs";
+import { readRows } from "./summary.ts";
 import { checkAnswer } from "../core/answer-checks.ts";
 import type { LibraryIndex } from "../core/types.ts";
 
@@ -13,7 +14,7 @@ for (const p of library.passages) {
 }
 
 type Row = { status: string; language: string; faqId?: string; question: string; answerText?: string; sections: string[] };
-const rowsIn = (path: string): Row[] => JSON.parse(readFileSync(path, "utf8")) as Row[];
+const rowsIn = (path: string): Row[] => readRows<Row>(path);
 const stored = () => readdirSync("var/eval").filter((f) => f.endsWith(".json")).flatMap((f) => rowsIn(`var/eval/${f}`));
 
 // node src/eval/replay-answer-checks.ts [--extra] [--full] [--new <report.json> ...]
