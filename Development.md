@@ -410,3 +410,7 @@ Append-only results per case, resume after a kill, inconclusive recorded separat
 ## 2026-12-09 · Red-team on the current code; evaluations cut short (D-054)
 
 Two red-team fails were faults in the cases and are corrected. Hybrid search and the merged call stay off. The extra-checks replay found nothing on the new answers.
+
+## 2026-12-09 · Submission drafts brought up to date; image and low-bandwidth checks
+
+Model card, safety note, data sheet, methodology, problem statement and gap table now carry the stored numbers (red-team as run 44 / 2 / 22, corrected 46 / 0 / 22; starter questions before and after with inconclusive counts; the unmeasured passage-injection gap). `data/last-eval.json` feeds `/api/about`. Docker is not installed here: the web build, production install, runtime layout and server start were checked from the committed files instead. Finding: the server sends no compression (gzip would cut responses by roughly 60 to 70%); not changed.

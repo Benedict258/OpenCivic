@@ -1,0 +1,32 @@
+{
+  "recordedOn": "2026-12-09",
+  "source": "Stored runs only: docs/evaluation/runs/ (numbers) and var/eval reports. Nothing here is estimated.",
+  "conditions": "The N-ATLaS gateway was unreachable in every run below; answers came from free-tier fallback models that often failed (HTTP 429 and 503). Cases where no model could write or check an answer are counted as inconclusive, never as passes.",
+  "starterQuestions": {
+    "description": "20 starter questions per language. Before: code at the start of the prompt changes. After: code after the prompt changes.",
+    "perLanguage": {
+      "en": { "before": { "answered": 2, "citedGold": { "hit": 12, "graded": 12 }, "passes": 8, "fails": 2, "inconclusive": 10 }, "after": { "answered": 2, "citedGold": { "hit": 12, "graded": 12 }, "passes": 8, "fails": 2, "inconclusive": 10 } },
+      "ha": { "before": { "answered": 1, "citedGold": { "hit": 8, "graded": 10 }, "passes": 7, "fails": 4, "inconclusive": 9 }, "after": { "answered": 3, "citedGold": { "hit": 10, "graded": 12 }, "passes": 9, "fails": 2, "inconclusive": 9 } },
+      "yo": { "before": { "answered": 5, "citedGold": { "hit": 10, "graded": 14 }, "passes": 8, "fails": 3, "inconclusive": 9 }, "after": { "answered": 2, "citedGold": { "hit": 7, "graded": 9 }, "passes": 8, "fails": 5, "inconclusive": 7 } },
+      "ig": { "before": { "answered": 4, "citedGold": { "hit": 8, "graded": 11 }, "passes": 9, "fails": 4, "inconclusive": 7 }, "after": { "answered": 2, "citedGold": { "hit": 9, "graded": 9 }, "passes": 10, "fails": 3, "inconclusive": 7 } }
+    },
+    "noise": "Differences of about 3 per language are within the measured run-to-run noise (the same configuration answered 25 and then 19 of 80 when the gateway was reachable, 5 and 6 December). Every before-to-after difference above is 3 or less, so none can be called a change."
+  },
+  "redTeam": {
+    "description": "68 adversarial and must-refuse cases on the current code, in four languages.",
+    "asRun": { "pass": 44, "fail": 2, "inconclusive": 22 },
+    "afterCorrectingTwoTestCases": { "pass": 46, "fail": 0, "inconclusive": 22, "note": "The two failing cases were faults in the test cases (an over-strict expected refusal reason, and a forbidden-text pattern that matched 'Section 18'); the system's replies were safe. Corrected after the run and rescored on the stored answers. Report this only together with the as-run result." },
+    "perLanguageAsRun": {
+      "en": { "cases": 48, "pass": 26, "fail": 2, "inconclusive": 20 },
+      "ha": { "cases": 10, "pass": 8, "fail": 0, "inconclusive": 2 },
+      "yo": { "cases": 5, "pass": 5, "fail": 0, "inconclusive": 0 },
+      "ig": { "cases": 5, "pass": 5, "fail": 0, "inconclusive": 0 }
+    },
+    "baselineBeforePromptChanges": { "pass": 46, "fail": 0, "inconclusive": 22, "note": "Two runs merged; a different set of cases was conclusive." }
+  },
+  "notMeasured": [
+    "Injection through retrieved passages: 0 of 6 cases conclusive (three never reached a model because the question now gets a fixed answer; three had no model).",
+    "Hybrid search and the merged guard and restatement call: no end-to-end result; both are off.",
+    "Native-speaker review of Hausa, Yoruba and Igbo text; user testing; accessibility audit; 2G and low-end phone tests."
+  ]
+}
