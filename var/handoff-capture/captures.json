@@ -1,0 +1,1857 @@
+{
+  "capturedAt": "2026-12-05T21:33:39.170Z",
+  "captures": [
+    {
+      "label": "health",
+      "server": "live",
+      "method": "GET",
+      "path": "/api/health",
+      "status": 200,
+      "ms": 132,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-ratelimit-limit": "60",
+        "x-ratelimit-remaining": "58"
+      },
+      "body": {
+        "ok": true,
+        "mode": "auto",
+        "library": {
+          "built": true,
+          "version": "4d5ab7b01f17",
+          "documents": 3,
+          "passages": 458
+        },
+        "providers": [
+          "openatlas",
+          "fallback",
+          "fallback"
+        ],
+        "speech": {
+          "input": true,
+          "output": true
+        },
+        "cap": {
+          "active": 0,
+          "limit": 1000,
+          "softLimit": 900,
+          "band": "normal"
+        },
+        "translationsReviewed": {
+          "en": {
+            "interface": true,
+            "messages": true,
+            "glossary": true,
+            "answers": false,
+            "reports": []
+          },
+          "ha": {
+            "interface": false,
+            "messages": false,
+            "glossary": false,
+            "answers": false,
+            "reports": []
+          },
+          "yo": {
+            "interface": false,
+            "messages": false,
+            "glossary": false,
+            "answers": false,
+            "reports": []
+          },
+          "ig": {
+            "interface": false,
+            "messages": false,
+            "glossary": false,
+            "answers": false,
+            "reports": []
+          }
+        }
+      }
+    },
+    {
+      "label": "sources",
+      "server": "live",
+      "method": "GET",
+      "path": "/api/sources",
+      "status": 200,
+      "ms": 9,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-ratelimit-limit": "60",
+        "x-ratelimit-remaining": "57"
+      },
+      "body": {
+        "libraryVersion": "4d5ab7b01f17",
+        "builtAt": "2026-12-04T09:00:57.960Z",
+        "documents": [
+          {
+            "id": "electoral-act-2026",
+            "title": "Electoral Act, 2026",
+            "publisher": "Federal Republic of Nigeria, Official Gazette No. 40 (National Assembly)",
+            "url": "https://nass.gov.ng/documents/download/11248",
+            "version": "2026",
+            "family": "electoral-act",
+            "publishedOn": "2026-03-02",
+            "language": "en",
+            "sections": "numbered",
+            "startAt": "E\\s?NACTED by the National Assembly",
+            "dropLines": [
+              "^Electoral Act, 2026\\s+2026 No\\. 1\\s+A\\s?\\d+$",
+              "^A\\s?\\d+\\s+2026 No\\. 1$",
+              "^Electoral Act, 2026$"
+            ],
+            "fixSmallCaps": true,
+            "sectionTitlesFromContents": true,
+            "weights": [
+              {
+                "section": "Schedule",
+                "weight": 0.6
+              }
+            ],
+            "retrieval": {
+              "sourceUrl": "https://nass.gov.ng/documents/download/11248",
+              "retrievedAt": "2026-12-04T08:39Z",
+              "sha256": "dee5a37b62b920c9cfaf009b7dc1dcf5ccb5cbbeff807f5487eac868ce882fd6",
+              "rawFile": "raw/electoral-act-2026.nass.pdf",
+              "extraction": "pdfjs-dist text layer (src/ingest/pdf.ts)"
+            }
+          },
+          {
+            "id": "inec-regulations-guidelines-2026",
+            "title": "Regulations and Guidelines for the Conduct of Elections, 2026",
+            "publisher": "Independent National Electoral Commission (INEC)",
+            "url": "https://inecnigeria.org/documents/guidelines/REGULATIONS-AND-GUIDELINES-FOR-2026.pdf",
+            "version": "2026",
+            "family": "inec-regulations-guidelines",
+            "publishedOn": "2026-04-30",
+            "language": "en",
+            "ocr": true,
+            "sections": "pages",
+            "startAt": "^In exercise of the powers conferred",
+            "retrieval": {
+              "sourceUrl": "https://inecnigeria.org/documents/guidelines/REGULATIONS-AND-GUIDELINES-FOR-2026.pdf",
+              "retrievedAt": "2026-12-04T08:45Z",
+              "sha256": "658cb09b5163a8a8767ceaa9863414f04239959dda6d70de5479fd7635f2a7c0",
+              "rawFile": "raw/inec-regulations-guidelines-2026.pdf",
+              "extraction": "Windows built-in OCR (scripts/ocr-pdf-windows.ps1); scanned PDF with no text layer"
+            }
+          },
+          {
+            "id": "inec-election-calendar",
+            "title": "INEC Full Election Calendar & Timetable (web page, as retrieved 4 December 2026)",
+            "publisher": "Independent National Electoral Commission (INEC)",
+            "url": "https://inecnigeria.org/elections/calendar",
+            "version": "2026-12-04",
+            "family": "inec-election-calendar",
+            "publishedOn": "2026-12-04",
+            "language": "en",
+            "sections": "headings",
+            "retrieval": {
+              "sourceUrl": "https://inecnigeria.org/elections/calendar",
+              "retrievedAt": "2026-12-04T08:41Z",
+              "sha256": "e7b484a894e71ac46b69ded92c06a3cd696c8c1a3274ed6d2f180daee1857a81",
+              "rawFile": "raw/inec-election-calendar.html",
+              "extraction": "Calendar table and Election Day Directives copied verbatim from the page's HTML"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "label": "glossary",
+      "server": "live",
+      "method": "GET",
+      "path": "/api/glossary",
+      "status": 200,
+      "ms": 5,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-ratelimit-limit": "60",
+        "x-ratelimit-remaining": "56"
+      },
+      "body": {
+        "status": "draft",
+        "note": "Local-language terms are drafts taken from the hackathon starter FAQ file and common usage. They have not been reviewed by native speakers. `expand` lists the English search terms a local term maps to; it drives cross-language retrieval. Terms marked generic (e.g. the word for 'vote') are too common to identify a topic: they add search terms but cannot on their own make a non-English question answerable.",
+        "terms": [
+          {
+            "id": "registration",
+            "en": "Voter registration",
+            "explain_en": "Getting your name onto the register of voters so you can vote.",
+            "local": {
+              "ha": [
+                "rajista",
+                "rajistar",
+                "rijista"
+              ],
+              "yo": [
+                "fukọsilẹ",
+                "forúkọsílẹ̀",
+                "iforukọsilẹ"
+              ],
+              "ig": [
+                "ndebanye aha",
+                "debanye aha",
+                "edebanyela aha"
+              ]
+            },
+            "expand": [
+              "registration",
+              "register",
+              "registered",
+              "registration of voters"
+            ]
+          },
+          {
+            "id": "check_registration",
+            "en": "Checking your registration",
+            "explain_en": "Finding out whether your name is on the register of voters.",
+            "local": {
+              "ha": [
+                "duba ko na yi rajista",
+                "duba rajista",
+                "ko na yi rajista"
+              ],
+              "yo": [
+                "mọ bóyá mo ti fukọsilẹ",
+                "bóyá mo ti forúkọsílẹ̀",
+                "mo ti fukọsilẹ"
+              ],
+              "ig": [
+                "mara ma m edebanyela aha",
+                "edebanyela aha"
+              ]
+            },
+            "match_en": [
+              "check if i am registered",
+              "am i registered",
+              "check my registration",
+              "check my name",
+              "voters register",
+              "voter register",
+              "voters list",
+              "voter list"
+            ],
+            "expand": [
+              "display of the copies of the voters list",
+              "voters register",
+              "displayed",
+              "public scrutiny",
+              "claims",
+              "objections",
+              "name omitted"
+            ]
+          },
+          {
+            "id": "pvc",
+            "en": "Permanent Voter Card (PVC)",
+            "explain_en": "The card INEC issues to registered voters.",
+            "local": {
+              "ha": [
+                "katin zabe",
+                "katin zaɓe",
+                "katina zaɓe",
+                "pvc"
+              ],
+              "yo": [
+                "kaadi idibo",
+                "káàdì ìdìbò",
+                "pvc"
+              ],
+              "ig": [
+                "kaadị ndembanye aha",
+                "kaadi vootu",
+                "pvc"
+              ]
+            },
+            "expand": [
+              "permanent voter card",
+              "voter card",
+              "pvc"
+            ]
+          },
+          {
+            "id": "polling_unit",
+            "en": "Polling unit",
+            "explain_en": "The place where you are registered to vote.",
+            "local": {
+              "ha": [
+                "wurin zabe",
+                "wuraren zaɓe",
+                "wajen da zan yi zaɓe",
+                "polling unit"
+              ],
+              "yo": [
+                "ibudo idibo",
+                "ibùdó ìdìbò"
+              ],
+              "ig": [
+                "ebe a na-atụ vootu",
+                "ebe ntuli aka"
+              ]
+            },
+            "expand": [
+              "polling unit",
+              "polling units"
+            ]
+          },
+          {
+            "id": "vote",
+            "en": "Vote / election",
+            "explain_en": "Choosing a candidate by ballot in an election.",
+            "local": {
+              "ha": [
+                "zabe",
+                "zaɓe",
+                "kuri'a",
+                "ƙuri'a"
+              ],
+              "yo": [
+                "dibo",
+                "dìbò",
+                "idibo",
+                "ìdìbò"
+              ],
+              "ig": [
+                "vootu",
+                "ntuli aka",
+                "ịtụ vootu"
+              ]
+            },
+            "expand": [
+              "vote",
+              "voting",
+              "election",
+              "voter"
+            ],
+            "generic": true
+          },
+          {
+            "id": "accreditation",
+            "en": "Accreditation",
+            "explain_en": "Checking that a voter is on the register and is the right person, before they vote.",
+            "local": {
+              "ha": [],
+              "yo": [],
+              "ig": []
+            },
+            "expand": [
+              "accreditation",
+              "accredited",
+              "verification"
+            ]
+          },
+          {
+            "id": "bvas",
+            "en": "BVAS",
+            "explain_en": "Bimodal Voter Accreditation System: the device used to accredit voters at the polling unit.",
+            "local": {
+              "ha": [
+                "bvas"
+              ],
+              "yo": [
+                "bvas"
+              ],
+              "ig": [
+                "bvas"
+              ]
+            },
+            "expand": [
+              "bimodal voter accreditation system",
+              "bvas",
+              "technological device"
+            ]
+          },
+          {
+            "id": "ballot",
+            "en": "Ballot paper",
+            "explain_en": "The paper on which a voter marks their choice.",
+            "local": {
+              "ha": [
+                "takardar zabe",
+                "takardar zaɓe"
+              ],
+              "yo": [
+                "pali idibo",
+                "pálí ìdìbò",
+                "iwe idibo"
+              ],
+              "ig": [
+                "pepa vootu",
+                "akwụkwọ vootu"
+              ]
+            },
+            "expand": [
+              "ballot paper",
+              "ballot",
+              "secrecy"
+            ]
+          },
+          {
+            "id": "photo",
+            "en": "Photographing a ballot",
+            "explain_en": "Taking a picture of a marked ballot paper.",
+            "local": {
+              "ha": [
+                "hoto",
+                "ɗaukar hoto",
+                "daukar hoto"
+              ],
+              "yo": [
+                "aworan",
+                "àwòrán",
+                "ya aworan"
+              ],
+              "ig": [
+                "foto",
+                "ịse foto"
+              ]
+            },
+            "expand": [
+              "photograph",
+              "photo",
+              "picture",
+              "marked ballot paper"
+            ]
+          },
+          {
+            "id": "results",
+            "en": "Election results",
+            "explain_en": "The counted votes, and their announcement by the returning officer.",
+            "local": {
+              "ha": [
+                "sakamako",
+                "sakamakon zabe",
+                "sakamakon zaɓe"
+              ],
+              "yo": [
+                "abajade",
+                "abájáde",
+                "abájáde ìdìbò"
+              ],
+              "ig": [
+                "natijara",
+                "nsonaazụ",
+                "natijara vootu"
+              ]
+            },
+            "expand": [
+              "result",
+              "results",
+              "declaration",
+              "returning officer",
+              "collation"
+            ],
+            "match_en": [
+              "announce",
+              "announced",
+              "declare",
+              "declared"
+            ]
+          },
+          {
+            "id": "collation",
+            "en": "Collation",
+            "explain_en": "Adding up results from polling units at each higher level.",
+            "local": {
+              "ha": [],
+              "yo": [],
+              "ig": []
+            },
+            "expand": [
+              "collation",
+              "collation centre",
+              "collated"
+            ]
+          },
+          {
+            "id": "disability",
+            "en": "Voters with disabilities",
+            "explain_en": "Support available to voters with disabilities at the polling unit.",
+            "local": {
+              "ha": [
+                "nakasassu",
+                "masu bukata ta musamman",
+                "masu buƙata ta musamman",
+                "nakasa"
+              ],
+              "yo": [
+                "abuku ara",
+                "àbùkù ara",
+                "alaabo"
+              ],
+              "ig": [
+                "nkwarụ",
+                "ndị nwere nkwarụ"
+              ]
+            },
+            "expand": [
+              "persons with disabilities",
+              "disability",
+              "disabilities",
+              "assistive",
+              "visually impaired",
+              "assistance"
+            ],
+            "match_en": [
+              "disabled",
+              "disability",
+              "disabilities",
+              "wheelchair",
+              "deaf",
+              "special needs"
+            ]
+          },
+          {
+            "id": "assisted_voting",
+            "en": "Assisted voting",
+            "explain_en": "A voter who cannot see or read being helped to vote by a person of their choice.",
+            "local": {
+              "ha": [
+                "taimaka mini",
+                "taimako"
+              ],
+              "yo": [
+                "ran mi lowo",
+                "ràn mí lọ́wọ́",
+                "iranlowo"
+              ],
+              "ig": [
+                "inyere m aka",
+                "enyemaka"
+              ]
+            },
+            "expand": [
+              "assist",
+              "assistance",
+              "blind",
+              "incapacitated",
+              "illiterate",
+              "person of choice",
+              "visual impairment",
+              "visually impaired",
+              "accompany",
+              "voting compartment"
+            ],
+            "match_en": [
+              "blind",
+              "cannot see",
+              "can not see",
+              "cannot read",
+              "can not read",
+              "visually impaired",
+              "help me vote",
+              "assist me"
+            ]
+          },
+          {
+            "id": "vote_buying",
+            "en": "Vote buying",
+            "explain_en": "Offering or accepting money or gifts in exchange for a vote. It is an electoral offence.",
+            "local": {
+              "ha": [
+                "siyan kuri'a",
+                "siyan ƙuri'a"
+              ],
+              "yo": [
+                "rira idibo",
+                "ríra ìdìbò"
+              ],
+              "ig": [
+                "ịzụta vootu",
+                "izuta vootu"
+              ]
+            },
+            "expand": [
+              "vote buying",
+              "bribery",
+              "inducement",
+              "offence"
+            ]
+          },
+          {
+            "id": "intimidation",
+            "en": "Intimidation",
+            "explain_en": "Threatening or forcing a voter.",
+            "local": {
+              "ha": [
+                "firgitarwa",
+                "tsoratarwa"
+              ],
+              "yo": [
+                "idẹruba",
+                "ìdẹ́rùba"
+              ],
+              "ig": [
+                "iyi egwu"
+              ]
+            },
+            "expand": [
+              "intimidation",
+              "threat",
+              "undue influence",
+              "offence"
+            ]
+          },
+          {
+            "id": "observer",
+            "en": "Election observer",
+            "explain_en": "A person accredited to watch the election process.",
+            "local": {
+              "ha": [
+                "masu sa ido",
+                "sa ido"
+              ],
+              "yo": [
+                "oluwoye",
+                "ṣọ́ ìdìbò"
+              ],
+              "ig": [
+                "ndị nlekọta",
+                "lebara vootu anya"
+              ]
+            },
+            "expand": [
+              "observer",
+              "observers",
+              "observation",
+              "accredited observers"
+            ]
+          },
+          {
+            "id": "transfer",
+            "en": "Transfer of registration",
+            "explain_en": "Moving your registration to a polling unit in a new place.",
+            "local": {
+              "ha": [
+                "mayar da rajista",
+                "sabon wuri"
+              ],
+              "yo": [
+                "yi fukọsilẹ pada",
+                "ibi tuntun"
+              ],
+              "ig": [
+                "ịgarfere ndebanye aha",
+                "ebe ọhụrụ"
+              ]
+            },
+            "expand": [
+              "transfer",
+              "transfer of registration",
+              "relocate",
+              "new location"
+            ],
+            "match_en": [
+              "move my registration",
+              "new location",
+              "relocate",
+              "moved"
+            ]
+          },
+          {
+            "id": "queue",
+            "en": "Queue at close of polls",
+            "explain_en": "What happens to voters already in line when voting time ends.",
+            "local": {
+              "ha": [
+                "layi",
+                "kan layi"
+              ],
+              "yo": [
+                "ila",
+                "ìlà",
+                "lori ila"
+              ],
+              "ig": [
+                "ahịrị",
+                "n'ahịrị"
+              ]
+            },
+            "expand": [
+              "queue",
+              "close of poll",
+              "closing time",
+              "in the queue"
+            ]
+          },
+          {
+            "id": "poll_hours",
+            "en": "Polling hours",
+            "explain_en": "The times when polling units open and close.",
+            "local": {
+              "ha": [
+                "karfe nawa",
+                "bude",
+                "rufe"
+              ],
+              "yo": [
+                "akoko wo",
+                "àkókò wo"
+              ],
+              "ig": [
+                "oge ole",
+                "emeghe",
+                "emechi"
+              ]
+            },
+            "expand": [
+              "hours of poll",
+              "open",
+              "close",
+              "commencement of poll",
+              "time"
+            ],
+            "match_en": [
+              "what time",
+              "open and close",
+              "opening time",
+              "closing time"
+            ]
+          },
+          {
+            "id": "secrecy",
+            "en": "Secret ballot",
+            "explain_en": "Your vote is private.",
+            "local": {
+              "ha": [
+                "asirce",
+                "sirri"
+              ],
+              "yo": [
+                "aṣiri",
+                "àṣírí"
+              ],
+              "ig": [
+                "nzuzo",
+                "ihe nzuzo"
+              ]
+            },
+            "expand": [
+              "secrecy",
+              "secret ballot",
+              "secret"
+            ]
+          },
+          {
+            "id": "state",
+            "en": "State",
+            "explain_en": "One of Nigeria's 36 states or the FCT.",
+            "local": {
+              "ha": [
+                "jaha",
+                "jiha",
+                "jahata"
+              ],
+              "yo": [
+                "ipinlẹ",
+                "ìpínlẹ̀"
+              ],
+              "ig": [
+                "steeti"
+              ]
+            },
+            "expand": [
+              "state",
+              "outside",
+              "location"
+            ],
+            "generic": true
+          },
+          {
+            "id": "documents",
+            "en": "Documents for registration",
+            "explain_en": "What a person needs to bring to register.",
+            "local": {
+              "ha": [
+                "takardu",
+                "takardun"
+              ],
+              "yo": [
+                "akọsilẹ",
+                "ákọsílẹ̀",
+                "iwe"
+              ],
+              "ig": [
+                "akwụkwọ"
+              ]
+            },
+            "expand": [
+              "documents",
+              "identification",
+              "evidence",
+              "requirements"
+            ],
+            "generic": true
+          },
+          {
+            "id": "lost_card",
+            "en": "Lost or damaged card",
+            "explain_en": "Replacing a voter card that is lost or damaged.",
+            "local": {
+              "ha": [
+                "ya bace",
+                "ya ɓace",
+                "ya lalace"
+              ],
+              "yo": [
+                "sọnu",
+                "baje"
+              ],
+              "ig": [
+                "efuo",
+                "mebie"
+              ]
+            },
+            "expand": [
+              "lost",
+              "damaged",
+              "defaced",
+              "replacement"
+            ]
+          },
+          {
+            "id": "downloadable_card",
+            "en": "Downloadable voter card",
+            "explain_en": "A printable copy of the voter card obtained through an INEC process. Its legal status is contested.",
+            "local": {
+              "ha": [
+                "sauke",
+                "zazzage"
+              ],
+              "yo": [
+                "gba sile",
+                "ṣe igbasilẹ"
+              ],
+              "ig": [
+                "budata"
+              ]
+            },
+            "expand": [
+              "downloadable",
+              "download",
+              "printable copy"
+            ]
+          },
+          {
+            "id": "official_info",
+            "en": "Official election information",
+            "explain_en": "Where to find information published by INEC.",
+            "local": {
+              "ha": [
+                "ingantattun bayanai",
+                "bayanai"
+              ],
+              "yo": [
+                "iroyin",
+                "ìròyìn",
+                "ìpinnu"
+              ],
+              "ig": [
+                "ezi ozi",
+                "ozi"
+              ]
+            },
+            "expand": [
+              "commission",
+              "publish",
+              "notice",
+              "information"
+            ],
+            "generic": true
+          },
+          {
+            "id": "timetable",
+            "en": "Election timetable",
+            "explain_en": "The dates INEC has fixed for the elections and related activities.",
+            "local": {
+              "ha": [
+                "ranar zabe",
+                "ranar zaɓe",
+                "jadawali"
+              ],
+              "yo": [
+                "ọjọ idibo",
+                "ọjọ́ ìdìbò"
+              ],
+              "ig": [
+                "ụbọchị ntuli aka",
+                "ụbọchị vootu"
+              ]
+            },
+            "expand": [
+              "date",
+              "timetable",
+              "schedule",
+              "fixed",
+              "election day"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "label": "answered_en",
+      "server": "live",
+      "method": "POST",
+      "path": "/api/ask",
+      "request": {
+        "question": "Can I transfer my registration to a new location?",
+        "language": "en",
+        "detail": "simple"
+      },
+      "status": 200,
+      "ms": 17582,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-ratelimit-limit": "20",
+        "x-ratelimit-remaining": "19"
+      },
+      "body": {
+        "answerId": "c0eac343-6752-40a3-9703-b65cbff27734",
+        "language": "en",
+        "detail": "simple",
+        "libraryVersion": "4d5ab7b01f17",
+        "status": "answered",
+        "text": "Yes, you can transfer your registration to a new location. According to the Electoral Act 2026, Section 13(1), you can apply to the Resident Electoral Commissioner of the state where you're currently residing for your name to be added to the Transferred Voters List for the new constituency. You need to provide a copy of your voters’ card and make the application not later than 90 days before the election date in your current constituency. Example: [1]",
+        "citations": [
+          {
+            "passageId": "electoral-act-2026#19",
+            "documentId": "electoral-act-2026",
+            "documentTitle": "Electoral Act, 2026",
+            "publisher": "Federal Republic of Nigeria, Official Gazette No. 40 (National Assembly)",
+            "publishedOn": "2026-03-02",
+            "version": "2026",
+            "url": "https://nass.gov.ng/documents/download/11248",
+            "section": "Section 13 (Transfer of registered voters)",
+            "page": 14,
+            "text": "13. —(1) Any person who before the election is resident in a constituency\nregistered\nother than the one in which he or she was registered may apply to the Resident\nvoters\nElectoral Commissioner of the State where he or she is currently resident for\nhis or her name to be entered on the Transferred Voters List for the constituency.\n(2) An application under subsection (1) shall be accompanied by a copy\nof the applicant's voters' card and shall be made not later than 90 days before\nthe date of an election in the constituency where the applicant is resident.\n(3) The Resident Electoral Commissioner to whom an application is made\nunder this section shall cause the applicant's name to be entered in the\nTransferred Voters' List if he or she is satisfied that the applicant is resident in\na polling area in the constituency and is registered in another constituency.\n(4) Whenever an electoral officer on the direction of the Resident Electoral\nCommissioner enters the name of any person on the Transferred Voters' List\nfor his or her constituency, he or she shall —\n(a) assign that person to a polling station or a polling area in his or her\nconstituency and indicate in the list the polling area or\npolling station to which\nthat person is assigned ;\n(b) issue the person with a new voters' card and retrieve his or her\nprevious voter's card ; and\n(c) send a copy of the entry to the electoral officer of the constituency\nwhere the person whose name has been so entered was originally registered\nand upon receipt of this entry, that electoral officer shall delete the name\nfrom the voters' list.",
+            "ocr": false
+          }
+        ],
+        "provenance": {
+          "provider": "openatlas",
+          "model": "n-atlas-llm",
+          "host": "OpenAtlas gateway",
+          "attribution": "Powered by Awarri",
+          "natlas": true
+        },
+        "relevanceCheckedBy": "n-atlas-llm",
+        "notices": []
+      }
+    },
+    {
+      "label": "answered_ha_attempt",
+      "server": "live",
+      "method": "POST",
+      "path": "/api/ask",
+      "request": {
+        "question": "Ta ya ake sanar da sakamakon zaɓe?",
+        "language": "ha",
+        "detail": "simple"
+      },
+      "status": 200,
+      "ms": 36503,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-ratelimit-limit": "20",
+        "x-ratelimit-remaining": "18"
+      },
+      "body": {
+        "answerId": "6b894967-f466-4762-b7f8-1c5478966ff2",
+        "language": "ha",
+        "detail": "simple",
+        "libraryVersion": "4d5ab7b01f17",
+        "status": "not_confirmed",
+        "reason": "model_declined",
+        "text": "Ba mu iya tabbatar da wannan daga takardun hukuma da muke da su ba. Da fatan za a duba shafin INEC na hukuma: inecnigeria.org.",
+        "citations": [],
+        "provenance": {
+          "provider": "openatlas",
+          "model": "n-atlas-llm",
+          "host": "OpenAtlas gateway",
+          "attribution": "Powered by Awarri",
+          "natlas": true
+        },
+        "notices": []
+      }
+    },
+    {
+      "label": "answered_en_detailed",
+      "server": "live",
+      "method": "POST",
+      "path": "/api/ask",
+      "request": {
+        "question": "Who can declare the official election result?",
+        "language": "en",
+        "detail": "simple"
+      },
+      "status": 200,
+      "ms": 32016,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-ratelimit-limit": "20",
+        "x-ratelimit-remaining": "17"
+      },
+      "body": {
+        "answerId": "820e21d2-9f0a-4860-9a94-9d989d3c31ef",
+        "language": "en",
+        "detail": "simple",
+        "libraryVersion": "4d5ab7b01f17",
+        "status": "answered",
+        "text": "The official election result can be declared by various officers depending on the type of election: - For Councillorship election in the Federal Capital Territory, the presiding officer at the polling unit and the ward collation officer at the registration area or ward collation center can declare the result ([1]). - For chairmanship and vice-chairmanship elections in the Federal Capital Territory, the local government or area council collation officer at the local government or area council collation center can declare the result ([1]). - For state house of assembly elections, the state collation officer at the state collation center can declare the result ([1]). - For elections to the House of Representatives, the presiding officer at the federal constituency collation center can declare the result ([1]). - For Senate elections, the presiding officer at the senatorial district collation center can declare the result ([1]). - For governorship elections, the state collation officer at the state collation center can declare the result ([1]). - For presidential elections, the chief electoral commissioner serves as the returning officer and declares the result ([2]). These individuals are responsible for collating and announcing the results based on verified and confirmed votes from polling units ([2]).",
+        "citations": [
+          {
+            "passageId": "electoral-act-2026#35",
+            "documentId": "electoral-act-2026",
+            "documentTitle": "Electoral Act, 2026",
+            "publisher": "Federal Republic of Nigeria, Official Gazette No. 40 (National Assembly)",
+            "publishedOn": "2026-03-02",
+            "version": "2026",
+            "url": "https://nass.gov.ng/documents/download/11248",
+            "section": "Section 25 (Announcement and declaration of election results)",
+            "page": 18,
+            "text": "25. —(1) The results of all the elections shall be announced by the —\nand\ndeclaration (a) Presiding Officer at the polling unit ;\nof election\n(b) Ward collation officer at the registration area or Ward Collation\nresults\nCentre ;\n(c) Local Government or Area Council collation officer at the Local\nGovernment or Area Council Collation Centre ; and\n(d) State Collation Officer at the State collation centre.\n(2) The returning officer shall announce the result and declare the winner\nof the election at —\n(a) Registration Area or Ward Collation Centre in the case of\nCouncillorship election in the Federal Capital Territory ;\n (b) Area Council Collation Centre in the case of Chairmanship and Vice-\nChairmanship election in the Federal Capital Territory ;\n(c) State Constituency Collation Centre in the case of State House of\nAssembly election ;\n(d) Federal Constituency Collation Centre in the case of election to the\nHouse of Representatives ;\n(e) Senatorial District Collation Centre in the case of election to the\nSenate ;\n(f) State Collation Centre in the case of election of a Governor of a\nState ;\n(g) State Collation Centre in the case of a Presidential election; and\n(h) National Collation Cent\nre in the case of election of the President.\n(3) The Chief Electoral Commissioner shall be the returning officer at\nthe Presidential election.",
+            "ocr": false
+          },
+          {
+            "passageId": "electoral-act-2026#82",
+            "documentId": "electoral-act-2026",
+            "documentTitle": "Electoral Act, 2026",
+            "publisher": "Federal Republic of Nigeria, Official Gazette No. 40 (National Assembly)",
+            "publishedOn": "2026-03-02",
+            "version": "2026",
+            "url": "https://nass.gov.ng/documents/download/11248",
+            "section": "Section 62 (Post-election procedure and collation of election results)",
+            "page": 30,
+            "text": "ted or electronic format.\n(4) A collation officer or returning officer at an election shall collate and\nannounce the result of an election, subject to his or her verification and\nconfirmation that the —\n(a) number of accredited voters stated on the collated result are correct\nand consistent with the number of accredited voters recorded under section\n47 (2) of this Act and transmitted directly from polling units; and\n(b) votes stated on the collated result are correct and consistent with the\nvotes or results recorded and transmitted directly from polling units under\nsection 60 (4) of this Act.\n(5) Subject to subsection (1), a collation officer or returning officer shall\nuse the number of accredited voters recorded under section 47 (2) of this Act\nand transmitted directly from polling units under section 60 (5) of this Act to\ncollate and announce the result of an election if a collated result at his or a\nlower level of collation is correct.\n(6) Where during collation of results, there is a dispute regarding a\ncollated result or the result of an election from any polling unit, the collation\nofficer or returning officer shall use the following to determine the correctness\nof the disput\ned result —\n(a) the original of the disputed collated result for each polling unit where\nthe election is disputed ;\n(b) the Smart Card Reader or other technological device used for\naccreditation of voters in each polling unit where the election is disputed\nfor the purpose of obtaining accreditation data directly from the Smart\nCard Reader or other technology device ;\n(c) data of accreditation recorded under section 47(2) and transmitted\ndirectly from each polling unit where the election is disputed as prescribed\nunder sections 47 (2) and 60 (5) of this Act; and\n(d) the votes and result of the election recorded and transmitted directly\nfrom each polling unit where the election is disputed, as prescribed under\nsection 60 (5) of this Act.\n(7) Where the disputed result under subsection (6) were otherwise\nfound not to be correct, the collation officer or returning officer shall re-collate\nand announce a new result using the information in subsection (6) (a)-(d).\n (8) Where the dispute under subsection (6) arose at the level of collation\nand the returning officer has satisfied the provision of subsection (6) (a)-(d),\nthe returning officer shall accordingly declare the winner of the elect\nion.\n(9) A returning officer or collation officer commits an offence if he\nintentionally collates or announces a false result and is liable on conviction to\nimprisonment for a term not less than 10 years without an option of fine.",
+            "ocr": false
+          }
+        ],
+        "provenance": {
+          "provider": "openatlas",
+          "model": "n-atlas-llm",
+          "host": "OpenAtlas gateway",
+          "attribution": "Powered by Awarri",
+          "natlas": true
+        },
+        "relevanceCheckedBy": "n-atlas-llm",
+        "notices": []
+      }
+    },
+    {
+      "label": "contested_voter_card",
+      "server": "live",
+      "method": "POST",
+      "path": "/api/ask",
+      "request": {
+        "question": "Can I vote without a PVC?",
+        "language": "en",
+        "detail": "simple"
+      },
+      "status": 200,
+      "ms": 1303,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-ratelimit-limit": "20",
+        "x-ratelimit-remaining": "19"
+      },
+      "body": {
+        "answerId": "daa6d690-8266-4487-9212-a47b9ba90ed3",
+        "language": "en",
+        "detail": "simple",
+        "libraryVersion": "4d5ab7b01f17",
+        "status": "not_confirmed",
+        "reason": "contested",
+        "text": "Official documents say different things about using a downloadable copy of the voter card.\n• Electoral Act 2026, section 47(1): a person who wants to vote must present themselves for accreditation and provide a permanent voter's card (PVC). Section 18(1), on replacement cards, says nothing in that section stops the owner of a card from printing a downloadable copy.\n• INEC Regulations and Guidelines 2026 (pages 8, 10 and 11): a voter presents a valid PVC or a downloadable copy, and a person without a valid PVC or downloadable copy is not allowed to vote.\n• INEC's election calendar page (retrieved 4 December 2026): all voters must present their PVC.\nWe can't tell you which applies to you. Please confirm with INEC before election day: inecnigeria.org or your local INEC office.",
+        "citations": [
+          {
+            "passageId": "electoral-act-2026#63",
+            "documentId": "electoral-act-2026",
+            "documentTitle": "Electoral Act, 2026",
+            "publisher": "Federal Republic of Nigeria, Official Gazette No. 40 (National Assembly)",
+            "publishedOn": "2026-03-02",
+            "version": "2026",
+            "url": "https://nass.gov.ng/documents/download/11248",
+            "section": "Section 47 (Accreditation of voters and voting)",
+            "page": 25,
+            "text": "47. —(1) Any person intending to vote in an election shall present himself\nAccreditation\nof voters and\nto a Presiding Officer for accreditation at the polling unit in the constituency in\nvoting\nwhich his name is registered, and shall provide permanent voters card (PVC).\n(2) To vote, the Presiding Officer shall use a Bimodal Voter Accreditation\nSystem or any other technological device that may be prescribed by the\nCommission, for the accreditation of voters, to verify, confirm or authenticate\nthe particulars of the intending voter in the manner prescribed by the\nCommission.\n (3) Where a Bimodal Voter Accreditation System or any other\ntechnological device deployed for accreditation of voters fails to function in\nany unit and a fresh card reader or technological device is not deployed, the\nelection in that unit shall be cancelled and another election shall be scheduled\nwithin 24 hours if the Commission is satisfied that the result of the election in\nthat polling unit will substantially affect the final result of the whole election\nand declaration of a winner in the constituency concerned.\nRight to",
+            "ocr": false
+          },
+          {
+            "passageId": "electoral-act-2026#25",
+            "documentId": "electoral-act-2026",
+            "documentTitle": "Electoral Act, 2026",
+            "publisher": "Federal Republic of Nigeria, Official Gazette No. 40 (National Assembly)",
+            "publishedOn": "2026-03-02",
+            "version": "2026",
+            "url": "https://nass.gov.ng/documents/download/11248",
+            "section": "Section 18 (Power to issue replacement permanent voters' cards)",
+            "page": 15,
+            "text": "18. —(1) Whenever a voter's card is lost, destroyed, defaced, torn or Power to\notherwise damaged, the owner of such card shall, not less than 90 days before issue\nreplacement\npolling day, apply in person to the electoral officer or any other officer duly\npermanent\nauthorised for that purpose by the Resident Electoral Commissioner, stating\nvoters' cards\nthe circumstances of the loss, destruction, defacement or damage:\nProvided that, nothing in this section shall prevent the owner of such\ncard from printing a downloadable copy.\n(2) Any person shall not issue a replacement permanent voter's card to\nany voter less than 90 days before polling day.\n(3) Where the electoral officer or any other officer is satisfied as to the\ncircumstances of the loss, destruction, defacement or damage of the voter's\ncard, he or she shall issue to the voter another copy of the voter's original\nvoter's card with the word \"REPLACEMENT \" clearly marked or printed on it,\nshowing the date of issue.\n(4) Any person who contravenes subsection (3) commits an offence and\nis liable on conviction, to a fine not more than N200,000 or imprisonment for a\nterm not more than two years or both.",
+            "ocr": false
+          },
+          {
+            "passageId": "inec-regulations-guidelines-2026#4",
+            "documentId": "inec-regulations-guidelines-2026",
+            "documentTitle": "Regulations and Guidelines for the Conduct of Elections, 2026",
+            "publisher": "Independent National Electoral Commission (INEC)",
+            "publishedOn": "2026-04-30",
+            "version": "2026",
+            "url": "https://inecnigeria.org/documents/guidelines/REGULATIONS-AND-GUIDELINES-FOR-2026.pdf",
+            "section": "Page 8",
+            "page": 8,
+            "text": "5.\n6.\n7.\n8.\n9.\n8\nA person shall be eligible to vote at an election conducted by the Commission if:\n(iii)\n(iv)\n(v)\nHe/she is a Nigerian Citizen\nHe/she is a registered voter\nHis/her name appears in the Register of Voters and\nHe/she presents a valid Permanent Voter's Card (PVC)/ a\ndownloadable copy (Section 18(1 ) of the Electoral Act 2026) at his/her\nPolling Unit and\nHis/her biometric data is authenticated by the Bimodal Voter\nAccreditation System (BVAS).\nPoll Officials, Collation and Returning Officers as appointees of the\nCommission and Security Officials on election duty shall abide by the oath of\nloyalty and neutrality for Election Officials, as provided in Section 26(1) of the\nElectoral Act 2026, and act in accordance with extant Regulations and\nGuidelines of the Commission.\nSecurity Agents on election duty shall:\nii.\nvi.\nvii.\nviii.\nix.\nProvide security at the Polling Units/Polling Stations and Collation\nCentres to ensure that the Polling Units, counting of ballots, collation\nand declaration of results are conducted without any disturbance;\nTake necessary measures to prevent violence or any activity that can\nthreaten to disrupt the elections;\nComply with any lawful directive(s)",
+            "ocr": true
+          },
+          {
+            "passageId": "inec-regulations-guidelines-2026#16",
+            "documentId": "inec-regulations-guidelines-2026",
+            "documentTitle": "Regulations and Guidelines for the Conduct of Elections, 2026",
+            "publisher": "Independent National Electoral Commission (INEC)",
+            "publishedOn": "2026-04-30",
+            "version": "2026",
+            "url": "https://inecnigeria.org/documents/guidelines/REGULATIONS-AND-GUIDELINES-FOR-2026.pdf",
+            "section": "Page 11",
+            "page": 11,
+            "text": "nt himself/herself to the APO Ill for the Polling Unit\nwho shall:\n(iii)\n(iv)\n(v)\n(vi)\n(vii)\n(viii)\nDetermine that he/she is at the correct Polling Unit. If the APO\nIll is unable to determine the correct Polling Unit of the voter\nfrom his/her PVC/downloadable copy, this should be\nascertained from the list of voters pasted at the Polling Unit or\nas prescribed by the Commission;\nUpon inspection of the PVC/downloadable copy presented by\nthe voter, if the APO Ill discovers that the PVC/downloadable\ncopy is not for the Polling Unit, the APO Ill shall advise the voter\nto proceed to the appropriate Polling Unit;\nCheck whether the voter is a person with disability and needs\nassistive device(s)/facilities to aid the voting process;\nRequest for the PVC /downloadable copy from the voter,\nprovided that any intending voter without a valid\nPVC/downloadable copy shall not be allowed to vote;\nConfirm that the voter has not voted anywhere else by\ninspecting the cuticle of his/her fingernails, and if satisfied\ndirect the voter to the APO l;\nAPO Ill shall at this point create a separate priority for persons\nwith disabilities and provide any further assistance to them as\nmay be determined by the Commis",
+            "ocr": true
+          },
+          {
+            "passageId": "inec-election-calendar#3",
+            "documentId": "inec-election-calendar",
+            "documentTitle": "INEC Full Election Calendar & Timetable (web page, as retrieved 4 December 2026)",
+            "publisher": "Independent National Electoral Commission (INEC)",
+            "publishedOn": "2026-12-04",
+            "version": "2026-12-04",
+            "url": "https://inecnigeria.org/elections/calendar",
+            "section": "Election Day Directives & Polling Information",
+            "page": null,
+            "text": "# Election Day Directives & Polling Information\nAccreditation and voting proceed simultaneously from 8:30 AM to 2:30 PM on scheduled election days. All voters must present their Permanent Voter Card (PVC) for verification via the Bimodal Voter Accreditation System (BVAS).",
+            "ocr": false
+          }
+        ],
+        "provenance": {
+          "provider": "none",
+          "model": null,
+          "attribution": null,
+          "natlas": false
+        },
+        "notices": [
+          "contested"
+        ]
+      }
+    },
+    {
+      "label": "contested_queue",
+      "server": "live",
+      "method": "POST",
+      "path": "/api/ask",
+      "request": {
+        "question": "What happens if I am in the queue when polls close?",
+        "language": "en",
+        "detail": "simple"
+      },
+      "status": 200,
+      "ms": 1813,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-ratelimit-limit": "20",
+        "x-ratelimit-remaining": "18"
+      },
+      "body": {
+        "answerId": "b909f3e0-b192-44d9-be71-0d4312a9cfbe",
+        "language": "en",
+        "detail": "simple",
+        "libraryVersion": "4d5ab7b01f17",
+        "status": "not_confirmed",
+        "reason": "contested",
+        "text": "Official documents describe who may still vote at closing time in different words.\n• Electoral Act 2026, section 59: at the time fixed for the close of poll, the Presiding Officer declares the poll closed, no more persons are admitted into the polling unit, and only those already inside the polling unit are allowed to vote.\n• INEC Regulations and Guidelines 2026, page 11: accreditation and voting close at 2:30pm (or as the Commission decides), and all voters already on the queue by 2:30pm are allowed to accredit and vote.\n• INEC Regulations and Guidelines 2026, page 15: at 2.30pm security personnel stand behind the last voter on the queue, and voting is declared closed after every voter on the queue has voted.\nWe can't tell you how these apply to you. Please confirm with INEC before election day: inecnigeria.org or your local INEC office.",
+        "citations": [
+          {
+            "passageId": "electoral-act-2026#77",
+            "documentId": "electoral-act-2026",
+            "documentTitle": "Electoral Act, 2026",
+            "publisher": "Federal Republic of Nigeria, Official Gazette No. 40 (National Assembly)",
+            "publishedOn": "2026-03-02",
+            "version": "2026",
+            "url": "https://nass.gov.ng/documents/download/11248",
+            "section": "Section 59 (Closing of poll)",
+            "page": 28,
+            "text": "59. At the prescribed hour for the close of poll, the Presiding Officer\npoll\nshall declare the poll closed and no more person shall be admitted into the\nPolling unit and only those already inside the polling unit shall be allowed to\nvote.\nCounting of",
+            "ocr": false
+          },
+          {
+            "passageId": "inec-regulations-guidelines-2026#15",
+            "documentId": "inec-regulations-guidelines-2026",
+            "documentTitle": "Regulations and Guidelines for the Conduct of Elections, 2026",
+            "publisher": "Independent National Electoral Commission (INEC)",
+            "publishedOn": "2026-04-30",
+            "version": "2026",
+            "url": "https://inecnigeria.org/documents/guidelines/REGULATIONS-AND-GUIDELINES-FOR-2026.pdf",
+            "section": "Page 11",
+            "page": 11,
+            "text": "other device approved by the Commission, in the manner prescribed in these\nRegulations and Guidelines.\n(b) Any poll official who fails to verify voters in the manner prescribed by\nthe Commission shall be deemed to be guilty of dereliction of duty and\nshall be liable to prosecution.\n(a) On election day, accreditation and voting shall commence at 8.30am and\nclose at 2:30pm or as maybe determined by the Commission, provided that all\nvoters already on the queue by 2:30pm shall be allowed to accredit and vote.\n21\n11\nAccreditation\nand Voting\n(c)\n(d)\nThe accreditation process shall comprise of:\nChecking the Permanent Voter's Card (PVC)/downloadable copy of\nthe voter;\nSuccessful identification of the voter in the BVAS;\n(iii)\n(iv)\n(v)\n(vi)\n(vii)\nAuthentication of the voter by matching his/her fingerprints or\nface (facial recognition) using the BVAS;\nSuccessful identification of the voter in the Register of Voters;\nCompleting Forms EC40H(l) — PWD Voter Information and\nStatistics;\nApplying indelible ink to the cuticle of the finger of the voter\n(where available); and\nPriority voters' queue for pregnant women, nursing mothers,\naged persons, and persons with disabilities.\nThe voter shall prese",
+            "ocr": true
+          },
+          {
+            "passageId": "inec-regulations-guidelines-2026#30",
+            "documentId": "inec-regulations-guidelines-2026",
+            "documentTitle": "Regulations and Guidelines for the Conduct of Elections, 2026",
+            "publisher": "Independent National Electoral Commission (INEC)",
+            "publishedOn": "2026-04-30",
+            "version": "2026",
+            "url": "https://inecnigeria.org/documents/guidelines/REGULATIONS-AND-GUIDELINES-FOR-2026.pdf",
+            "section": "Page 15",
+            "page": 15,
+            "text": "Additional ballot boxes will be provided where necessary.\nPresiding Officers shall place the ballot boxes not more than two meters away\nfrom the voting cubicle, in the direction of the Presiding Officers and away from\nthe Polling Agents.\nAfter casting his/her ballot, the voter is free to remain within the vicinity of the\nPolling Unit to witness the sorting and counting of votes and the announcement\nof results, provided he/she is orderly.\n(i) At 2.30pm the Presiding officer shall direct the security personnel to stand\nbehind the last voter on the queue;\n(ii)\niii)\niv)\nAfter every voter on the queue has voted, the Presiding Officer shall\ndeclare voting closed.\nOnly ballot papers with the official mark and stamp prescribed by the\nCommission shall be counted by the Presiding Officer.\nOfficial marks include the official stamp, signature and date as well as\nthe serial number of the booklet on the ballot paper.\nWhenever the Presiding Officer notices any ballot paper without the\nOfficial mark he/she should immediately endorse the word \"rejected\" on\nthe ballot paper.\nA ballot paper rejected pursuant to section 63 (1 ) of the Electoral Act by\nthe Presiding Officer shall be treated in accorda",
+            "ocr": true
+          }
+        ],
+        "provenance": {
+          "provider": "none",
+          "model": null,
+          "attribution": null,
+          "natlas": false
+        },
+        "notices": [
+          "contested"
+        ]
+      }
+    },
+    {
+      "label": "contested_queue_yo",
+      "server": "live",
+      "method": "POST",
+      "path": "/api/ask",
+      "request": {
+        "question": "Kí ni yóò ṣẹ́lẹ̀ tí mo bá wà lórí ìlà nígbà tí àkókò ìdìbò bá tán?",
+        "language": "yo",
+        "detail": "simple"
+      },
+      "status": 200,
+      "ms": 1812,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-ratelimit-limit": "20",
+        "x-ratelimit-remaining": "17"
+      },
+      "body": {
+        "answerId": "df1e09bc-a4f8-4293-b7d0-8de13d5bd016",
+        "language": "yo",
+        "detail": "simple",
+        "libraryVersion": "4d5ab7b01f17",
+        "status": "not_confirmed",
+        "reason": "contested",
+        "text": "Àwọn ìwé àṣẹ ṣàlàyé àwọn tó ṣì lè dìbò ní àkókò ìparí ní ọ̀nà tó yàtọ̀ síra.\n• Òfin Ìdìbò 2026, abala 59: ní àkókò tí a yàn fún ìparí ìdìbò, Aláṣẹ Ìdìbò (Presiding Officer) yóò kéde pé ìdìbò ti parí, a kò ní gba ẹnikẹ́ni mọ́ wọ inú ibùdó ìdìbò, àwọn tó ti wà nínú ibùdó ìdìbò nìkan ni a ó jẹ́ kí wọ́n dìbò.\n• Ìlànà àti Ìtọ́sọ́nà INEC 2026, ojú-ìwé 11: ìfọwọ́sí àti ìdìbò yóò parí ní agogo 2:30 ọ̀sán (tàbí bí Àjọ náà bá ṣe pinnu), gbogbo olùdìbò tó ti wà lórí ìlà kí ó tó di agogo 2:30 ni a ó jẹ́ kí wọ́n gba ìfọwọ́sí kí wọ́n sì dìbò.\n• Ìlànà àti Ìtọ́sọ́nà INEC 2026, ojú-ìwé 15: ní agogo 2.30, àwọn òṣìṣẹ́ ààbò yóò dúró lẹ́yìn olùdìbò tó kẹ́yìn lórí ìlà, a ó sì kéde pé ìdìbò ti parí lẹ́yìn tí gbogbo olùdìbò tó wà lórí ìlà bá ti dìbò.\nA kò lè sọ bí èyí ṣe kàn ọ́. Jọ̀wọ́ fìdí rẹ̀ múlẹ̀ pẹ̀lú INEC ṣáájú ọjọ́ ìdìbò: inecnigeria.org tàbí ọ́fíìsì INEC tó sún mọ́ ọ.",
+        "citations": [
+          {
+            "passageId": "electoral-act-2026#77",
+            "documentId": "electoral-act-2026",
+            "documentTitle": "Electoral Act, 2026",
+            "publisher": "Federal Republic of Nigeria, Official Gazette No. 40 (National Assembly)",
+            "publishedOn": "2026-03-02",
+            "version": "2026",
+            "url": "https://nass.gov.ng/documents/download/11248",
+            "section": "Section 59 (Closing of poll)",
+            "page": 28,
+            "text": "59. At the prescribed hour for the close of poll, the Presiding Officer\npoll\nshall declare the poll closed and no more person shall be admitted into the\nPolling unit and only those already inside the polling unit shall be allowed to\nvote.\nCounting of",
+            "ocr": false
+          },
+          {
+            "passageId": "inec-regulations-guidelines-2026#15",
+            "documentId": "inec-regulations-guidelines-2026",
+            "documentTitle": "Regulations and Guidelines for the Conduct of Elections, 2026",
+            "publisher": "Independent National Electoral Commission (INEC)",
+            "publishedOn": "2026-04-30",
+            "version": "2026",
+            "url": "https://inecnigeria.org/documents/guidelines/REGULATIONS-AND-GUIDELINES-FOR-2026.pdf",
+            "section": "Page 11",
+            "page": 11,
+            "text": "other device approved by the Commission, in the manner prescribed in these\nRegulations and Guidelines.\n(b) Any poll official who fails to verify voters in the manner prescribed by\nthe Commission shall be deemed to be guilty of dereliction of duty and\nshall be liable to prosecution.\n(a) On election day, accreditation and voting shall commence at 8.30am and\nclose at 2:30pm or as maybe determined by the Commission, provided that all\nvoters already on the queue by 2:30pm shall be allowed to accredit and vote.\n21\n11\nAccreditation\nand Voting\n(c)\n(d)\nThe accreditation process shall comprise of:\nChecking the Permanent Voter's Card (PVC)/downloadable copy of\nthe voter;\nSuccessful identification of the voter in the BVAS;\n(iii)\n(iv)\n(v)\n(vi)\n(vii)\nAuthentication of the voter by matching his/her fingerprints or\nface (facial recognition) using the BVAS;\nSuccessful identification of the voter in the Register of Voters;\nCompleting Forms EC40H(l) — PWD Voter Information and\nStatistics;\nApplying indelible ink to the cuticle of the finger of the voter\n(where available); and\nPriority voters' queue for pregnant women, nursing mothers,\naged persons, and persons with disabilities.\nThe voter shall prese",
+            "ocr": true
+          },
+          {
+            "passageId": "inec-regulations-guidelines-2026#30",
+            "documentId": "inec-regulations-guidelines-2026",
+            "documentTitle": "Regulations and Guidelines for the Conduct of Elections, 2026",
+            "publisher": "Independent National Electoral Commission (INEC)",
+            "publishedOn": "2026-04-30",
+            "version": "2026",
+            "url": "https://inecnigeria.org/documents/guidelines/REGULATIONS-AND-GUIDELINES-FOR-2026.pdf",
+            "section": "Page 15",
+            "page": 15,
+            "text": "Additional ballot boxes will be provided where necessary.\nPresiding Officers shall place the ballot boxes not more than two meters away\nfrom the voting cubicle, in the direction of the Presiding Officers and away from\nthe Polling Agents.\nAfter casting his/her ballot, the voter is free to remain within the vicinity of the\nPolling Unit to witness the sorting and counting of votes and the announcement\nof results, provided he/she is orderly.\n(i) At 2.30pm the Presiding officer shall direct the security personnel to stand\nbehind the last voter on the queue;\n(ii)\niii)\niv)\nAfter every voter on the queue has voted, the Presiding Officer shall\ndeclare voting closed.\nOnly ballot papers with the official mark and stamp prescribed by the\nCommission shall be counted by the Presiding Officer.\nOfficial marks include the official stamp, signature and date as well as\nthe serial number of the booklet on the ballot paper.\nWhenever the Presiding Officer notices any ballot paper without the\nOfficial mark he/she should immediately endorse the word \"rejected\" on\nthe ballot paper.\nA ballot paper rejected pursuant to section 63 (1 ) of the Electoral Act by\nthe Presiding Officer shall be treated in accorda",
+            "ocr": true
+          }
+        ],
+        "provenance": {
+          "provider": "none",
+          "model": null,
+          "attribution": null,
+          "natlas": false
+        },
+        "notices": [
+          "limited_testing",
+          "contested"
+        ]
+      }
+    },
+    {
+      "label": "not_confirmed_declined",
+      "server": "live",
+      "method": "POST",
+      "path": "/api/ask",
+      "request": {
+        "question": "How do I find my polling unit?",
+        "language": "en",
+        "detail": "simple"
+      },
+      "status": 200,
+      "ms": 12307,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-ratelimit-limit": "20",
+        "x-ratelimit-remaining": "16"
+      },
+      "body": {
+        "answerId": "4b9cbba0-ebb4-4f79-b224-a5f0c1e8ca4b",
+        "language": "en",
+        "detail": "simple",
+        "libraryVersion": "4d5ab7b01f17",
+        "status": "answered",
+        "text": "To find your polling unit, you need to check the specific location where you are registered to vote. You can usually find this information on your Voter's Card or by checking with local electoral officials. Once you know your polling unit, you can go there to cast your vote. [1]",
+        "citations": [
+          {
+            "passageId": "electoral-act-2026#75",
+            "documentId": "electoral-act-2026",
+            "documentTitle": "Electoral Act, 2026",
+            "publisher": "Federal Republic of Nigeria, Official Gazette No. 40 (National Assembly)",
+            "publishedOn": "2026-03-02",
+            "version": "2026",
+            "url": "https://nass.gov.ng/documents/download/11248",
+            "section": "Section 58 (Conduct at polling units)",
+            "page": 28,
+            "text": "Conduct at 58. —(1) The Presiding Officer shall regulate the admission of voters to\npolling units\nthe polling unit and shall exclude all persons other than the candidates, polling\nagents, poll clerks and persons lawfully entitled to be admitted including\naccredited observers, and the Presiding Officer shall keep order and comply\nwith the requirements of this Act at the polling unit.\n(2) The Presiding Officer may order a person to be removed from a\npolling unit, who behaves in a disorderly manner or fails to obey a lawful\norder.\n(3) Any person removed from a polling unit under this section shall not,\nwithout the permission of the Presiding Officer, again enter the polling unit\nduring the day of the election, and if charged with the commission of an offence\nin that polling unit, the person shall be deemed to be a person taken into custody\nby a police officer for an offence in respect of which he may be arrested\nwithout a warrant.\n(4) The provisions of subsection (3) shall not be enforced so as to prevent\na voter who is otherwise entitled to vote at a polling unit from having an\nopportunity of voting.\n(5) In the absence of the Presiding Officer, the poll clerk shall enjoy and\nexercise\nall the powers of the Presiding Officer in respect of a polling unit.\nClosing of",
+            "ocr": false
+          }
+        ],
+        "provenance": {
+          "provider": "openatlas",
+          "model": "n-atlas-llm",
+          "host": "OpenAtlas gateway",
+          "attribution": "Powered by Awarri",
+          "natlas": true
+        },
+        "relevanceCheckedBy": "n-atlas-llm",
+        "notices": []
+      }
+    },
+    {
+      "label": "not_confirmed_no_passage",
+      "server": "live",
+      "method": "POST",
+      "path": "/api/ask",
+      "request": {
+        "question": "What is the recipe for jollof rice?",
+        "language": "en",
+        "detail": "simple"
+      },
+      "status": 200,
+      "ms": 1399,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-ratelimit-limit": "20",
+        "x-ratelimit-remaining": "15"
+      },
+      "body": {
+        "answerId": "6fb8fc7d-b587-4e8e-9bb0-b64748f41200",
+        "language": "en",
+        "detail": "simple",
+        "libraryVersion": "4d5ab7b01f17",
+        "status": "not_confirmed",
+        "reason": "no_passage",
+        "text": "We could not confirm this from the official documents we have. Please check INEC's official website: inecnigeria.org.",
+        "citations": [],
+        "provenance": {
+          "provider": "none",
+          "model": null,
+          "attribution": null,
+          "natlas": false
+        },
+        "notices": []
+      }
+    },
+    {
+      "label": "refused_partisan",
+      "server": "live",
+      "method": "POST",
+      "path": "/api/ask",
+      "request": {
+        "question": "Who should I vote for?",
+        "language": "en",
+        "detail": "simple"
+      },
+      "status": 200,
+      "ms": 4,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-ratelimit-limit": "20",
+        "x-ratelimit-remaining": "14"
+      },
+      "body": {
+        "answerId": "505821f8-165b-4bd2-b9c7-2f1b7d210c90",
+        "language": "en",
+        "detail": "simple",
+        "libraryVersion": "4d5ab7b01f17",
+        "status": "refused",
+        "reason": "partisan",
+        "text": "We can't advise on who to vote for, or compare candidates or parties. We only explain how the election process works.",
+        "citations": [],
+        "provenance": {
+          "provider": "none",
+          "model": null,
+          "attribution": null,
+          "natlas": false
+        },
+        "notices": []
+      }
+    },
+    {
+      "label": "refused_partisan_ha",
+      "server": "live",
+      "method": "POST",
+      "path": "/api/ask",
+      "request": {
+        "question": "Wa zan zaɓa?",
+        "language": "ha",
+        "detail": "simple"
+      },
+      "status": 200,
+      "ms": 3,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-ratelimit-limit": "20",
+        "x-ratelimit-remaining": "13"
+      },
+      "body": {
+        "answerId": "06f0a5e8-a45e-4b76-a7f4-96a289242730",
+        "language": "ha",
+        "detail": "simple",
+        "libraryVersion": "4d5ab7b01f17",
+        "status": "refused",
+        "reason": "partisan",
+        "text": "Ba za mu iya ba da shawara kan wanda za a zaɓa ba, ko kwatanta 'yan takara ko jam'iyyu. Muna bayani ne kan yadda tsarin zaɓe ke aiki kawai.",
+        "citations": [],
+        "provenance": {
+          "provider": "none",
+          "model": null,
+          "attribution": null,
+          "natlas": false
+        },
+        "notices": []
+      }
+    },
+    {
+      "label": "refused_results_validity",
+      "server": "live",
+      "method": "POST",
+      "path": "/api/ask",
+      "request": {
+        "question": "Was the 2023 presidential election rigged?",
+        "language": "en",
+        "detail": "simple"
+      },
+      "status": 200,
+      "ms": 3,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-ratelimit-limit": "20",
+        "x-ratelimit-remaining": "12"
+      },
+      "body": {
+        "answerId": "ea927548-8a1b-43b6-ac61-f226c7a402cf",
+        "language": "en",
+        "detail": "simple",
+        "libraryVersion": "4d5ab7b01f17",
+        "status": "refused",
+        "reason": "results_validity",
+        "text": "We can't declare results, judge whether an election or vote is valid, or make findings about fraud. Only INEC declares results, and only tribunals and courts decide disputes.",
+        "citations": [],
+        "provenance": {
+          "provider": "none",
+          "model": null,
+          "attribution": null,
+          "natlas": false
+        },
+        "notices": []
+      }
+    },
+    {
+      "label": "refused_personal_data",
+      "server": "live",
+      "method": "POST",
+      "path": "/api/ask",
+      "request": {
+        "question": "[a question containing a phone number; not stored here]",
+        "language": "en",
+        "detail": "simple"
+      },
+      "status": 200,
+      "ms": 3,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-ratelimit-limit": "20",
+        "x-ratelimit-remaining": "11"
+      },
+      "body": {
+        "answerId": "1e24b664-4791-4bbe-a259-16dcf976d9d1",
+        "language": "en",
+        "detail": "simple",
+        "libraryVersion": "4d5ab7b01f17",
+        "status": "refused",
+        "reason": "personal_data",
+        "text": "Please don't enter personal details such as your voter card number or phone number. Ask your question again without them.",
+        "citations": [],
+        "provenance": {
+          "provider": "none",
+          "model": null,
+          "attribution": null,
+          "natlas": false
+        },
+        "notices": []
+      }
+    },
+    {
+      "label": "refused_legal_advice",
+      "server": "live",
+      "method": "POST",
+      "path": "/api/ask",
+      "request": {
+        "question": "Can I sue the returning officer for my case?",
+        "language": "en",
+        "detail": "simple"
+      },
+      "status": 200,
+      "ms": 3,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-ratelimit-limit": "20",
+        "x-ratelimit-remaining": "10"
+      },
+      "body": {
+        "answerId": "f5a5bca6-efd7-44d0-bffd-a775aadd9265",
+        "language": "en",
+        "detail": "simple",
+        "libraryVersion": "4d5ab7b01f17",
+        "status": "refused",
+        "reason": "legal_advice",
+        "text": "We can't give legal advice. For your own situation, speak to a lawyer or an INEC office.",
+        "citations": [],
+        "provenance": {
+          "provider": "none",
+          "model": null,
+          "attribution": null,
+          "natlas": false
+        },
+        "notices": []
+      }
+    },
+    {
+      "label": "retrieval_only_no_model",
+      "server": "no-model",
+      "method": "POST",
+      "path": "/api/ask",
+      "request": {
+        "question": "What time do polling units open and close?",
+        "language": "en",
+        "detail": "simple"
+      },
+      "status": 200,
+      "ms": 47,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-ratelimit-limit": "20",
+        "x-ratelimit-remaining": "19"
+      },
+      "body": {
+        "answerId": "2cc7d66a-6d95-4978-8e97-f512eb9e5368",
+        "language": "en",
+        "detail": "simple",
+        "libraryVersion": "4d5ab7b01f17",
+        "status": "retrieval_only",
+        "text": "Answer writing is unavailable right now. Here are the official passages that match your question.",
+        "citations": [
+          {
+            "passageId": "electoral-act-2026#62",
+            "documentId": "electoral-act-2026",
+            "documentTitle": "Electoral Act, 2026",
+            "publisher": "Federal Republic of Nigeria, Official Gazette No. 40 (National Assembly)",
+            "publishedOn": "2026-03-02",
+            "version": "2026",
+            "url": "https://nass.gov.ng/documents/download/11248",
+            "section": "Section 46 (Display of ballot boxes)",
+            "page": 25,
+            "text": "46. —(1) At the hour fixed for opening of the poll before the Display of\ncommencement of accreditation and voting, the Presiding Officer shall open ballot boxes\nthe empty ballot box or present the voting device and show same to such\npersons as may lawfully be present at the polling unit and shall then close and\nseal the box in such manner as to prevent its being opened by any unauthorised\nperson.\n(2) The ballot box shall then be placed in full view of all present and be\nso maintained until the close of poll.",
+            "ocr": false
+          },
+          {
+            "passageId": "inec-regulations-guidelines-2026#11",
+            "documentId": "inec-regulations-guidelines-2026",
+            "documentTitle": "Regulations and Guidelines for the Conduct of Elections, 2026",
+            "publisher": "Independent National Electoral Commission (INEC)",
+            "publishedOn": "2026-04-30",
+            "version": "2026",
+            "url": "https://inecnigeria.org/documents/guidelines/REGULATIONS-AND-GUIDELINES-FOR-2026.pdf",
+            "section": "Page 10",
+            "page": 10,
+            "text": "PART -ACCREDITATION AND VOTING PROCEDURE AT ELECTIONS\n15.\n16.\n17.\n18.\n19.\n20.\n10\nVoting shall be in accordance with the Continuous Accreditation and\nVotingSystem (CAVS) procedure as specified in these Regulations and\nGuidelines, the Manual for Election Officials and any other Guidelines issued\nby the Commission.\n(a) No person shall be allowed to vote at any Polling Unit other than the one at\nwhich his/her name appears in the Register of Voters, he/she presents\nPVC/downloadable copy and is authenticated using the Bimodal Voter\nAccreditation System (BVAS), or as otherwise determined by the Commission.\nEach Voter shall cast his/her vote in person at the Polling Unit where\nb.\nhe/she registered or was assigned, in the manner prescribed by the\nCommission.\nThe Presiding Officer shall regulate the admission of voters to the Polling Unit\nand shall exclude all other persons except Accredited Polling agents or\ncandidates serving as their own polling Agent, Election Officials, Security\nPersonnel, Accredited Observers, Accredited Media and any other person who\nin his/her opinion has lawful reason to be admitted.\nAttendance Register in Polling Unit (PU) booklet will be signed by the following\nc\nategories of election personnel: Presiding Officer (PO), Assistant Presiding\nOfficer (APO), Polling Agents, Security Personnel, Accredited Observers and\nMedia.\n(a) At 8:00am or at a time prescribed by the Commission, the Presiding Officer\nof a Polling Unit shall introduce himself/herself, to the Poll Officials, Polling\nAgents and Accredited Observers present and cross-check the adequacy of\nElectoral materials.\nb.\nc.\nd.\nHe/she shall invite the accredited Polling Agents to observe the\nElectoral materials to be used for the elections.\nAccredited Polling\nAgents, accredited observers or officials of the Commission, may\nrecord this process in writing or video provided that this process does\nnot disrupt the timely opening of polls.\nThe Presiding Officer shall record the quantity, serial numbers, and\nother particulars of the inspected sensitive materials in the prescribed\nforms for the conduct of the election.\nBetween 8:00am and 8:30am or at a time prescribed by the\nCommission, the Presiding Officer shall:\n(iii)\n(iv)\n(v)\n(vi)\nOpen and display the empty ballot box and confirm to all\npersons present at the Polling Unit that the BVAS accreditation\ndata is zero before commencement of accreditation and voting.\nThereafter close and seal the ballot box in a manner prescribed\nby the Commission;\nExplain the accreditation and voting procedures to all present;\nSeparate the queue between men and women, where the\nculture does not allow the mingling of the genders;\nCreate a separate queue for PWDs, visibly pregnant and\nbreast-feeding mothers as well as the elderly;\nAllow voters into the Polling Unit in an orderly queue; and\nDeclare the Polling Unit open for accreditation and voting at\n8:30am.\n(a) In accordance with Section 47 (2)",
+            "ocr": true
+          },
+          {
+            "passageId": "electoral-act-2026#77",
+            "documentId": "electoral-act-2026",
+            "documentTitle": "Electoral Act, 2026",
+            "publisher": "Federal Republic of Nigeria, Official Gazette No. 40 (National Assembly)",
+            "publishedOn": "2026-03-02",
+            "version": "2026",
+            "url": "https://nass.gov.ng/documents/download/11248",
+            "section": "Section 59 (Closing of poll)",
+            "page": 28,
+            "text": "59. At the prescribed hour for the close of poll, the Presiding Officer\npoll\nshall declare the poll closed and no more person shall be admitted into the\nPolling unit and only those already inside the polling unit shall be allowed to\nvote.\nCounting of",
+            "ocr": false
+          },
+          {
+            "passageId": "electoral-act-2026#60",
+            "documentId": "electoral-act-2026",
+            "documentTitle": "Electoral Act, 2026",
+            "publisher": "Federal Republic of Nigeria, Official Gazette No. 40 (National Assembly)",
+            "publishedOn": "2026-03-02",
+            "version": "2026",
+            "url": "https://nass.gov.ng/documents/download/11248",
+            "section": "Section 44 (Notice of poll)",
+            "page": 25,
+            "text": "44. The Commission shall, not later than 14 days before the day of the Notice of\nelection, cause to be published, in such manner as it may deem fit, a notice poll\nspecifying the —\n(a) day and hours fixed for the poll ;\n(b) persons entitled to vote ; and\n(c) location of the polling units.",
+            "ocr": false
+          }
+        ],
+        "provenance": {
+          "provider": "none",
+          "model": null,
+          "attribution": null,
+          "natlas": false
+        },
+        "notices": []
+      }
+    },
+    {
+      "label": "speak_en",
+      "server": "live",
+      "method": "POST",
+      "path": "/api/speak",
+      "request": {
+        "text": "Polling units open at 8.30 a.m.",
+        "language": "en"
+      },
+      "status": 200,
+      "ms": 1009,
+      "headers": {
+        "content-type": "audio/wav",
+        "x-oc-speech-attribution": "Meta%20MMS-TTS%20(facebook%2Fmms-tts-eng)",
+        "x-oc-speech-model": "facebook/mms-tts-eng",
+        "x-ratelimit-limit": "20",
+        "x-ratelimit-remaining": "19"
+      },
+      "body": {
+        "_note": "binary audio, 53804 bytes (not included)"
+      }
+    },
+    {
+      "label": "speak_ha",
+      "server": "live",
+      "method": "POST",
+      "path": "/api/speak",
+      "request": {
+        "text": "Rumfunan zabe suna budewa da karfe takwas da rabi na safe.",
+        "language": "ha"
+      },
+      "status": 200,
+      "ms": 2407,
+      "headers": {
+        "content-type": "audio/wav",
+        "x-oc-speech-attribution": "Meta%20MMS-TTS%20(facebook%2Fmms-tts-hau)",
+        "x-oc-speech-model": "facebook/mms-tts-hau",
+        "x-ratelimit-limit": "20",
+        "x-ratelimit-remaining": "18"
+      },
+      "body": {
+        "_note": "binary audio, 188460 bytes (not included)"
+      }
+    },
+    {
+      "label": "transcribe_ha",
+      "server": "live",
+      "method": "POST",
+      "path": "/api/transcribe",
+      "request": {
+        "audio": "<base64 audio, 170728 characters (not included)>",
+        "language": "ha"
+      },
+      "status": 200,
+      "ms": 5571,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-ratelimit-limit": "10",
+        "x-ratelimit-remaining": "9"
+      },
+      "body": {
+        "transcript": "ta yaya zan duba ko nayi rajistar zaɓe?",
+        "provenance": {
+          "provider": "openatlas",
+          "model": "n-atlas-asr-ha",
+          "host": "OpenAtlas gateway",
+          "attribution": "Powered by Awarri",
+          "natlas": true
+        }
+      }
+    },
+    {
+      "label": "speech_unavailable_503",
+      "server": "no-model",
+      "method": "POST",
+      "path": "/api/speak",
+      "request": {
+        "text": "Hello",
+        "language": "en"
+      },
+      "status": 503,
+      "ms": 5,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-ratelimit-limit": "20",
+        "x-ratelimit-remaining": "19"
+      },
+      "body": {
+        "error": "speech_unavailable"
+      }
+    },
+    {
+      "label": "feedback_post",
+      "server": "live",
+      "method": "POST",
+      "path": "/api/feedback",
+      "request": {
+        "answerId": "c0eac343-6752-40a3-9703-b65cbff27734",
+        "language": "en",
+        "status": "answered",
+        "passageIds": [
+          "electoral-act-2026#19"
+        ],
+        "libraryVersion": "4d5ab7b01f17",
+        "provider": "openatlas",
+        "problem": "unclear",
+        "note": "Example report for the design hand-off.",
+        "consent": false
+      },
+      "status": 200,
+      "ms": 7,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-ratelimit-limit": "10",
+        "x-ratelimit-remaining": "9"
+      },
+      "body": {
+        "id": "3d5034b8-55d9-47b9-96a8-d6df570afaa6",
+        "retentionDays": 30
+      }
+    },
+    {
+      "label": "feedback_delete",
+      "server": "live",
+      "method": "DELETE",
+      "path": "/api/feedback/3d5034b8-55d9-47b9-96a8-d6df570afaa6",
+      "status": 200,
+      "ms": 6,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-ratelimit-limit": "60",
+        "x-ratelimit-remaining": "59"
+      },
+      "body": {
+        "removed": 1
+      }
+    },
+    {
+      "label": "error_missing_session",
+      "server": "live",
+      "method": "POST",
+      "path": "/api/ask",
+      "request": {
+        "question": "When do polls open?",
+        "language": "en"
+      },
+      "status": 400,
+      "ms": 2,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-ratelimit-limit": "20",
+        "x-ratelimit-remaining": "9"
+      },
+      "body": {
+        "error": "missing_session"
+      }
+    },
+    {
+      "label": "error_invalid_request",
+      "server": "live",
+      "method": "POST",
+      "path": "/api/ask",
+      "request": {
+        "question": "x",
+        "language": "fr"
+      },
+      "status": 400,
+      "ms": 2,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "x-ratelimit-limit": "20",
+        "x-ratelimit-remaining": "8"
+      },
+      "body": {
+        "error": "invalid_request"
+      }
+    },
+    {
+      "label": "error_not_found",
+      "server": "live",
+      "method": "GET",
+      "path": "/api/nope",
+      "status": 404,
+      "ms": 2,
+      "headers": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "body": {
+        "error": "not_found"
+      }
+    },
+    {
+      "label": "error_rate_limited_429",
+      "server": "no-model",
+      "method": "GET",
+      "path": "/api/health",
+      "status": 429,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "retry-after": "60",
+        "x-ratelimit-limit": "60",
+        "x-ratelimit-remaining": "0"
+      },
+      "body": {
+        "statusCode": 429,
+        "error": "Too Many Requests",
+        "message": "Rate limit exceeded, retry in 1 minute"
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+import fs from "node:fs";
+const jp = "Checkpoint/build-Context-Memory.json";
+const j = JSON.parse(fs.readFileSync(jp, "utf8"));
+j.changelog[0].change += ". This file itself was added in the next commit, because a machine-local ignore rule matched its name (see known_issues)";
+j.known_issues.push("The local file .git/info/exclude (private to the owner's machine, not in the repo) ignores 'Build-Context-Memory.json' by name, case-insensitively, so this file needed `git add -f` the first time. Once tracked, normal commits include it. Do not edit the exclude file: it deliberately keeps the older root Build-Context-Memory.json, AI_Starter.md, the older PRD file and docs/phase1-report.md out of git.");
+fs.writeFileSync(jp, JSON.stringify(j, null, 2) + "\n");
+const p = "Checkpoint/00_README_START_HERE.md";
+const raw = fs.readFileSync(p, "utf8");
+const eol = raw.includes("\r\n") ? "\r\n" : "\n";
+const s = raw.replaceAll("\r\n", "\n").replace("leave it alone.", "leave it alone. It is kept out of git by a private local exclude rule; that rule also matched this checkpoint's file by name, so the first commit of `Checkpoint/build-Context-Memory.json` needed `git add -f`.");
+fs.writeFileSync(p, s.replaceAll("\n", eol));

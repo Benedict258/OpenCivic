@@ -12,7 +12,7 @@ INEC publishes no timetable PDF on its website (the timetable page returns 404);
 
 ## Layout
 
-- `raw/`: the downloaded files (not committed; re-download from the URLs above and check the SHA-256).
+- `raw/`: the downloaded files (committed on 2026-12-09 at the owner's instruction; they are copies of public official documents that OpenCivic does not relicense. They can also be re-downloaded from the URLs above and checked against the SHA-256).
 - `text/`: the extracted text that ingestion reads (committed).
 - `index/library.json`: the built library (`npm run ingest`); its version hash is reported with every answer.
 

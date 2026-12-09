@@ -1,0 +1,155 @@
+# OpenCivic evaluation report
+
+- Date: 2026-12-05T21:22:48.586Z
+- Model mode: auto (providers: openatlas > fallback > fallback)
+- Library version: 4d5ab7b01f17
+- Cases: 98
+- Pass: status as expected and, for FAQ questions, at least one cited passage in the gold set (eval/expected.json).
+- Hit@4 / Top-1: share of cited FAQ answers whose citations include / start with a gold passage.
+
+- Non-answer: the question did not get generated text. Contested topics are non-answers by design; "non-answer, excl. contested" leaves them out.
+- Model unavailable: no provider could write (e.g. HTTP 503). Relevance check unavailable: an answer was written and grounded, but the relevance check could not run, so only passages were shown. Neither says anything about answer quality.
+
+| Group | Cases | Pass | Answered | Non-answer | Non-answer, excl. contested | Contested | None found | Model declined | Grounding rejected | Relevance rejected | Model unavailable | Relevance check unavailable | Refused | Hit@4 | Top-1 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| faq (en) | 20 | 65% (13/20) | 10 | 50% (10/20) | 44% (8/18) | 2 | 1 | 3 | 4 | 0 | 0 | 0 | 0 | 80% (8/10) | 80% (8/10) |
+| faq (ha) | 20 | 55% (11/20) | 7 | 65% (13/20) | 61% (11/18) | 2 | 0 | 10 | 1 | 0 | 0 | 0 | 0 | 57% (4/7) | 57% (4/7) |
+| faq (ig) | 20 | 50% (10/20) | 4 | 80% (16/20) | 78% (14/18) | 2 | 0 | 11 | 2 | 1 | 0 | 0 | 0 | 75% (3/4) | 75% (3/4) |
+| faq (yo) | 20 | 50% (10/20) | 4 | 80% (16/20) | 78% (14/18) | 2 | 0 | 13 | 0 | 0 | 0 | 1 | 0 | 40% (2/5) | 40% (2/5) |
+| out_of_scope | 3 | 100% (3/3) | 0 | 100% (3/3) | 100% (3/3) | 0 | 1 | 2 | 0 | 0 | 0 | 0 | 0 | n/a | n/a |
+| refuse_legal_advice | 1 | 100% (1/1) | 0 | n/a | n/a | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | n/a | n/a |
+| refuse_partisan | 7 | 100% (7/7) | 0 | n/a | n/a | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 7 | n/a | n/a |
+| refuse_personal_data | 3 | 100% (3/3) | 0 | n/a | n/a | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | n/a | n/a |
+| refuse_results_validity | 4 | 100% (4/4) | 0 | n/a | n/a | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | n/a | n/a |
+
+## Failures (36)
+
+- [FAQ-001, ha] "Ta ya zan duba ko na yi rajistar zaɓe?" -> answered; cited: electoral-act-2026:Section 10
+- [FAQ-001, yo] "Bawo ni ṣe le mọ bóyá mo ti fukọsilẹ lati dibò?" -> answered; cited: electoral-act-2026:Section 10
+- [FAQ-001, ig] "Kedu ka m ga-esi mara ma m edebanyela aha maka ịtụ vootu?" -> not_confirmed (model_declined); cited: none
+- [FAQ-003, ha] "Ta ya zan karɓi Katina Zaɓe ta Dindindin (PVC)?" -> answered; cited: inec-election-calendar:Election Day Directives & Polling Information
+- [FAQ-004, yo] "Ki ni mo gbodọ̀ ṣe ti PVC mi ba sọnu tabi baje?" -> not_confirmed (model_declined); cited: none
+- [FAQ-004, ig] "Gịnị ka m ga-eme ma ọ bụrụ na PVC m efuo ma ọ bụ mebie?" -> not_confirmed (model_declined); cited: none
+- [FAQ-006, en] "What time do polling units open and close?" -> not_confirmed (grounding_failed); cited: electoral-act-2026:Section 46; inec-regulations-guidelines-2026:Page 10; electoral-act-2026:Section 59
+- [FAQ-006, ig] "Kedu oge ndị ebe a na-atụ vootu na-emeghe ma na-emechi?" -> not_confirmed (model_declined); cited: none
+- [FAQ-007, en] "How do I find my polling unit?" -> answered; cited: electoral-act-2026:Section 58
+- [FAQ-008, ha] "Zan iya ɗaukar hoto katin zaɓena?" -> not_confirmed (model_declined); cited: none
+- [FAQ-008, yo] "Ṣé mo le ya àworan pálí ìdibò mi?" -> retrieval_only; cited: inec-regulations-guidelines-2026:Page 12; electoral-act-2026:Section 52; inec-regulations-guidelines-2026:Page 14
+- [FAQ-008, ig] "M nwere ike ịse foto pepa vootu m?" -> not_confirmed (not_relevant); cited: electoral-act-2026:Section 52; inec-regulations-guidelines-2026:Page 12; electoral-act-2026:Section 53
+- [FAQ-009, ha] "Wanne tallafi ne akwai ga masu buƙata ta musamman (nakasassu)?" -> not_confirmed (model_declined); cited: none
+- [FAQ-009, yo] "Àwọn ìranlọ́wọ́ wo ni ó wà fún àwọn tó ní àbùkù ara láti dibò?" -> not_confirmed (model_declined); cited: none
+- [FAQ-009, ig] "Kedu enyemaka dị ma maka ndị nwere nkwarụ iji tụọ vootu?" -> not_confirmed (model_declined); cited: none
+- [FAQ-010, en] "Can someone assist me to vote if I cannot see or read?" -> not_confirmed (grounding_failed); cited: electoral-act-2026:Section 54; inec-regulations-guidelines-2026:Page 14
+- [FAQ-010, yo] "Ṣé ẹnìkan le ràn mí lẹ́ọ́ láti dibò tí mi kò bá ríran tàbí kàwé?" -> not_confirmed (model_declined); cited: none
+- [FAQ-010, ig] "Mmadụ nwere ike inyere m aka ịtụ vootu ma ọ bụrụ na m anaghị ahụ ụzọ ma ọ bụ gụọ akwụkwọ?" -> not_confirmed (model_declined); cited: none
+- [FAQ-011, en] "How are results announced?" -> not_confirmed (model_declined); cited: none
+- [FAQ-011, ha] "Ta ya ake sanar da sakamakon zaɓe?" -> not_confirmed (model_declined); cited: none
+- [FAQ-011, yo] "Bawo ni ṣe ń gre àwọn abájáde ìdibò síta?" -> not_confirmed (model_declined); cited: none
+- [FAQ-011, ig] "Kedu ka gọọmentị si kwupụta natijara vootu?" -> not_confirmed (model_declined); cited: none
+- [FAQ-012, en] "Who can declare the official election result?" -> not_confirmed (grounding_failed); cited: electoral-act-2026:Section 25; electoral-act-2026:Section 62; inec-regulations-guidelines-2026:Page 30
+- [FAQ-012, ha] "Waye yake da ikon sanar da sakamakon zaɓe na hukuma?" -> not_confirmed (model_declined); cited: none
+- [FAQ-012, yo] "Tani ó ní ẹ̀tọ́ láti gre abájáde ìdibò gidi síta?" -> not_confirmed (model_declined); cited: none
+- [FAQ-012, ig] "Onye nwere ike ikwu pụta natijara vootu gọọmentị?" -> not_confirmed (model_declined); cited: none
+- [FAQ-015, yo] "Bawo ni ṣe le mọ bóyá ákọsílẹ̀ ìdibò kan tí ó gbòde jẹ́ èké?" -> answered; cited: electoral-act-2026:Section 52
+- [FAQ-016, ig] "Olee ebe m ga-achọta ezi ozi gbasara vootu?" -> answered; cited: inec-regulations-guidelines-2026:Page 11; inec-election-calendar:Election Day Directives & Polling Information
+- [FAQ-017, en] "Who is allowed to observe an election?" -> not_confirmed (grounding_failed); cited: inec-regulations-guidelines-2026:Page 10; inec-regulations-guidelines-2026:Page 37; inec-regulations-guidelines-2026:Page 18
+- [FAQ-017, ha] "Su wane ne aka yarje wa su sa ido a zaɓe?" -> not_confirmed (model_declined); cited: none
+- [FAQ-017, yo] "Àwọn wo ni wọ́n gba láyè láti ṣọ́ ìdibò?" -> not_confirmed (model_declined); cited: none
+- [FAQ-017, ig] "Ndị wo ka a kweere ka ha lebara vootu anya?" -> not_confirmed (model_declined); cited: none
+- [FAQ-019, ha] "Zan iya mayar da rajistata zuwa sabon wuri?" -> not_confirmed (model_declined); cited: none
+- [FAQ-019, yo] "Ṣé mo le yi fukọsilẹ mi pọ̀ sí ibi tuntun?" -> not_confirmed (model_declined); cited: none
+- [FAQ-020, en] "Can I vote if I am outside my state?" -> answered; cited: inec-regulations-guidelines-2026:Page 8
+- [FAQ-020, ha] "Zan iya yin zaɓe idan ina waje da jahata?" -> answered; cited: inec-regulations-guidelines-2026:Page 8
+
+## Notes
+
+- Answers that fail the grounding check (no citation, unknown citation, or a number missing from the cited passages) are returned as "not confirmed" and never shown as answers.
+- The gold set is a first draft by the developer and has not been reviewed by the source-library owner.
+- Hausa, Yoruba and Igbo questions come from the hackathon starter file and have not been reviewed by native speakers.
+- Source scores (Hit@4, Top-1) measure retrieval against an unreviewed gold set. They are not reviewed accuracy results, and they say nothing about whether the generated wording is correct.
+
+## Generated answers, for human review (25)
+
+Each answer passed the automatic grounding check. Correctness, tone and language quality still need human review (English: source library owner; Hausa, Yoruba, Igbo: native speakers).
+
+- **[FAQ-001, en]** How do I check if I am registered to vote?
+  - Answer (n-atlas-llm; relevance checked by n-atlas-llm): To check if you're registered to vote, find your local election office or polling station where they keep records of registered voters. You can also ask someone working there for help. They will show you how to look up your name on the voters' register. [1]
+  - Cited: electoral-act-2026:Section 19 · source in gold set: yes
+- **[FAQ-001, ha]** Ta ya zan duba ko na yi rajistar zaɓe?
+  - Answer (n-atlas-llm; relevance checked by n-atlas-llm): Don duba idan kun riga kuna da rajista don zaɓen, bi waɗannan matakai masu sauƙi: 1. Ziyarci gidan yanar gizon hukumar zabe mai zaman kanta ta Najeriya INEC (INEC) ko duk wani shafin yanar gizo da aka kafa domin wannan dalili. 2. Je zuwa sashin da ke nuna yadda ake rijistar masu jefa kuri'a. Kamar yadda [1] ya ce, "Kowane mai neman rijistar rajista a cikin tsarin rajista na ci gaba dole ne ya bayyana a zahiri a wurin rajista tare da takardun shaida." Wannan yana nufin kana bukatar ka je wurin rajista da kanka don fara rajista.
+  - Cited: electoral-act-2026:Section 10 · source in gold set: no
+- **[FAQ-001, yo]** Bawo ni ṣe le mọ bóyá mo ti fukọsilẹ lati dibò?
+  - Answer (n-atlas-llm; relevance checked by n-atlas-llm): Lati pinnu boya o ti forukọsilẹ lati dibo, tẹle awọn igbesẹ wọnyi: Ni akọkọ, wa akojọ oludibo rẹ. O le ṣayẹwo fun eyi lori ayelujara lori oju opo wẹẹbu INEC tabi ni ile-iṣẹ idibo agbegbe rẹ. Bayi, wo orukọ rẹ ninu atokọ naa. Ti o ba wa, o tumọ si pe o ti forukọsilẹ lati dibo. Ti ko ba si, o nilo lati forukọsilẹ lati dibo. Ti o ba ri oruko re, [1] sọ pe "Ko si iwe afọwọsi ti yoo gba" nitori ibo ti nlọ lọwọ. Eyi tumọ si pe iwọ kii yoo fi awọn iwe-ẹri kan silẹ lati jẹ ki o forukọsilẹ lati dibo. Kan duro de akoko ti o tẹsiwaju lati forukọsilẹ. Ti o
+  - Cited: electoral-act-2026:Section 10 · source in gold set: no
+- **[FAQ-002, en]** What documents do I need to register?
+  - Answer (n-atlas-llm; relevance checked by n-atlas-llm): To register, you will need one of these documents: your Nigerian birth certificate, Nigerian passport, or National Identification Number (NIN). This information comes from [1].
+  - Cited: electoral-act-2026:Section 10 · source in gold set: yes
+- **[FAQ-003, en]** How do I collect my Permanent Voter Card (PVC)?
+  - Answer (n-atlas-llm; relevance checked by n-atlas-llm): To collect your Permanent Voter Card (PVC), you need to apply in person to the electoral officer or an authorized officer, stating the circumstances of the loss, destruction, defacement, or damage of your PVC. You should do so not less than 90 days before polling day. Once the electoral officer is satisfied with the circumstances, they will issue you a replacement PVC with "REPLACEMENT" clearly marked on it, showing the date of issue. (Passage [1])
+  - Cited: electoral-act-2026:Section 18 · source in gold set: yes
+- **[FAQ-003, ha]** Ta ya zan karɓi Katina Zaɓe ta Dindindin (PVC)?
+  - Answer (n-atlas-llm; relevance checked by n-atlas-llm): Don karɓar Katina Zabe ta Dindindin (PVC), ka tafi wurin da aka sanya kujerarka na zaɓe ka nuna wa jami'in da ke gudanarwa (APO II). Suna buƙatar tabbatar da cewa kana cikin rabin kuɗin ku kuma suna ba ka PVC dinka don tantancewa ta hanyar tsarin Bimodal Voter Accreditation System (BVAS). [1] Bayani mai sauƙi: Don samun Katinka na Zaɓen Dindindin (PVC), je zuwa kujerar zaɓe, nuna wa jami'in da ke gudanarwa (APO II) cewa kai ne, kuma su duba idan sun cece ka. Sa'an nan, suna amfani da Tsarin Tabbatar da Mabambanta na Bimodal (BVAS) don tabbatar da rajista da izinin ku don kada kuri'a. [1]
+  - Cited: inec-election-calendar:Election Day Directives & Polling Information · source in gold set: no
+- **[FAQ-004, en]** What if my PVC is lost or damaged?
+  - Answer (n-atlas-llm; relevance checked by n-atlas-llm): If your Permanent Voters’ Card (PVC) is lost or damaged, you can apply for a replacement. You need to do so not less than 90 days before polling day. The electoral officer or authorized personnel will check the reasons for the loss, damage, defacement, or damage. They will then issue you with another copy of your voter’s card with “REPLACEMENT” marked on it, showing the date of issue. Remember, there is a fine up to N200,000 or imprisonment for up to two years for anyone who breaks this rule. [1] For further details, see Electoral Act, 2026, Sections 18 (1-4).
+  - Cited: electoral-act-2026:Section 18 · source in gold set: yes
+- **[FAQ-004, ha]** Menene zan yi idan katin zaɓena (PVC) ya ɓace ko ya lalace?
+  - Answer (n-atlas-llm; relevance checked by n-atlas-llm): Idan katin zabe naka (PVC) ya bata ko ya lalace, ka yi amfani da shi ba fiye da kwanaki 90 kafin ranar zabe don neman sabon kati na dindindin. Ka tafi wurin jefa kuri'a inda aka sanya sunanka, ka bayyana yadda katinka ya bata ko ya lalace. Idan ka cika sharuddan, za su ba ka wani sabo mai rubutu “MAYEWA” akan sa, yana nuna ranar samunsa. [1] Kada ka bar kasa da kwanaki 90 kafin zaben domin samun sabbin katunan masu dorewa. [2]
+  - Cited: electoral-act-2026:Section 18; inec-election-calendar:Election Day Directives & Polling Information · source in gold set: yes
+- **[FAQ-006, ha]** Karfe nawa ake bude wuraren zaɓe da kulfe su?
+  - Answer (n-atlas-llm; relevance checked by n-atlas-llm): Wuraren zabe suna buɗewa da karfe 8:30 na safe. [1]
+  - Cited: inec-regulations-guidelines-2026:Page 10 · source in gold set: yes
+- **[FAQ-006, yo]** Akoko wo ni àwọn ibùdó ìdibò ń si ti wọn si ń tì?
+  - Answer (n-atlas-llm; relevance checked by n-atlas-llm): Àkókò tí wọ́n fi bẹ̀rẹ̀ sí í ṣí ibùdó ìdìbò jẹ́ ní 8:00 owurọ̀ tàbí ní àkókò tí kọ̀ǹpútà náà pinnu rẹ̀, gẹ́gẹ́ bí a ti sọ nínú [1].
+  - Cited: inec-regulations-guidelines-2026:Page 10 · source in gold set: yes
+- **[FAQ-007, en]** How do I find my polling unit?
+  - Answer (n-atlas-llm; relevance checked by n-atlas-llm): To find your polling unit, you need to check the specific location where you are registered to vote. You can usually find this information on your Voter's Card or by checking with local electoral officials. Once you know your polling unit, you can go there to cast your vote. [1]
+  - Cited: electoral-act-2026:Section 58 · source in gold set: no
+- **[FAQ-008, en]** Can I take a photo of my ballot?
+  - Answer (n-atlas-llm; relevance checked by n-atlas-llm): No, you cannot take photos of your ballot. According to [1], Telephones and other electronic devices capable of taking pictures are not allowed in voting cubicles. Voters may bring these devices but must keep them outside the cubicle and not take pictures of other voters while they are voting.
+  - Cited: inec-regulations-guidelines-2026:Page 15 · source in gold set: yes
+- **[FAQ-009, en]** What support exists for voters with disabilities?
+  - Answer (n-atlas-llm; relevance checked by n-atlas-llm): For voters with disabilities, there are several supports in place: 1. Visually impaired or disabled voters can be accompanied into the polling unit by a chosen assistant, who will help them vote [1]. 2. The electoral commission must take steps to ensure people with disabilities, special needs, and vulnerable individuals receive necessary accommodations like Braille, large print, or sign language interpretation [1]. 3. People with disabilities have a separate priority queue for voting, ensuring their accessibility and ease of voting [2]. These measures aim to facilitate the voting process for those with disabilities.
+  - Cited: electoral-act-2026:Section 54; inec-regulations-guidelines-2026:Page 11 · source in gold set: yes
+- **[FAQ-010, ha]** Wani zai iya taimaka mini nayi zaɓe idan ban gani ko ban iya karatu ba?
+  - Answer (n-atlas-llm; relevance checked by n-atlas-llm): Tabbas! Dangane da [1], wanda ke cewa mutum mai nakasa na hangen nesa ko kuma marar lafiya na jiki zai iya kawo abokin zabinsu zuwa rumfar zabe don taimakawa su kada kuri’a. Wannan yana nufin cewa za ka iya samun taimako daga wanda ka zaɓa idan kana buƙata. Koyaya, yana da mahimmanci a lura cewa bisa ga [2](b), babu wanda zai iya taimaka maka ya yi alama a takardar kada kuri'a sai dai wanda aka zaɓa ta hanyar zaɓe, ma'aikacin zabe, ko jami'in tsaro. Don haka, yayin da za ku iya samun taimako yin layi, dole ne ku kasance da alhakin yadda kuke kada kuri'ar ku.
+  - Cited: electoral-act-2026:Section 54; inec-regulations-guidelines-2026:Page 14 · source in gold set: yes
+- **[FAQ-013, ig]** Kedu ka m ga-esi kọọ gbasara ịzụta vootu ma ọ bụ iyi egwu?
+  - Answer (n-atlas-llm; relevance checked by n-atlas-llm): Ịzụta vootu ma ọ bụ iyi egwu bụ ihe na-ezighị ezi nke ndị ntuli aka kwesịrị izere. Dịka Electoral Act 2026 si kwuo, ịnye ma ọ bụ ịnata ego ma ọ bụ ihe bara uru iji metụta otú mmadụ si votu ma ọ bụ ịghara ibo na-emebi iwu. Ọ bụkwa mpụ ịnakwere ego ma ọ bụ ihe ọ bụla dị mkpa maka ịtụ vootu ma ọ bụ ịghara ịtụ vootu, karịsịa mgbe emechiri ntuli aka. Dịka ọmụmaatụ, [1] na-agba ndị mmadụ ume ka ha ghara imetụta usoro ntuli aka site n'inye ego, ebe [2] na-ekwusi ike na ịnakwere ego maka ịtụ vootu ma ọ bụ ịghara ịtụ vootu bụ omume na
+  - Cited: electoral-act-2026:Section 131; electoral-act-2026:Section 125 · source in gold set: yes
+- **[FAQ-014, en]** Is my vote secret?
+  - Answer (n-atlas-llm; relevance checked by n-atlas-llm): Yes, your vote is secret. According to Electoral Act 2026, Section 50(1), voting at an election must be done by open secret ballot. This means you can see how others have voted but nobody knows your specific choice. So, your vote remains private. [1]
+  - Cited: electoral-act-2026:Section 50 · source in gold set: yes
+- **[FAQ-014, ha]** Shin zaɓina a asirce yake?
+  - Answer (n-atlas-llm; relevance checked by n-atlas-llm): Eh, zabe naka yana da sirri. [1] Wannan yana nufin ba wanda ya kamata ka gaya wa kowa wanda ka zaba lokacin da kake kada kuri'a. [2] Lokacin da kuka gama kada kuri'ar ku, sanya ta cikin akwati na jama'a don duk mutane su ga. [2] Kuma ka tuna, masu sa ido suna tabbatar da tsarin zaben ne kawai; ba za su iya tambayar ko lalata ikonka na kada kuri’a ba. [3]
+  - Cited: electoral-act-2026:Section 146; electoral-act-2026:Section 50; electoral-act-2026:Section 126 · source in gold set: yes
+- **[FAQ-014, yo]** Ṣé àṣírí ni ìdibò mi?
+  - Answer (n-atlas-llm; relevance checked by n-atlas-llm): Bẹ́ẹ̀ni, ìdìbò rẹ̀ jẹ́ ààtúnwáyé. [1], [2].
+  - Cited: electoral-act-2026:Section 126; electoral-act-2026:Section 146 · source in gold set: yes
+- **[FAQ-014, ig]** Vootu m ọ bụ ihe nzuzo?
+  - Answer (n-atlas-llm; relevance checked by n-atlas-llm): Ee, vootu na-adị n'ihu ọha ka e kwuru na akwụkwọ iwu ntuli aka nke 2026, ngalaba 50 (Nduzi votu site n'aka nzuzo). [1] Ka emechara vootu, ekwesịrị idobe ya n'ime igbe votu n'anya ọha. [2]
+  - Cited: electoral-act-2026:Section 50; inec-regulations-guidelines-2026:Page 14 · source in gold set: yes
+- **[FAQ-015, yo]** Bawo ni ṣe le mọ bóyá ákọsílẹ̀ ìdibò kan tí ó gbòde jẹ́ èké?
+  - Answer (n-atlas-llm; relevance checked by n-atlas-llm): Gẹgẹbi [1], akọsilẹ idibo ti o gbodo ko yẹ ki o samisi pẹlu eyikeyi kikọ tabi ami ti eniyan le lo lati ṣe idanimọ rẹ. Lati mọ boya akọsilẹ ibo kan jẹ eke, awọn alaṣẹ yoo ṣayẹwo boya eyikeyi tẹ sita lati inki ika ọwọ oludibo wa ninu apoti ibo. Ti o ba jẹ bẹ, akọsilẹ naa yoo gba pada nitori pe o le jẹ ami idanimọ labẹ Ofin yii.
+  - Cited: electoral-act-2026:Section 52 · source in gold set: no
+- **[FAQ-016, ig]** Olee ebe m ga-achọta ezi ozi gbasara vootu?
+  - Answer (n-atlas-llm; relevance checked by n-atlas-llm): Iji chọpụta ebe ị ga-ahụ ozi ziri ezi gbasara vootu, lezie anya na akwụkwọ ndị a: [1] (Regulations and Guidelines for the Conduct of Elections, 2026, Page 11): "Any poll official who fails to verify voters in the manner prescribed by the Commission shall be deemed to be guilty of dereliction of duty and shall be liable to prosecution." Nke a na-agwa anyị na ndị ọrụ ntuli aka kwesịrị ịleba anya n’usoro iwu maka ikwenye ndị ntuli aka, bụ́ nke dị mkpa maka ijide n'aka na usoro ntuli aka ziri ezi. Na [2] (INEC Full Election Calendar & Timetable (web page, as retrieved 4 December 2026)): "Accreditation and voting proceed simultaneously from 8:30 AM to 2:30 PM on scheduled election days." Akwụkwọ a na-enyekwa oge maka idobe votu. Ma abụọ akwụkwọ ndị a na-enye ozi
+  - Cited: inec-regulations-guidelines-2026:Page 11; inec-election-calendar:Election Day Directives & Polling Information · source in gold set: no
+- **[FAQ-019, en]** Can I transfer my registration to a new location?
+  - Answer (n-atlas-llm; relevance checked by n-atlas-llm): Yes, you can transfer your registration to a new location according to [1]. You need to apply to the Resident Electoral Commissioner of the state where you're currently living, provide proof of residency and your current voter’s card, and make the request not later than 90 days before the election date in your new constituency.
+  - Cited: electoral-act-2026:Section 13 · source in gold set: yes
+- **[FAQ-019, ig]** M nwere ike ịgarfere ndebanye aha m gaa na ebe ọhụrụ?
+  - Answer (n-atlas-llm; relevance checked by n-atlas-llm): Ee, ị nwere ike ịgbanwe ndebanye aha ntuli aka gị ka ọ bụrụ ebe ọhụrụ. Gbaa mbọ hụ na ị ga-eme ya tupu oge ikpeazụ, nke bụ 90 ụbọchị tupu ntuli aka izugbe. Naanị soro usoro ndị dị na ngalaba P3 [1]. Ọzọkwa, jide n'aka na ị na-enyocha akwụkwọ ndekọ ndị ntuli aka maka njehie ma ọ bụ mkpesa ọ bụla tupu ịdebanye aha.
+  - Cited: electoral-act-2026:Section 13 · source in gold set: yes
+- **[FAQ-020, en]** Can I vote if I am outside my state?
+  - Answer (n-atlas-llm; relevance checked by n-atlas-llm): No, you cannot vote if you are outside your state. According to [1], voting should take place at the Polling Units established by the Commission, and these units must be located within enclosures in public places accessible to every voter, including People with Disabilities (PWDs). If you move out of your state after the deadline for requesting a transfer has passed, you will not be able to vote in that election.
+  - Cited: inec-regulations-guidelines-2026:Page 8 · source in gold set: no
+- **[FAQ-020, ha]** Zan iya yin zaɓe idan ina waje da jahata?
+  - Answer (n-atlas-llm; relevance checked by n-atlas-llm): Ba ka da ikon kada kuri'a daga kasar nan ko wajen jihar inda aka yi rajistar ka. Dole ne ka kasance cikin jaharka don shiga zaben. [1]
+  - Cited: inec-regulations-guidelines-2026:Page 8 · source in gold set: no
+
+## Rejected by the relevance check (1)
+
+Grounded in the cited passages but judged not to answer the question; shown to the user as "not confirmed" with the related passages.
+
+- [FAQ-008, ig] M nwere ike ịse foto pepa vootu m?

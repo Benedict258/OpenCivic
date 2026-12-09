@@ -50,7 +50,7 @@ OpenCivic stores no user data except problem reports (see `docs/PRIVACY.md`), wh
 
 6. **Distribution and status.**
    - **The documents are not relicensed.** OpenCivic does not own them and grants no licence to them (see `LICENSE`, part 3).
-   - Raw files are not committed. They can be re-downloaded from the URLs above and checked against the SHA-256 values. Extracted text (`sources/text/`) and the index (`sources/index/library.json`) are committed so the app runs from the repo.
+   - The raw downloaded files are committed in `sources/raw/` (on 2026-12-09, at the team lead's instruction), as copies of public official documents that OpenCivic does not relicense (see `LICENSE`, part 3); they can also be re-downloaded from the URLs above and checked against the SHA-256 values. Extracted text (`sources/text/`) and the index (`sources/index/library.json`) are committed so the app runs from the repo.
    - Versioning: each built library has a content hash (currently `4d5ab7b01f17`), reported with every answer.
 
 7. **Maintenance.**

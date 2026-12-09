@@ -1,0 +1,345 @@
+{
+  "project_identity": {
+    "name": "OpenCivic",
+    "description": "Nonpartisan, source-cited election information assistant for Nigerian voters in English, Hausa, Yoruba and Igbo, by text or voice. #AI4Elections Hackathon, Track 3 (Inclusive and Multilingual Electoral/Civic Technology).",
+    "version": "0.1.0",
+    "stack": [
+      "TypeScript (Node 22.18+, type stripping)",
+      "Fastify",
+      "zod",
+      "Preact + Vite (PWA)",
+      "Vitest",
+      "@openatlas/sdk (N-ATLaS)",
+      "Gemini API (Gemma fallback)",
+      "pdfjs-dist (ingestion)"
+    ],
+    "architecture_summary": "Fastify API over an answer pipeline: personal-data screen, guard (partisan, legal advice, results/validity), BM25 retrieval with a multilingual glossary over an approved library (Electoral Act 2026, INEC Guidelines 2026, INEC calendar), conflict check, composition by N-ATLaS via the OpenAtlas SDK or a Gemma fallback (else retrieval-only), grounding check, provenance labels; licence-cap guard; Preact PWA. Details: ARCHITECTURE.md, docs/DECISIONS.md.",
+    "repo_url": "https://github.com/Benedict258/OpenCivic",
+    "created_at": "2026-12-03T00:00:00Z"
+  },
+  "sessions": [
+    {
+      "session_id": "session_001",
+      "timestamp": "2026-05-08T17:00:00Z",
+      "ai_agent": "GitHub Copilot Task Agent",
+      "current_phase": "Foundation Setup",
+      "progress": {
+        "completed": [
+          "Initialized starter memory schema",
+          "Defined AI starter operating rules"
+        ],
+        "in_progress": [
+          "Preparing complete project documentation"
+        ],
+        "blocked": []
+      },
+      "last_session_summary": "Project initialized with base AI starter and memory files.",
+      "changes_made": [
+        "Created initial AI starter instruction file",
+        "Created initial Build-Context-Memory.json template"
+      ],
+      "file_module_map": [
+        {
+          "file": "AI_Starter.md",
+          "purpose": "Defines mandatory behavior and workflow for AI agents",
+          "last_modified": "2026-05-08T17:00:00Z"
+        },
+        {
+          "file": "Build-Context-Memory.json",
+          "purpose": "Stores persistent project identity and session history",
+          "last_modified": "2026-05-08T17:00:00Z"
+        }
+      ],
+      "decisions_log": [
+        {
+          "decision": "Use append-only session tracking",
+          "reason": "Preserves historical decisions and prevents accidental context loss",
+          "alternatives_considered": "Single mutable status block"
+        }
+      ],
+      "known_issues": [
+        {
+          "issue": "PRD/Architecture/Dev plan content not yet authored",
+          "severity": "low",
+          "status": "open"
+        }
+      ],
+      "errors_encountered": [],
+      "next_steps": [
+        "Create README with full onboarding instructions",
+        "Add placeholder templates for PRD, ARCHITECTURE, and DEV_PLAN",
+        "Define and start first scoped implementation task"
+      ],
+      "notes": "Starter framework is ready for handoff across AI sessions."
+    },
+    {
+      "session_id": "session_002",
+      "timestamp": "2026-12-03T00:00:00Z",
+      "ai_agent": "Claude (Claude Code)",
+      "current_phase": "Phase 1: research, fact-check and proposed scope (pre-build)",
+      "progress": {
+        "completed": [
+          "Read all project docs",
+          "Read public hackathon rules, Track 3 brief and onboarding guide",
+          "Read @openatlas/sdk 0.1.2 API",
+          "Problem research and fact-check of PRD section 2",
+          "Drafted proposed architecture and OpenAtlas-as-dependency rewording"
+        ],
+        "in_progress": [],
+        "blocked": [
+          "Doc rewording awaits Benedict's approval",
+          "Build awaits approval of architecture and libraries",
+          "Kaggle endpoint details not yet provided",
+          "Hackathon confirmation document not found in workspace"
+        ]
+      },
+      "last_session_summary": "Project initialized with base AI starter and memory files.",
+      "changes_made": [
+        "Created Development.md",
+        "Created docs/phase1-report.md",
+        "Appended this session"
+      ],
+      "file_module_map": [
+        {
+          "file": "Development.md",
+          "purpose": "Change log: every change and why",
+          "last_modified": "2026-12-03"
+        },
+        {
+          "file": "docs/phase1-report.md",
+          "purpose": "Research, fact-check, proposed architecture, open questions, risks",
+          "last_modified": "2026-12-03"
+        }
+      ],
+      "decisions_log": [
+        {
+          "decision": "PRD.md treated as current; 'PRD OpenAtlas Civic (working title).md' treated as superseded",
+          "reason": "PRD.md is the later, fuller version (adds oversight, NDPA, sustainability)",
+          "alternatives_considered": "Merging both"
+        },
+        {
+          "decision": "Proposed (not final): provider-agnostic model adapter with openatlas, fallback and mock providers, and provenance on every response",
+          "reason": "Benedict's instruction; Kaggle endpoint is temporary; fallback output must never be labelled N-ATLaS",
+          "alternatives_considered": "Calling the SDK directly from the API"
+        }
+      ],
+      "known_issues": [
+        {
+          "issue": "project_identity still describes the BuildContextMemory template, not OpenCivic; AI_Starter forbids editing it",
+          "severity": "low",
+          "status": "open"
+        },
+        {
+          "issue": "PRD section 2 contains unverified or unsupported figures (55,000 PWD voters, 19M PWD, law translation claim)",
+          "severity": "medium",
+          "status": "open"
+        },
+        {
+          "issue": "Hackathon code of conduct requires disclosing AI-tool assistance in docs; needs a decision alongside the no-attribution-in-commits rule",
+          "severity": "medium",
+          "status": "open"
+        }
+      ],
+      "errors_encountered": [],
+      "next_steps": [
+        "Get Benedict's answers to the open questions in docs/phase1-report.md section 5",
+        "Apply approved rewording to PRD, ARCHITECTURE, DEVELOPMENT_PLAN and write README",
+        "Set up the repo (fork of hackathon template) and scaffold the monorepo after approval"
+      ],
+      "notes": "AI_Starter refers to DEV_PLAN.md; the file is DEVELOPMENT_PLAN.md."
+    },
+    {
+      "session_id": "session_003",
+      "timestamp": "2026-12-04T09:10:00Z",
+      "ai_agent": "Claude (Claude Code)",
+      "current_phase": "Phase 2: platform build (core, text journey, voice wiring, eval), mock and retrieval-only modes",
+      "progress": {
+        "completed": [
+          "Forked hackathon template as public Benedict258/OpenCivic; git initialised locally",
+          "Applied approved fact corrections, dropped 'check what I received', Pidgin marked planned, removed per-person assignments",
+          "Core pipeline: personal-data screen, guard, glossary, BM25 retrieval, conflict check, composer, grounding check",
+          "Model adapter: N-ATLaS via @openatlas/sdk, mock, router",
+          "Fastify API with hashed browser IDs, rate limits, security headers, feedback store with retention",
+          "Preact PWA with text and voice input, sources, provenance labels, glossary, accessibility modes",
+          "Evaluation harness over starter FAQ and refusal cases",
+          "39 tests passing, typecheck clean"
+        ],
+        "in_progress": [],
+        "blocked": [
+          "OpenAtlas rewording in PRD/ARCHITECTURE awaits approval",
+          "Fallback provider awaits model approval (recommended: Claude via @anthropic-ai/sdk)",
+          "Cap guard awaits design approval (docs/design/cap-guard.md)",
+          "Source library awaits approved document list and official copies",
+          "AI disclosure wording awaits approval",
+          "Kaggle endpoint to be provided at test time",
+          "Push to public repo: which internal files go public"
+        ]
+      },
+      "last_session_summary": "Phase 1: read all docs and hackathon rules, researched Track 3, fact-checked the PRD, proposed architecture and rewording.",
+      "changes_made": [
+        "See Development.md, Phase 2 entry"
+      ],
+      "file_module_map": [
+        { "file": "src/core/*", "purpose": "Answer pipeline", "last_modified": "2026-12-04" },
+        { "file": "src/models/*", "purpose": "Model adapter", "last_modified": "2026-12-04" },
+        { "file": "src/ingest/*", "purpose": "Source library build", "last_modified": "2026-12-04" },
+        { "file": "src/server/*", "purpose": "HTTP API", "last_modified": "2026-12-04" },
+        { "file": "src/eval/*, eval/cases.json", "purpose": "Evaluation", "last_modified": "2026-12-04" },
+        { "file": "web/*", "purpose": "PWA", "last_modified": "2026-12-04" },
+        { "file": "data/glossary.json", "purpose": "Multilingual election terms, retrieval bridge", "last_modified": "2026-12-04" },
+        { "file": "docs/DECISIONS.md, docs/design/cap-guard.md", "purpose": "Architecture decisions", "last_modified": "2026-12-04" },
+        { "file": "README.md, PRD.md, ARCHITECTURE.md, DEVELOPMENT_PLAN.md", "purpose": "Docs", "last_modified": "2026-12-04" }
+      ],
+      "decisions_log": [
+        { "decision": "Retrieval-only mode when no model is available; mock only when explicitly set", "reason": "Never show canned answers as real; passages alone are still useful", "alternatives_considered": "Silent mock fallback" },
+        { "decision": "Generic glossary terms cannot make a non-English question answerable", "reason": "Evaluation showed false 'answered' results from the word for 'vote'", "alternatives_considered": "Raising the BM25 threshold for all languages" },
+        { "decision": "Grounding check rejects numbers missing from cited passages", "reason": "Track 3 red line: no invented rules or dates", "alternatives_considered": "Citation check only" }
+      ],
+      "known_issues": [
+        { "issue": "Hausa/Yoruba/Igbo UI text, fixed messages and glossary are unreviewed drafts", "severity": "medium", "status": "open" },
+        { "issue": "UI not yet checked in a browser", "severity": "medium", "status": "open" },
+        { "issue": "Source accuracy not graded until the real library exists", "severity": "high", "status": "open" },
+        { "issue": "PDF extraction not built; sources must be converted to text by hand (pdftotext)", "severity": "low", "status": "open" },
+        { "issue": "/api/feedback DELETE accepts any valid report ID; IDs are random UUIDs shown only to the reporter", "severity": "low", "status": "open" }
+      ],
+      "errors_encountered": [
+        { "error": "TS1294 parameter properties not allowed", "context": "Node type stripping (erasableSyntaxOnly)", "resolution": "Explicit class fields" },
+        { "error": "Vitest timeout on first API test", "context": "Cold Fastify import", "resolution": "testTimeout 20s" }
+      ],
+      "next_steps": [
+        "Get approvals: rewording, fallback model, cap-guard design, source list, AI disclosure wording, what goes public",
+        "Build the approved source library and set expectedSections in the eval",
+        "Implement fallback provider and cap guard once approved",
+        "Run the eval against N-ATLaS when the Kaggle endpoint is available",
+        "Fill MODEL_CARD, SAFETY_AND_LIMITATIONS and DATASHEET templates"
+      ],
+      "notes": "Glossary was reformatted by a PowerShell edit and then rewritten with 2-space JSON."
+    },
+    {
+      "session_id": "session_004",
+      "timestamp": "2026-12-04T10:30:00Z",
+      "ai_agent": "Claude (Claude Code)",
+      "current_phase": "Phase 3: backend end to end on the real library (ingestion, retrieval, grounding, cap guard, fallback, eval)",
+      "progress": {
+        "completed": [
+          "Downloaded the three approved documents; recorded URL, UTC time, SHA-256",
+          "PDF text extraction (pdfjs-dist) and Windows built-in OCR for the scanned INEC Guidelines",
+          "Ingestion options: startAt, dropLines, small caps, section titles from contents, schedule labels and weights, page mode, OCR flag and fix",
+          "All 156 Act sections labelled in order with official titles (tested)",
+          "Licence-cap guard implemented, persisted, tested at 900 and 1,000",
+          "Gemma fallback via Gemini API (fetch), provider-agnostic, tested with fake fetch",
+          "results_validity guard in four languages",
+          "Eval gold set and graded report (Hit@4, Top-1 per language)",
+          "Docs: OpenAtlas dependency rewording, PRIVACY, HUMAN_OVERSIGHT, review template, DECISIONS D-004 and D-009 to D-014, README, sources README",
+          "project_identity replaced with OpenCivic's details at Benedict's instruction (decision 10, 2026-12-04)",
+          "58 tests passing, typecheck clean"
+        ],
+        "in_progress": [],
+        "blocked": [
+          "N-ATLaS answers: Kaggle endpoint not ready",
+          "Gemma answers: no FALLBACK_API_KEY in .env yet",
+          "Native-speaker reviews: reviewers being arranged",
+          "Human oversight names: pending",
+          "UI work: waiting for Benedict's UI instructions"
+        ]
+      },
+      "last_session_summary": "Phase 2: forked template, built the platform on mock and retrieval-only modes, 39 tests, committed locally.",
+      "changes_made": ["See Development.md, Phase 3 entry"],
+      "file_module_map": [
+        { "file": "sources/*", "purpose": "Approved library: manifest, extracted text, index", "last_modified": "2026-12-04" },
+        { "file": "src/ingest/*", "purpose": "PDF extraction, ingestion options, splitter", "last_modified": "2026-12-04" },
+        { "file": "scripts/ocr-pdf-windows.ps1", "purpose": "OCR for scanned PDFs", "last_modified": "2026-12-04" },
+        { "file": "src/server/capguard.ts", "purpose": "Licence-cap guard", "last_modified": "2026-12-04" },
+        { "file": "src/models/gemini.ts, factory.ts", "purpose": "Gemma fallback", "last_modified": "2026-12-04" },
+        { "file": "src/core/guard.ts, messages.ts, glossary.ts, retrieval.ts", "purpose": "results_validity guard, English triggers, weights", "last_modified": "2026-12-04" },
+        { "file": "eval/*, src/eval/*, docs/evaluation/*", "purpose": "Graded evaluation", "last_modified": "2026-12-04" },
+        { "file": "docs/*", "purpose": "Privacy, oversight, reviews, decisions", "last_modified": "2026-12-04" }
+      ],
+      "decisions_log": [
+        { "decision": "Use the NASS gazette copy of the Act", "reason": "Official publisher; clean text layer (INEC copy had 2 empty pages)", "alternatives_considered": "INEC-hosted copy" },
+        { "decision": "Cite the INEC Guidelines by page, flagged as OCR", "reason": "Scanned PDF; OCR separates paragraph numbers from text", "alternatives_considered": "Numbered sections (mislabels citations)" },
+        { "decision": "Use INEC's calendar web page as the timetable source", "reason": "INEC publishes no timetable PDF; /elections/timetable is 404", "alternatives_considered": "News reports (not official)" },
+        { "decision": "Down-weight Act schedules to 0.6", "reason": "Petition rules and forms outranked voter-facing sections in evaluation", "alternatives_considered": "Excluding schedules" }
+      ],
+      "known_issues": [
+        { "issue": "OCR text only spot-checked against the PDF", "severity": "high", "status": "open" },
+        { "issue": "Gold set drafted by developer, not reviewed", "severity": "medium", "status": "open" },
+        { "issue": "One out-of-scope question ('exchange rate') still retrieves a passage", "severity": "low", "status": "open" },
+        { "issue": "Calendar page says PVC required; Guidelines say PVC or downloadable copy; different document families so conflict check does not fire", "severity": "medium", "status": "open" },
+        { "issue": "Gemma model ID (gemma-3-27b-it) not verified against the live Gemini API model list", "severity": "medium", "status": "open" }
+      ],
+      "errors_encountered": [
+        { "error": "Guidelines download truncated twice; server does not support resume", "context": "inecnigeria.org", "resolution": "Re-downloaded in full; verified %%EOF and size" },
+        { "error": "Guidelines PDF has no text layer", "context": "pdfjs extraction returned 80 characters", "resolution": "Windows built-in OCR" },
+        { "error": "Sections with marginal-note prefixes or split digits were unlabelled", "context": "Gazette layout", "resolution": "Sequence-checked prefix match" },
+        { "error": "First body page of the Guidelines labelled Page 2", "context": "Several form feeds at the start of one line", "resolution": "Page from first real character; caught by test" }
+      ],
+      "next_steps": [
+        "Benedict: Gemini API key into .env, then run npm run eval with the fallback",
+        "Run the eval on N-ATLaS when the Kaggle endpoint is ready",
+        "Source library owner: check OCR pages and the gold set",
+        "Fill MODEL_CARD, SAFETY_AND_LIMITATIONS and DATASHEET templates",
+        "UI work after Benedict's instructions"
+      ],
+      "notes": "Hackathon concept document is confidential: rules were applied but no text was copied into the repo."
+    },
+    {
+      "session_id": "session_005",
+      "timestamp": "2026-12-05T03:30:00Z",
+      "ai_agent": "Claude (Claude Code)",
+      "current_phase": "Phase 4: live fallback model, contested topics, live evaluation in four languages",
+      "progress": {
+        "completed": [
+          "API key moved from public .env.example to git-ignored .env before any commit; guard test added",
+          "gemma-4-26b-a4b-it verified live; native system instruction; thinking control and thought-part filtering; retries",
+          "Contested topic: downloadable voter card (checked against Act s.47(1), s.18(1), Guidelines pp. 8/10/11/38, calendar)",
+          "npm run sources:check; calendar unchanged on 2026-12-05",
+          "Review checklist for OCR pages, gold set and contested topics",
+          "Guard false positives fixed; rules extended for model-unavailable cases",
+          "Two live eval runs in four languages; reports saved; 82 tests passing"
+        ],
+        "in_progress": [],
+        "blocked": [
+          "N-ATLaS evaluation: Kaggle endpoint not ready",
+          "Source owner, native reviewers, oversight names: pending",
+          "Queue-at-close-of-poll candidate contested topic: needs Benedict's decision",
+          "UI work: waiting for instructions"
+        ]
+      },
+      "last_session_summary": "Phase 3: real source library, cap guard, Gemma fallback (unverified), retrieval-only evaluation, docs; pushed.",
+      "changes_made": ["See Development.md, Phase 4 entry"],
+      "file_module_map": [
+        { "file": "src/models/gemini.ts", "purpose": "Gemma 4 fallback", "last_modified": "2026-12-05" },
+        { "file": "src/core/contested.ts, data/contested.json", "purpose": "Contested topics", "last_modified": "2026-12-05" },
+        { "file": "src/ingest/check.ts", "purpose": "Source re-check", "last_modified": "2026-12-05" },
+        { "file": "scripts/review-checklist.mjs, docs/reviews/SOURCE_REVIEW_CHECKLIST.md", "purpose": "Review checklist", "last_modified": "2026-12-05" },
+        { "file": "src/core/guard.ts", "purpose": "Guard prompt and rules", "last_modified": "2026-12-05" },
+        { "file": "src/eval/*, docs/evaluation/2026-12-05-*", "purpose": "Live evaluation", "last_modified": "2026-12-05" }
+      ],
+      "decisions_log": [
+        { "decision": "thinkingLevel minimal and drop thought parts", "reason": "Live call showed reasoning returned as content; includeThoughts false did not stop it", "alternatives_considered": "thinkingBudget 0 (rejected by API)" },
+        { "decision": "Contested topics answered with fixed wording and no model", "reason": "Sources disagree across documents; a model would pick a side", "alternatives_considered": "Let the model explain the disagreement" },
+        { "decision": "Model guard limited to verdicts on particular elections; when unsure ALLOWED", "reason": "Live false positives on Yoruba procedural questions", "alternatives_considered": "Dropping the model guard" }
+      ],
+      "known_issues": [
+        { "issue": "Gemini API returns HTTP 503 intermittently (11 of 80 FAQ cases in run 2)", "severity": "medium", "status": "open" },
+        { "issue": "Grounded answers can be off-question (relevance not checked)", "severity": "medium", "status": "open" },
+        { "issue": "Act s.59 vs Guidelines p.11/p.15 on queue at close of poll", "severity": "medium", "status": "open" },
+        { "issue": "Igbo answer quality needs native review", "severity": "medium", "status": "open" },
+        { "issue": "Out-of-scope 'exchange rate' still retrieves a passage", "severity": "low", "status": "open" }
+      ],
+      "errors_encountered": [
+        { "error": "Node fetch connect timeout to generativelanguage.googleapis.com", "context": "Slow TLS connect (~11 s) on first connection", "resolution": "Retry once on connection failure" },
+        { "error": "HTTP 503 from Gemini API", "context": "Model overloaded", "resolution": "Single retry after 2 s; otherwise retrieval-only" }
+      ],
+      "next_steps": [
+        "Benedict: decide on the queue-at-close-of-poll contested topic",
+        "Consider a relevance check (answer addresses the question) before showing model text",
+        "Rotate the Gemini key if desired (it was visible in the working copy of a tracked file, never committed)",
+        "Run the eval on N-ATLaS when the endpoint is ready",
+        "UI work after Benedict's instructions"
+      ],
+      "notes": ""
+    }
+  ]
+}

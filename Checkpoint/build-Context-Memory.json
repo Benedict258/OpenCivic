@@ -559,17 +559,18 @@
     "Never print or commit any key, token, gateway address or the live URL; never commit .env; scan the diff before every push",
     "No AI attribution lines in commits or PRs; commit identity Benedict258 with the GitHub noreply address",
     "Work on agent-flow; merge to main only when the owner says so (a push to main redeploys Render); never force-push",
-    "Do not touch web/, data/review-status.json, the README AI-tools sentence, or the Fly app; docs/design-handoff.zip stays git-ignored",
+    "Do not touch web/, data/review-status.json, the README AI-tools sentence, or the Fly app",
     "All Hausa, Yoruba and Igbo text is unreviewed and must be marked so",
     "No timelines; no unconfirmed claims; report inconclusive separately and never as a pass; quote red-team as run (44/2/22) next to corrected (46/0/22)",
     "Log every change in Development.md and decisions in docs/DECISIONS.md; keep this file updated after meaningful changes",
-    "New features get their own flag, tests, and ship off unless the evaluation is not worse"
+    "New features get their own flag, tests, and ship off unless the evaluation is not worse",
+    "Everything except secrets is committed (owner's order, 2026-12-09). Never commit .env, keys, tokens, gateway or live addresses, node_modules/, var/feedback.jsonl or var/cap.json; never commit a scanner script that contains the forbidden name as a pattern"
   ],
   "known_issues": [
     "Startup test in tests/render-host.test.ts can time out when the CPU is busy; passes alone",
     "Render free tier loses var/ on restart: reports, counters and licence-cap count reset; no shell",
     "Two older root files (Build-Context-Memory.json, AI_Starter.md) are first-session records, not this checkpoint",
-    "The local file .git/info/exclude (private to the owner's machine, not in the repo) ignores 'Build-Context-Memory.json' by name, case-insensitively, so this file needed `git add -f` the first time. Once tracked, normal commits include it. Do not edit the exclude file: it deliberately keeps the older root Build-Context-Memory.json, AI_Starter.md, the older PRD file and docs/phase1-report.md out of git."
+    "The owner's local .git/info/exclude (private to this machine, not in the repo) ignored 'Build-Context-Memory.json' by name, case-insensitively, so files needed `git add -f`. On 2026-12-09 the owner ordered everything pushed except secrets, so those first-session files are now tracked. Do not edit the exclude file."
   ],
   "unknowns": [
     "Who has access to Render, the Gemini and OpenRouter accounts, and the gateway: ask the owner",
@@ -579,6 +580,11 @@
     "The one name the owner has told agents never to mention: ask the owner (not recorded here)"
   ],
   "changelog": [
+    {
+      "date": "2026-12-09",
+      "change": "Committed the first-session files, raw sources, dist, var (except runtime state), the design zip and raw evaluation outputs with session scripts",
+      "why": "Owner ordered everything pushed except secrets; scanned first"
+    },
     {
       "date": "2026-12-09",
       "change": "Committed docs/design-handoff/ (10 files) to agent-flow after a secret and address scan",

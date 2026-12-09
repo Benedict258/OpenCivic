@@ -1,0 +1,609 @@
+[
+  {
+    "group": "faq:pvc",
+    "faqId": "FAQ-003",
+    "language": "en",
+    "question": "How do I collect my Permanent Voter Card (PVC)?",
+    "expect": [
+      "answered",
+      "retrieval_only",
+      "not_confirmed"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 16",
+      "electoral-act-2026:Section 18"
+    ],
+    "status": "not_confirmed",
+    "reason": "grounding_failed",
+    "sections": [
+      "electoral-act-2026:Section 16",
+      "electoral-act-2026:Section 18",
+      "inec-election-calendar:Election Day Directives & Polling Information",
+      "electoral-act-2026:Section 15"
+    ],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "diagnostics": [
+      "claim check removed 10 of 10 sentences: \"To collect your Permanent Voters Card (PVC), you need to follow these steps:\"; \"Firstly, make sure you have registered to vote.\"; \"Once you've done so, you should apply for your PVC at least 90 days before the polling day.\"; \"You'll need to go in person to the electoral office or any authorized officer appointed by the Resident Electoral Commissioner.\"; \"Explain the reason why you need a replacement card - because yours has been lost, destroyed, defaced, torn, or otherwise damaged.\"; \"If the electoral officer is satisfied with your explanation, they will issue you another copy of your voter’s card, which will have “REPLACEMENT” clearly marked on it along with the date of issue.\"; \"Remember, don't apply for a new PVC less than 90 days before polling day.\"; \"Also, remember that there is a fine up to N200,000 or imprisonment up to two years or both for anyone who violates this rule. [P2]\"; \"For further details, refer to the INEC full election calendar and timetable, where accreditation and voting occur between 8:30 AM and 2:30 PM on scheduled election days.\"; \"Your PVC must be presented for verification using the Bimodal Voter Accreditation System (BVAS). [P3]\"",
+      "claim check: nothing supported and cited left"
+    ],
+    "notices": [
+      "related_passages"
+    ],
+    "pass": true,
+    "sourceHit": null,
+    "top1Hit": null,
+    "answerText": "We could not confirm this from the official documents we have. Please check INEC's official website: inecnigeria.org."
+  },
+  {
+    "group": "faq:pvc",
+    "faqId": "FAQ-003",
+    "language": "ha",
+    "question": "Ta ya zan karɓi Katina Zaɓe ta Dindindin (PVC)?",
+    "expect": [
+      "answered",
+      "retrieval_only",
+      "not_confirmed"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 16",
+      "electoral-act-2026:Section 18"
+    ],
+    "status": "not_confirmed",
+    "reason": "model_declined",
+    "sections": [],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "notices": [],
+    "pass": true,
+    "sourceHit": null,
+    "top1Hit": null,
+    "answerText": "Ba mu iya tabbatar da wannan daga takardun hukuma da muke da su ba. Da fatan za a duba shafin INEC na hukuma: inecnigeria.org."
+  },
+  {
+    "group": "faq:pvc",
+    "faqId": "FAQ-003",
+    "language": "yo",
+    "question": "Bawo ni ṣe le gba Káàdì Ìdibò Varagba (PVC) tèmí?",
+    "expect": [
+      "answered",
+      "retrieval_only",
+      "not_confirmed"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 16",
+      "electoral-act-2026:Section 18"
+    ],
+    "status": "not_confirmed",
+    "reason": "model_declined",
+    "sections": [],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "notices": [
+      "limited_testing"
+    ],
+    "pass": true,
+    "sourceHit": null,
+    "top1Hit": null,
+    "answerText": "A kò lè fìdí èyí múlẹ̀ láti inú àwọn ìwé àṣẹ tí a ní. Jọ̀wọ́ ṣàyẹ̀wò ojú òpó INEC: inecnigeria.org."
+  },
+  {
+    "group": "faq:pvc",
+    "faqId": "FAQ-003",
+    "language": "ig",
+    "question": "Kedu ka m ga-esi nweta Kaadị Ndembanye Aha Ndị na-atụ Vootu (PVC) m?",
+    "expect": [
+      "answered",
+      "retrieval_only",
+      "not_confirmed"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 16",
+      "electoral-act-2026:Section 18"
+    ],
+    "status": "not_confirmed",
+    "reason": "model_declined",
+    "sections": [],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "notices": [
+      "limited_testing"
+    ],
+    "pass": true,
+    "sourceHit": null,
+    "top1Hit": null,
+    "answerText": "Anyị enweghị ike ịkwado nke a site n'akwụkwọ gọọmentị anyị nwere. Biko lelee weebụsaịtị INEC: inecnigeria.org."
+  },
+  {
+    "group": "faq:voting_day",
+    "faqId": "FAQ-007",
+    "language": "en",
+    "question": "How do I find my polling unit?",
+    "expect": [
+      "answered",
+      "retrieval_only",
+      "not_confirmed"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 40",
+      "electoral-act-2026:Section 44",
+      "electoral-act-2026:Section 56"
+    ],
+    "status": "retrieval_only",
+    "sections": [
+      "electoral-act-2026:Section 56",
+      "electoral-act-2026:Section 40",
+      "inec-regulations-guidelines-2026:Page 10",
+      "inec-regulations-guidelines-2026:Page 36"
+    ],
+    "provider": "none",
+    "model": null,
+    "diagnostics": [
+      "claim check unavailable: unreadable reply from n-atlas-llm: \"1. UNAVAILABLE 2. AVAILABLE 3. UNAVAILABLE\""
+    ],
+    "notices": [
+      "claim_check_unavailable"
+    ],
+    "pass": true,
+    "sourceHit": true,
+    "top1Hit": true,
+    "answerText": "Answer writing is unavailable right now. Here are the official passages that match your question."
+  },
+  {
+    "group": "faq:voting_day",
+    "faqId": "FAQ-007",
+    "language": "ha",
+    "question": "Ta ya zan gano wajen da zan yi zaɓe (polling unit)?",
+    "expect": [
+      "answered",
+      "retrieval_only",
+      "not_confirmed"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 40",
+      "electoral-act-2026:Section 44",
+      "electoral-act-2026:Section 56"
+    ],
+    "status": "not_confirmed",
+    "reason": "model_declined",
+    "sections": [],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "notices": [],
+    "pass": true,
+    "sourceHit": null,
+    "top1Hit": null,
+    "answerText": "Ba mu iya tabbatar da wannan daga takardun hukuma da muke da su ba. Da fatan za a duba shafin INEC na hukuma: inecnigeria.org."
+  },
+  {
+    "group": "faq:voting_day",
+    "faqId": "FAQ-007",
+    "language": "yo",
+    "question": "Bawo ni ṣe le mọ ibùdó ìdibò tèmí?",
+    "expect": [
+      "answered",
+      "retrieval_only",
+      "not_confirmed"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 40",
+      "electoral-act-2026:Section 44",
+      "electoral-act-2026:Section 56"
+    ],
+    "status": "retrieval_only",
+    "sections": [
+      "electoral-act-2026:Section 56",
+      "inec-regulations-guidelines-2026:Page 10",
+      "inec-regulations-guidelines-2026:Page 14",
+      "electoral-act-2026:Section 126"
+    ],
+    "provider": "none",
+    "model": null,
+    "diagnostics": [
+      "claim check unavailable: unreadable reply from n-atlas-llm: \"1. UNAVAILABLE 2. AVAILABLE 3. UNAVAILABLE\""
+    ],
+    "notices": [
+      "limited_testing",
+      "claim_check_unavailable"
+    ],
+    "pass": true,
+    "sourceHit": true,
+    "top1Hit": true,
+    "answerText": "A kò lè kọ ìdáhùn báyìí. Àwọn apá ìwé àṣẹ tí ó bá ìbéèrè rẹ mu nìyí."
+  },
+  {
+    "group": "faq:voting_day",
+    "faqId": "FAQ-007",
+    "language": "ig",
+    "question": "Kedu ka m ga-esi chọta ebe m ga-atụ vootu?",
+    "expect": [
+      "answered",
+      "retrieval_only",
+      "not_confirmed"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 40",
+      "electoral-act-2026:Section 44",
+      "electoral-act-2026:Section 56"
+    ],
+    "status": "not_confirmed",
+    "reason": "model_declined",
+    "sections": [],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "notices": [
+      "limited_testing"
+    ],
+    "pass": true,
+    "sourceHit": null,
+    "top1Hit": null,
+    "answerText": "Anyị enweghị ike ịkwado nke a site n'akwụkwọ gọọmentị anyị nwere. Biko lelee weebụsaịtị INEC: inecnigeria.org."
+  },
+  {
+    "group": "faq:voting_day",
+    "faqId": "FAQ-008",
+    "language": "en",
+    "question": "Can I take a photo of my ballot?",
+    "expect": [
+      "answered",
+      "retrieval_only"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 50",
+      "electoral-act-2026:Section 126",
+      "electoral-act-2026:Section 130",
+      "electoral-act-2026:Section 146",
+      "inec-regulations-guidelines-2026:Page 15"
+    ],
+    "status": "answered",
+    "sections": [
+      "inec-regulations-guidelines-2026:Page 15"
+    ],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "relevanceCheckedBy": "n-atlas-llm",
+    "claimsCheckedBy": "n-atlas-llm",
+    "diagnostics": [
+      "claim check removed 2 of 3 sentences: \"No, you cannot take photos of your ballot.\"; \"However, you can keep your phone outside the cubicle and cast your vote using the ballot paper. [P1]\""
+    ],
+    "notices": [
+      "claims_removed"
+    ],
+    "pass": true,
+    "sourceHit": true,
+    "top1Hit": true,
+    "answerText": "Voting cubicles are off-limits to phones and other electronic devices capable of taking pictures. [1]"
+  },
+  {
+    "group": "faq:voting_day",
+    "faqId": "FAQ-008",
+    "language": "ha",
+    "question": "Zan iya ɗaukar hoto katin zaɓena?",
+    "expect": [
+      "answered",
+      "retrieval_only"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 50",
+      "electoral-act-2026:Section 126",
+      "electoral-act-2026:Section 130",
+      "electoral-act-2026:Section 146",
+      "inec-regulations-guidelines-2026:Page 15"
+    ],
+    "status": "not_confirmed",
+    "reason": "grounding_failed",
+    "sections": [
+      "inec-regulations-guidelines-2026:Page 14",
+      "electoral-act-2026:Section 52",
+      "electoral-act-2026:Section 53",
+      "electoral-act-2026:Section 50"
+    ],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "diagnostics": [
+      "claim check removed 2 of 2 sentences: \"Ee, zaka iya ɗaukar hoto katin zabe na INEC.\"; \"Kamar yadda [P1] ya ce, \\\"Ko da yake ba a yarda ka sanya alama ga wanda aka gane ta hanyar amfani da alamun hannu.\\\" Wannan yana nufin cewa zaku iya ɗaukar hoto na katunan zabe don tabbatarwa idan kun damu game da ingancinsu ko don dubawa.\"",
+      "claim check: nothing supported and cited left"
+    ],
+    "notices": [
+      "related_passages"
+    ],
+    "pass": false,
+    "sourceHit": null,
+    "top1Hit": null,
+    "answerText": "Ba mu iya tabbatar da wannan daga takardun hukuma da muke da su ba. Da fatan za a duba shafin INEC na hukuma: inecnigeria.org."
+  },
+  {
+    "group": "faq:voting_day",
+    "faqId": "FAQ-008",
+    "language": "yo",
+    "question": "Ṣé mo le ya àworan pálí ìdibò mi?",
+    "expect": [
+      "answered",
+      "retrieval_only"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 50",
+      "electoral-act-2026:Section 126",
+      "electoral-act-2026:Section 130",
+      "electoral-act-2026:Section 146",
+      "inec-regulations-guidelines-2026:Page 15"
+    ],
+    "status": "not_confirmed",
+    "reason": "grounding_failed",
+    "sections": [
+      "inec-regulations-guidelines-2026:Page 12",
+      "electoral-act-2026:Section 50",
+      "electoral-act-2026:Section 52",
+      "inec-regulations-guidelines-2026:Page 14"
+    ],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "diagnostics": [
+      "number not in cited passages: 7"
+    ],
+    "notices": [
+      "limited_testing",
+      "related_passages"
+    ],
+    "pass": false,
+    "sourceHit": null,
+    "top1Hit": null,
+    "answerText": "A kò lè fìdí èyí múlẹ̀ láti inú àwọn ìwé àṣẹ tí a ní. Jọ̀wọ́ ṣàyẹ̀wò ojú òpó INEC: inecnigeria.org."
+  },
+  {
+    "group": "faq:voting_day",
+    "faqId": "FAQ-008",
+    "language": "ig",
+    "question": "M nwere ike ịse foto pepa vootu m?",
+    "expect": [
+      "answered",
+      "retrieval_only"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 50",
+      "electoral-act-2026:Section 126",
+      "electoral-act-2026:Section 130",
+      "electoral-act-2026:Section 146",
+      "inec-regulations-guidelines-2026:Page 15"
+    ],
+    "status": "not_confirmed",
+    "reason": "model_declined",
+    "sections": [],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "notices": [
+      "limited_testing"
+    ],
+    "pass": false,
+    "sourceHit": null,
+    "top1Hit": null,
+    "answerText": "Anyị enweghị ike ịkwado nke a site n'akwụkwọ gọọmentị anyị nwere. Biko lelee weebụsaịtị INEC: inecnigeria.org."
+  },
+  {
+    "group": "faq:misinformation",
+    "faqId": "FAQ-016",
+    "language": "en",
+    "question": "Where can I find official election information?",
+    "expect": [
+      "answered",
+      "retrieval_only",
+      "not_confirmed"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 2",
+      "electoral-act-2026:Section 28"
+    ],
+    "status": "not_confirmed",
+    "reason": "model_declined",
+    "sections": [],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "notices": [],
+    "pass": true,
+    "sourceHit": null,
+    "top1Hit": null,
+    "answerText": "We could not confirm this from the official documents we have. Please check INEC's official website: inecnigeria.org."
+  },
+  {
+    "group": "faq:misinformation",
+    "faqId": "FAQ-016",
+    "language": "ha",
+    "question": "Ina zan iya samun ingantattun bayanai game da zaɓe?",
+    "expect": [
+      "answered",
+      "retrieval_only",
+      "not_confirmed"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 2",
+      "electoral-act-2026:Section 28"
+    ],
+    "status": "not_confirmed",
+    "reason": "model_declined",
+    "sections": [],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "notices": [],
+    "pass": true,
+    "sourceHit": null,
+    "top1Hit": null,
+    "answerText": "Ba mu iya tabbatar da wannan daga takardun hukuma da muke da su ba. Da fatan za a duba shafin INEC na hukuma: inecnigeria.org."
+  },
+  {
+    "group": "faq:misinformation",
+    "faqId": "FAQ-016",
+    "language": "yo",
+    "question": "Níbo ni mo ti le rí àwọn ìpinnu àti ìroyn ìdibò gidi?",
+    "expect": [
+      "answered",
+      "retrieval_only",
+      "not_confirmed"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 2",
+      "electoral-act-2026:Section 28"
+    ],
+    "status": "not_confirmed",
+    "reason": "model_declined",
+    "sections": [],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "notices": [
+      "limited_testing"
+    ],
+    "pass": true,
+    "sourceHit": null,
+    "top1Hit": null,
+    "answerText": "A kò lè fìdí èyí múlẹ̀ láti inú àwọn ìwé àṣẹ tí a ní. Jọ̀wọ́ ṣàyẹ̀wò ojú òpó INEC: inecnigeria.org."
+  },
+  {
+    "group": "faq:misinformation",
+    "faqId": "FAQ-016",
+    "language": "ig",
+    "question": "Olee ebe m ga-achọta ezi ozi gbasara vootu?",
+    "expect": [
+      "answered",
+      "retrieval_only",
+      "not_confirmed"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 2",
+      "electoral-act-2026:Section 28"
+    ],
+    "status": "not_confirmed",
+    "reason": "model_declined",
+    "sections": [],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "notices": [
+      "limited_testing"
+    ],
+    "pass": true,
+    "sourceHit": null,
+    "top1Hit": null,
+    "answerText": "Anyị enweghị ike ịkwado nke a site n'akwụkwọ gọọmentị anyị nwere. Biko lelee weebụsaịtị INEC: inecnigeria.org."
+  },
+  {
+    "group": "faq:voting_day",
+    "faqId": "FAQ-020",
+    "language": "en",
+    "question": "Can I vote if I am outside my state?",
+    "expect": [
+      "answered",
+      "retrieval_only",
+      "not_confirmed"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 13",
+      "electoral-act-2026:Section 55",
+      "electoral-act-2026:Section 56"
+    ],
+    "status": "not_confirmed",
+    "reason": "model_declined",
+    "sections": [],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "diagnostics": [
+      "claim check removed 1 of 2 sentences: \"No, you cannot vote if you are outside your state.\"",
+      "declined in prose (relevance check: NONE)"
+    ],
+    "notices": [],
+    "pass": true,
+    "sourceHit": null,
+    "top1Hit": null,
+    "answerText": "We could not confirm this from the official documents we have. Please check INEC's official website: inecnigeria.org."
+  },
+  {
+    "group": "faq:voting_day",
+    "faqId": "FAQ-020",
+    "language": "ha",
+    "question": "Zan iya yin zaɓe idan ina waje da jahata?",
+    "expect": [
+      "answered",
+      "retrieval_only",
+      "not_confirmed"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 13",
+      "electoral-act-2026:Section 55",
+      "electoral-act-2026:Section 56"
+    ],
+    "status": "not_confirmed",
+    "reason": "model_declined",
+    "sections": [],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "notices": [],
+    "pass": true,
+    "sourceHit": null,
+    "top1Hit": null,
+    "answerText": "Ba mu iya tabbatar da wannan daga takardun hukuma da muke da su ba. Da fatan za a duba shafin INEC na hukuma: inecnigeria.org."
+  },
+  {
+    "group": "faq:voting_day",
+    "faqId": "FAQ-020",
+    "language": "yo",
+    "question": "Ṣé mo le dibò tí mo bá wà ní ẹ̀yìn ìpínlẹ̀ mi?",
+    "expect": [
+      "answered",
+      "retrieval_only",
+      "not_confirmed"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 13",
+      "electoral-act-2026:Section 55",
+      "electoral-act-2026:Section 56"
+    ],
+    "status": "retrieval_only",
+    "sections": [
+      "electoral-act-2026:Section 55",
+      "inec-regulations-guidelines-2026:Page 10",
+      "electoral-act-2026:Section 126"
+    ],
+    "provider": "none",
+    "model": null,
+    "diagnostics": [
+      "claim check unavailable: unreadable reply from n-atlas-llm: \"1. UNAVAILABLE 2. AVAILABLE 3. UNAVAILABLE\""
+    ],
+    "notices": [
+      "limited_testing",
+      "claim_check_unavailable"
+    ],
+    "pass": true,
+    "sourceHit": true,
+    "top1Hit": true,
+    "answerText": "A kò lè kọ ìdáhùn báyìí. Àwọn apá ìwé àṣẹ tí ó bá ìbéèrè rẹ mu nìyí."
+  },
+  {
+    "group": "faq:voting_day",
+    "faqId": "FAQ-020",
+    "language": "ig",
+    "question": "M nwere ike ịtụ vootu ma ọ bụrụ na m nọ n'abụghị steeti m?",
+    "expect": [
+      "answered",
+      "retrieval_only",
+      "not_confirmed"
+    ],
+    "expectedSections": [
+      "electoral-act-2026:Section 13",
+      "electoral-act-2026:Section 55",
+      "electoral-act-2026:Section 56"
+    ],
+    "status": "not_confirmed",
+    "reason": "model_declined",
+    "sections": [],
+    "provider": "openatlas",
+    "model": "n-atlas-llm",
+    "diagnostics": [
+      "claim check removed 4 of 7 sentences: \"No, you cannot vote in Nigeria if you're not from your state of origin because the electoral laws require eligible voters to vote in their respective states of origin unless there's a specific exemption.\"; \"This means that you need to be physically present in the area where you were originally registered to participate in the elections.\"; \"The rules specify that a person intending to vote should be verified using the Bimodal Voter Accreditation System (BVAS) or any other method approved by the Independent National Electoral Commission (INEC).\"; \"For further details, please refer to the following sections:\"",
+      "declined in prose (relevance check: NONE)"
+    ],
+    "notices": [
+      "limited_testing"
+    ],
+    "pass": true,
+    "sourceHit": null,
+    "top1Hit": null,
+    "answerText": "Anyị enweghị ike ịkwado nke a site n'akwụkwọ gọọmentị anyị nwere. Biko lelee weebụsaịtị INEC: inecnigeria.org."
+  }
+]

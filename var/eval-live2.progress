@@ -1,0 +1,59 @@
+﻿node : Fallback model request failed: HTTP 503
+At line:1 char:474
++ ... _MS='2500'; node --env-file=.env src/eval/cli.ts > var/eval-live2.log ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Fallback model request failed: HTTP 503:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+case 10/98
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+case 20/98
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+case 30/98
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+case 40/98
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+case 50/98
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+case 60/98
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+case 70/98
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
+case 80/98
+case 90/98
+Fallback model request failed: HTTP 503
+case 98/98
+Fallback model request failed: HTTP 503
+Fallback model request failed: HTTP 503
