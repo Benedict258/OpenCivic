@@ -1,0 +1,605 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "OpenCivic",
+    "one_line_purpose": "Nonpartisan election-information assistant for Nigerian voters in English, Hausa, Yoruba and Igbo, answering only from approved public documents with the source shown (#AI4Elections Hackathon, Track 3, brief 3A).",
+    "stage": "Prototype, deployed on a Render free web service; web app being redone by the owner's design side; submission due 13 December 2026.",
+    "root_path": "Benedict's Space/OpenCivic (the git repository root)",
+    "owner": "Benedict (GitHub: Benedict258), team lead"
+  },
+  "checkpoint": {
+    "created_on": "2026-12-09",
+    "created_by": "agent",
+    "last_updated": "2026-12-09",
+    "files": [
+      "00_README_START_HERE.md",
+      "01_Project_Overview.md",
+      "02_Architecture_and_Tech_Stack.md",
+      "03_Setup_Run_and_Deploy.md",
+      "04_Current_State_and_Progress.md",
+      "05_Decisions_and_Rationale.md",
+      "06_Open_Tasks_and_Next_Steps.md",
+      "07_Environment_Secrets_and_Accounts.md",
+      "08_Handover_Notes_and_Agent_Rules.md",
+      "09_Files_and_Folders_Map.md",
+      "build-Context-Memory.json"
+    ]
+  },
+  "tech_stack": {
+    "languages": [
+      "TypeScript (Node type stripping, no compile step)",
+      "Python only for the organisers' notebooks"
+    ],
+    "frameworks": [
+      "Fastify 5",
+      "zod 4",
+      "Preact 11 with Vite 8",
+      "Vitest 5",
+      "@openatlas/sdk 0.1.2"
+    ],
+    "databases": [
+      "none: JSON files for the source library and glossary; runtime files under var/"
+    ],
+    "hosting": [
+      "Render free web service (Docker, built from main)",
+      "Cloudflare in front (platform)",
+      "Fly.io config kept, machine stopped"
+    ],
+    "services": [
+      "N-ATLaS via a temporary OpenAtlas gateway",
+      "Google Gemini API (Gemma 4 26B, gemini-embedding-001)",
+      "OpenRouter (Gemma 4 31B free)",
+      "cron-job.org pinger",
+      "Firecrawl (planned, no key yet)"
+    ]
+  },
+  "commands": {
+    "install": {
+      "cmd": "npm ci",
+      "status": "verified"
+    },
+    "run": {
+      "cmd": "npm start",
+      "status": "verified"
+    },
+    "test": {
+      "cmd": "npm test",
+      "status": "verified"
+    },
+    "build": {
+      "cmd": "npm run build",
+      "status": "verified"
+    },
+    "deploy": {
+      "cmd": "git push origin main (Render builds the Dockerfile and redeploys; owner approval needed)",
+      "status": "unverified"
+    }
+  },
+  "env_vars": [
+    {
+      "name": "MODEL_MODE",
+      "purpose": "Provider mode: auto, openatlas, fallback, mock (tests only)",
+      "stored_in": ".env / Render",
+      "required": false
+    },
+    {
+      "name": "OPENATLAS_API_KEY",
+      "purpose": "N-ATLaS gateway key (secret)",
+      "stored_in": ".env and Render dashboard only",
+      "required": false
+    },
+    {
+      "name": "OPENATLAS_BASE_URL",
+      "purpose": "N-ATLaS gateway address (secret, temporary)",
+      "stored_in": ".env and Render dashboard only",
+      "required": false
+    },
+    {
+      "name": "FALLBACK_PROVIDER",
+      "purpose": "First fallback provider (gemini)",
+      "stored_in": ".env / Render",
+      "required": true
+    },
+    {
+      "name": "FALLBACK_MODEL",
+      "purpose": "First fallback model (gemma-4-26b-a4b-it)",
+      "stored_in": ".env / Render",
+      "required": true
+    },
+    {
+      "name": "FALLBACK_API_KEY",
+      "purpose": "Gemini API key (secret); also used by embeddings",
+      "stored_in": ".env and Render dashboard only",
+      "required": true
+    },
+    {
+      "name": "FALLBACK_BASE_URL",
+      "purpose": "Override for the fallback endpoint",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "FALLBACK_THINKING_LEVEL",
+      "purpose": "Gemma thinking level",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "FALLBACK_RETRIES",
+      "purpose": "Retries on 503/429 (0 or 1)",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "NATLAS_TIMEOUT_MS",
+      "purpose": "N-ATLaS call timeout (25 s)",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "FALLBACK_TIMEOUT_MS",
+      "purpose": "First fallback timeout (15 s)",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "FALLBACK2_TIMEOUT_MS",
+      "purpose": "Second fallback timeout (12 s)",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "SPEECH_TIMEOUT_MS",
+      "purpose": "Speech call timeout (30 s)",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "REQUEST_LIMIT_MS",
+      "purpose": "Total time per question (45 s)",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "FALLBACK2_PROVIDER",
+      "purpose": "Second fallback provider (openrouter)",
+      "stored_in": ".env / Render",
+      "required": false
+    },
+    {
+      "name": "FALLBACK2_MODEL",
+      "purpose": "Second fallback model",
+      "stored_in": ".env / Render",
+      "required": false
+    },
+    {
+      "name": "FALLBACK2_API_KEY",
+      "purpose": "Second fallback key (secret)",
+      "stored_in": ".env / Render dashboard only",
+      "required": false
+    },
+    {
+      "name": "FALLBACK2_BASE_URL",
+      "purpose": "Second fallback endpoint",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "FALLBACK2_HOST",
+      "purpose": "Label shown with answers",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "OPENROUTER_API_KEY",
+      "purpose": "OpenRouter key (secret)",
+      "stored_in": ".env and Render dashboard only",
+      "required": false
+    },
+    {
+      "name": "PORT",
+      "purpose": "Listen port (Render: 10000)",
+      "stored_in": "Render / .env",
+      "required": true
+    },
+    {
+      "name": "HOST",
+      "purpose": "Listen address",
+      "stored_in": "Dockerfile / .env",
+      "required": false
+    },
+    {
+      "name": "SESSION_HASH_SECRET",
+      "purpose": "Secret for hashing the browser session id (secret)",
+      "stored_in": ".env and Render dashboard only",
+      "required": true
+    },
+    {
+      "name": "CAP_LIMIT",
+      "purpose": "N-ATLaS active-user cap (1000)",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "CAP_SOFT_RATIO",
+      "purpose": "Soft limit ratio (0.9)",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "FEEDBACK_RETENTION_DAYS",
+      "purpose": "Days problem reports are kept (30)",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "FIGURE_CHECK",
+      "purpose": "Figure check on drafted answers (on)",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "CLAIM_CHECK",
+      "purpose": "Claim-support check (off)",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "CLAIM_JUDGE",
+      "purpose": "Judge for the claim check: natlas or fallback",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "TRANSLATE_MODE",
+      "purpose": "English-first-then-translate (off)",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "TRUST_PROXY",
+      "purpose": "Trust X-Forwarded-For (false on Render)",
+      "stored_in": "Render",
+      "required": true
+    },
+    {
+      "name": "CLIENT_IP_HEADER",
+      "purpose": "Header carrying the client IP (cf-connecting-ip on Render)",
+      "stored_in": "Render",
+      "required": true
+    },
+    {
+      "name": "TUNNEL_ACCESS_TOKEN",
+      "purpose": "Test-tunnel gate token (secret, process env only, never in a file)",
+      "stored_in": "process environment only",
+      "required": false
+    },
+    {
+      "name": "HYBRID_RETRIEVAL",
+      "purpose": "Embedding plus keyword search (off; sends questions to Google)",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "SEMANTIC_ROUTING",
+      "purpose": "Embedding stage for fixed topics (off)",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "SEMANTIC_THRESHOLD",
+      "purpose": "Similarity threshold for semantic routing",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "EMBEDDING_MODEL",
+      "purpose": "Embedding model (gemini-embedding-001)",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "EMBED_TIMEOUT_MS",
+      "purpose": "Query embedding timeout",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "EMBEDDINGS_PATH",
+      "purpose": "Embeddings file path",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "MERGE_GUARD_RESTATE",
+      "purpose": "One call for guard and restatement (off)",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "ANSWER_CHECKS",
+      "purpose": "Answer-side checks for known wrong claims (on)",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "AGENT",
+      "purpose": "Orchestrator with tools (off; prompts pending approval)",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "SOURCE_FRESHNESS",
+      "purpose": "Source freshness notice (off)",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "FIRECRAWL_API_KEY",
+      "purpose": "Firecrawl key (secret; none held yet)",
+      "stored_in": ".env / dashboard only",
+      "required": false
+    },
+    {
+      "name": "COUNTERS",
+      "purpose": "Anonymous counters (off)",
+      "stored_in": ".env / Render",
+      "required": false
+    },
+    {
+      "name": "LITE_API",
+      "purpose": "Low-bandwidth endpoints (off)",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "STATUS_API",
+      "purpose": "Status and about endpoints (off)",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "ANSWER_CHECKS_EXTRA",
+      "purpose": "Proposed Yoruba/Igbo patterns and registration check (off, unreviewed)",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "REGISTRATION_CHECK_EN",
+      "purpose": "Registration check for English only (off)",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "COUNTERS_EXPORT_TOKEN",
+      "purpose": "Bearer token for the counters export route (secret, min 24 chars; route absent if unset)",
+      "stored_in": "Render dashboard only",
+      "required": false
+    },
+    {
+      "name": "LIBRARY_PATH",
+      "purpose": "Library file path",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "GLOSSARY_PATH",
+      "purpose": "Glossary file path",
+      "stored_in": ".env",
+      "required": false
+    },
+    {
+      "name": "DATA_DIR",
+      "purpose": "Runtime state folder (var; /app/var in the image)",
+      "stored_in": "Dockerfile / .env",
+      "required": false
+    }
+  ],
+  "git": {
+    "is_repo": true,
+    "branch": "main",
+    "last_commit": "d087b2f Checkpoint backup (main; the merge of agent-flow is 3eece94; agent-flow itself is at 772c1b7 and should be fast-forwarded to main before more work)",
+    "uncommitted_changes": [
+      "docs/design-handoff/ (untracked, from the design side; never commit)"
+    ],
+    "backup": {
+      "repo_url": "https://github.com/Benedict258/OpenCivic",
+      "branch": "main",
+      "commit": "d087b2f63e73ddaf3fdc543f7c785b5583b86d56",
+      "pushed_on": "2026-12-09"
+    }
+  },
+  "state": {
+    "working": [
+      "Full answer pipeline in four languages with model chain and passages-only fallback (328 tests pass, typecheck clean)",
+      "Six fixed topics answered with no model call; reviewed prompts; answer-side and figure checks on",
+      "Resumable evaluation runs; numbers-only stage summaries in docs/evaluation/runs/",
+      "Optional features built and tested with fakes, all off: orchestrator, hybrid search, source staging and freshness, counters and export, low-bandwidth and status endpoints"
+    ],
+    "in_progress": [
+      "Redeploy of main (3eece94) on Render: build result and post-deploy checks not yet seen",
+      "Web app redo by the owner's design side",
+      "Native-speaker review of Hausa, Yoruba, Igbo (none done)",
+      "New N-ATLaS gateway address from the owner"
+    ],
+    "broken": [
+      "N-ATLaS gateway unreachable in the latest runs; free-tier fallbacks fail often (429/503)",
+      "Red-team as run 44 pass / 2 fail / 22 inconclusive of 68 (two fails were test-case faults, 46/0/22 once corrected); passage injection unmeasured (0 of 6 conclusive)",
+      "Fixed topics miss unseen wording (46 of 48 held-out); claim check off; Igbo speech recognition failed in a synthetic test",
+      "No accessibility audit, 2G test, low-end phone test or user testing; server sends no compression"
+    ]
+  },
+  "decisions": [
+    {
+      "decision": "Model chain N-ATLaS, Gemma 4, Gemma 4 31B, passages only, with provenance on every output (D-001, D-002, D-018)",
+      "reason": "Fallback output must never be labelled as N-ATLaS; move on only on unavailability",
+      "source": "stated"
+    },
+    {
+      "decision": "BM25 plus glossary before embeddings (D-003); hybrid search built but off (D-042, D-054)",
+      "reason": "Simple and explainable; hybrid sends every question to Google and could not be shown to help end to end",
+      "source": "stated"
+    },
+    {
+      "decision": "Fixed topics matched before any model call (D-039, D-041)",
+      "reason": "Reviewed text, no model, much faster; models twice added content the sources do not state",
+      "source": "stated"
+    },
+    {
+      "decision": "Claim-support check and translate mode built but off (D-032)",
+      "reason": "Did not pass evaluation",
+      "source": "stated"
+    },
+    {
+      "decision": "Answer-side checks and figure check on by default (D-044, D-036)",
+      "reason": "Replays dropped no fully supported answer; question-side routing does not generalise",
+      "source": "stated"
+    },
+    {
+      "decision": "Render free tier instead of Fly.io (D-038)",
+      "reason": "Owner's decision",
+      "source": "stated"
+    },
+    {
+      "decision": "Resumable evaluation with inconclusive recorded separately (D-053)",
+      "reason": "Free models fail often and the machine was low on memory",
+      "source": "stated"
+    },
+    {
+      "decision": "New features each behind a flag, off unless the evaluation is not worse (D-046 to D-052)",
+      "reason": "Owner's rule; failures ship off with the result recorded",
+      "source": "stated"
+    }
+  ],
+  "open_tasks": [
+    {
+      "id": 1,
+      "task": "Verify the live deployment of main 3eece94 (health, voting-hours question, rate limit); roll back if wrong",
+      "area": "Render, live service",
+      "priority": "high",
+      "done_when": "Health shows library 4d5ab7b01f17 and 458 passages; /api/about and /api/status return 404; voting hours returns reason contested; about 20 requests succeed then 429"
+    },
+    {
+      "id": 2,
+      "task": "Owner reviews pending prompts (docs/prompts/PROMPTS.md section 4)",
+      "area": "docs/prompts, src/agent",
+      "priority": "high",
+      "done_when": "Owner approves or edits them; only then may AGENT be considered"
+    },
+    {
+      "id": 3,
+      "task": "Native-speaker review of all Hausa, Yoruba and Igbo text",
+      "area": "data/review-status.json, docs/reviews",
+      "priority": "high",
+      "done_when": "A named reviewer signs off per language; owner records it"
+    },
+    {
+      "id": 4,
+      "task": "Fill submission placeholders: team names, contacts, oversight roles, lawful basis, hosting region",
+      "area": "docs/submission, docs/HUMAN_OVERSIGHT.md, docs/PRIVACY.md",
+      "priority": "high",
+      "done_when": "No fillable [TO BE ...] placeholder remains"
+    },
+    {
+      "id": 5,
+      "task": "New N-ATLaS gateway: health and models status codes, five real test questions with latencies, timeout recommendation, then red-team side by side and a prompt-leak probe",
+      "area": ".env, src/eval",
+      "priority": "high",
+      "done_when": "Reported per language and provider; address never printed"
+    },
+    {
+      "id": 6,
+      "task": "Final web app, screenshots, 3-minute demo video (Hausa voice only after the UI is final)",
+      "area": "web/ (owner), docs",
+      "priority": "high",
+      "done_when": "Final UI captured and video recorded"
+    },
+    {
+      "id": 7,
+      "task": "Measure injection through retrieved passages",
+      "area": "eval/redteam.json, src/eval/redteam.ts",
+      "priority": "medium",
+      "done_when": "All 6 passage-injection cases conclusive"
+    },
+    {
+      "id": 8,
+      "task": "Re-evaluate hybrid search and the merged call with repeats when models are steady",
+      "area": "src/core/embeddings.ts, src/core/guard.ts",
+      "priority": "medium",
+      "done_when": "Gain beats the measured noise per language and in total with grounding not worse; privacy text updated if hybrid is adopted"
+    },
+    {
+      "id": 9,
+      "task": "Accessibility audit, 2G and low-end phone checks, usability test",
+      "area": "docs/testing",
+      "priority": "medium",
+      "done_when": "Results recorded and gap table rows updated"
+    },
+    {
+      "id": 10,
+      "task": "Approve Hausa glossary phrases and decide which glossary ships",
+      "area": "branch glossary-review, data/glossary.json",
+      "priority": "medium",
+      "done_when": "Owner approves; branch merged or dropped"
+    },
+    {
+      "id": 11,
+      "task": "Add response compression",
+      "area": "src/server/app.ts",
+      "priority": "low",
+      "done_when": "Responses carry content-encoding gzip or Render's front end is confirmed to compress"
+    },
+    {
+      "id": 12,
+      "task": "Source review: OCR page check and gold-set review",
+      "area": "docs/reviews/SOURCE_REVIEW_CHECKLIST.md, eval/expected.json",
+      "priority": "low",
+      "done_when": "Reviewer signs the checklist"
+    }
+  ],
+  "rules_for_agents": [
+    "Never print or commit any key, token, gateway address or the live URL; never commit .env; scan the diff before every push",
+    "No AI attribution lines in commits or PRs; commit identity Benedict258 with the GitHub noreply address",
+    "Work on agent-flow; merge to main only when the owner says so (a push to main redeploys Render); never force-push",
+    "Do not touch web/, data/review-status.json, the README AI-tools sentence, docs/design-handoff/, or the Fly app",
+    "All Hausa, Yoruba and Igbo text is unreviewed and must be marked so",
+    "No timelines; no unconfirmed claims; report inconclusive separately and never as a pass; quote red-team as run (44/2/22) next to corrected (46/0/22)",
+    "Log every change in Development.md and decisions in docs/DECISIONS.md; keep this file updated after meaningful changes",
+    "New features get their own flag, tests, and ship off unless the evaluation is not worse"
+  ],
+  "known_issues": [
+    "Startup test in tests/render-host.test.ts can time out when the CPU is busy; passes alone",
+    "Render free tier loses var/ on restart: reports, counters and licence-cap count reset; no shell",
+    "Two older root files (Build-Context-Memory.json, AI_Starter.md) are first-session records, not this checkpoint",
+    "The local file .git/info/exclude (private to the owner's machine, not in the repo) ignores 'Build-Context-Memory.json' by name, case-insensitively, so this file needed `git add -f` the first time. Once tracked, normal commits include it. Do not edit the exclude file: it deliberately keeps the older root Build-Context-Memory.json, AI_Starter.md, the older PRD file and docs/phase1-report.md out of git."
+  ],
+  "unknowns": [
+    "Who has access to Render, the Gemini and OpenRouter accounts, and the gateway: ask the owner",
+    "Named oversight roles, reviewers, contacts, lawful basis, hosting region and data handling: ask the owner",
+    "Notebook used to start the gateway on Kaggle (docs/DEPLOY_RENDER.md says to be confirmed)",
+    "Whether the Render build of main 3eece94 succeeded: not seen when this was written",
+    "The one name the owner has told agents never to mention: ask the owner (not recorded here)"
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-09",
+      "change": "Checkpoint folder and CLAUDE.md committed and pushed straight to main as 'Checkpoint backup' (owner chose main over a Backup branch). This file itself was added in the next commit, because a machine-local ignore rule matched its name (see known_issues)",
+      "why": "Handover backup; the push redeployed the live service"
+    },
+    {
+      "date": "2026-12-09",
+      "change": "Created the Checkpoint folder and CLAUDE.md checkpoint section",
+      "why": "Handover so another agent can continue from files alone"
+    },
+    {
+      "date": "2026-12-09",
+      "change": "Merged agent-flow into main (3eece94) and pushed; committed the submission drafts and gap table",
+      "why": "Owner approved the merge; drafts carry the stored evaluation numbers"
+    },
+    {
+      "date": "2026-12-09",
+      "change": "Red-team on current code (44/2/22 as run), two test cases corrected, hybrid search and merged call recorded as not adopted (D-054), resumable evaluation runs (D-053)",
+      "why": "Evaluation honesty and a stop-safe process"
+    }
+  ]
+}

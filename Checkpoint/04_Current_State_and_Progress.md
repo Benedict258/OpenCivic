@@ -2,8 +2,8 @@
 
 ## Git (read on 2026-12-09)
 - Repository: `Benedict258/OpenCivic` on GitHub (public), a fork of the hackathon template; remotes `origin` and `upstream`.
-- Current branch: `agent-flow`, last commit `772c1b7` ("Bring the submission drafts and gap table up to date ..."), pushed.
-- `main`: `3eece94` ("Merge agent-flow into main"), a normal merge commit, pushed on 2026-12-09, which triggers a Render redeploy. Previous `main` was `64a28299ca3745b8eba1543f8b5669723bc75165` (rollback point; see `08` for the rollback commands).
+- `main` is the branch last worked on: `d087b2f` ("Checkpoint backup", adds this folder and `CLAUDE.md`), pushed on 2026-12-09. Before it: `3eece94` ("Merge agent-flow into main", a normal merge commit). Pushes to `main` redeploy Render. Previous `main` before the merge was `64a28299ca3745b8eba1543f8b5669723bc75165` (rollback point; commands in `08`).
+- `agent-flow` is at `772c1b7`, fully contained in `main`. Working branch for new work: switch to `agent-flow` and fast-forward it to `main` (`git checkout agent-flow && git merge --ff-only main`) before continuing; merge to `main` again only when the owner says so.
 - Local branch `glossary-review` (2 commits ahead of `main`): draft Hausa glossary phrases. **Not pushed until the owner approves the Hausa phrases.**
 - Uncommitted: only `docs/design-handoff/` (untracked, from the design side; **never commit it**; `docs/design-handoff.zip` is ignored).
 - 88 commits since 2026-09-28.
