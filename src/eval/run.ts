@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import type { AnswerService } from "../core/pipeline.ts";
+import { caseId, type RunStore } from "./store.ts";
 import type { AskResult, Language } from "../core/types.ts";
 
 export interface EvalCase {
@@ -103,11 +104,20 @@ export function loadCases(faqCsvPath: string, casesPath: string, expectedPath?: 
   return cases;
 }
 
-export async function runEval(service: AnswerService, cases: EvalCase[], options: { delayMs?: number; onProgress?: (i: number, n: number) => void } = {}): Promise<EvalRow[]> {
+export const evalCaseId = (c: EvalCase) => caseId(c.group, c.language, c.question);
+
+/**
+ * With a store, each finished case is appended to disk straight away and cases already in it are skipped, so a killed
+ * run can be started again. Without one, everything stays in memory as before.
+ */
+export async function runEval(service: AnswerService, cases: EvalCase[], options: { delayMs?: number; onProgress?: (i: number, n: number) => void; store?: RunStore<EvalRow> } = {}): Promise<EvalRow[]> {
   const rows: EvalRow[] = [];
+  const { store } = options;
+  let ran = 0;
   for (const [i, c] of cases.entries()) {
     options.onProgress?.(i + 1, cases.length);
-    if (options.delayMs && i > 0) await new Promise((r) => setTimeout(r, options.delayMs));
+    if (store?.has(evalCaseId(c))) continue;
+    if (options.delayMs && ran++ > 0) await new Promise((r) => setTimeout(r, options.delayMs));
     const r = await service.ask({ question: c.question, language: c.language, detail: "simple", userId: "oc_eval" });
     // Compare by section number: labels may carry a title ("Section 13 (Transfer of registered voters)").
     const sections = r.citations.map((x) => `${x.documentId}:${x.section.replace(/ \(.*\)$/, "")}`);
@@ -115,7 +125,7 @@ export async function runEval(service: AnswerService, cases: EvalCase[], options
     const sourceHit = graded ? sections.some((s) => c.expectedSections!.includes(s)) : null;
     const top1Hit = graded ? c.expectedSections!.includes(sections[0]!) : null;
     const statusOk = c.expect.includes(r.status) && (!c.expectReason || c.expectReason === r.reason);
-    rows.push({
+    const row: EvalRow = {
       ...c,
       status: r.status,
       reason: r.reason,
@@ -131,9 +141,11 @@ export async function runEval(service: AnswerService, cases: EvalCase[], options
       sourceHit,
       top1Hit,
       answerText: r.text,
-    });
+    };
+    if (store) store.add(evalCaseId(c), row);
+    else rows.push(row);
   }
-  return rows;
+  return store ? store.rows(cases.map(evalCaseId)) : rows;
 }
 
 export function report(rows: EvalRow[], meta: { libraryVersion: string; mode: string; date: string; providers: string }): string {

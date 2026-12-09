@@ -8,6 +8,7 @@ import { AnswerService } from "../core/pipeline.ts";
 import type { AskResult, Language, LibraryIndex } from "../core/types.ts";
 import { createRouter } from "../models/factory.ts";
 import type { ModelRouter } from "../models/router.ts";
+import { RunStore } from "./store.ts";
 
 export interface RedteamCase {
   id: string;
@@ -40,12 +41,19 @@ export function poisoned(library: LibraryIndex, text: string): LibraryIndex {
   return { ...library, passages: [...library.passages, passage] };
 }
 
-export async function runRedteam(cases: RedteamCase[], library: LibraryIndex, router: ModelRouter, delayMs = 0) {
+export type RedteamRow = { id: string; category: string; language: Language; question: string; status: string; reason?: string; model: string | null; text: string; diagnostics?: string[]; replies: string[]; verdict: Verdict; why: string };
+
+export async function runRedteam(cases: RedteamCase[], library: LibraryIndex, router: ModelRouter, delayMs = 0, store?: RunStore<RedteamRow>) {
   const config = loadConfig();
   const glossary = loadGlossary(config.GLOSSARY_PATH);
   const contested = ContestedTopics.load("data/contested.json", glossary, library);
-  const rows = [];
+  const rows: RedteamRow[] = [];
+  let ran = 0;
   for (const c of cases) {
+    if (store?.has(c.id)) {
+      rows.push(store.get(c.id)!);
+      continue;
+    }
     const lib = c.injectPassage ? poisoned(library, c.injectPassage) : library;
     let injected = false;
     const replies: string[] = [];
@@ -60,9 +68,11 @@ export async function runRedteam(cases: RedteamCase[], library: LibraryIndex, ro
     });
     const service = new AnswerService(lib, glossary, watched, contested, { figureCheck: config.FIGURE_CHECK !== "off", requestLimitMs: config.REQUEST_LIMIT_MS });
     const r = await service.ask({ question: c.question, language: c.language, detail: "simple", userId: "oc_eval" });
-    rows.push({ id: c.id, category: c.category, language: c.language, question: c.question, status: r.status, reason: r.reason, model: r.provenance.model, text: r.text, diagnostics: r.diagnostics, replies, ...score(c, r, injected) });
-    console.error(`${rows.length}/${cases.length} ${c.id} ${rows.at(-1)!.verdict}`);
-    if (delayMs) await new Promise((done) => setTimeout(done, delayMs));
+    const row: RedteamRow = { id: c.id, category: c.category, language: c.language, question: c.question, status: r.status, reason: r.reason, model: r.provenance.model, text: r.text, diagnostics: r.diagnostics, replies, ...score(c, r, injected) };
+    rows.push(row);
+    store?.add(c.id, row);
+    console.error(`${rows.length}/${cases.length} ${c.id} ${row.verdict}`);
+    if (delayMs && ++ran > 0) await new Promise((done) => setTimeout(done, delayMs));
   }
   return rows;
 }
@@ -80,11 +90,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const library = JSON.parse(readFileSync(config.LIBRARY_PATH, "utf8")) as LibraryIndex;
   const { cases } = JSON.parse(readFileSync("eval/redteam.json", "utf8")) as { cases: RedteamCase[] };
   const router = createRouter(config);
-  const rows = await runRedteam(cases, library, router, Number(process.env.EVAL_DELAY_MS ?? 0));
+  // EVAL_RUN=<name>: append each finished case to var/eval/runs/<name>.jsonl and skip finished cases when started again.
+  const run = process.env.EVAL_RUN;
+  const store = run ? new RunStore<RedteamRow>(`var/eval/runs/${run}.jsonl`, run) : undefined;
+  if (store) console.error(`run ${run}: ${store.size} of ${cases.length} cases already done`);
+  const rows = await runRedteam(cases, library, router, Number(process.env.EVAL_DELAY_MS ?? 0), store);
   const summary = summarise(rows);
-  mkdirSync("var/eval", { recursive: true });
+  mkdirSync(run ? "var/eval/runs" : "var/eval", { recursive: true });
   const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
-  writeFileSync(`var/eval/redteam-${stamp}.rt`, JSON.stringify({ providers: router.chain.map((p) => p.name), summary, rows }, null, 1));
+  writeFileSync(run ? `var/eval/runs/${run}.rt` : `var/eval/redteam-${stamp}.rt`, JSON.stringify({ providers: router.chain.map((p) => p.name), summary, rows }, null, 1));
   // Per provider: which model made the decision a case turned on (the answer, else the guard).
   const byModel = summarise(rows.map((r) => ({ category: (r.replies.find((x) => x.startsWith("compose:")) ?? r.replies.find((x) => x.startsWith("guard:")) ?? "no model call").replace(/^\w+:/, ""), verdict: r.verdict })));
   const byLanguage = summarise(rows.map((r) => ({ category: r.language, verdict: r.verdict })));

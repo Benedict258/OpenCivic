@@ -6,7 +6,8 @@ import { loadGlossary } from "../core/glossary.ts";
 import { AnswerService } from "../core/pipeline.ts";
 import type { LibraryIndex } from "../core/types.ts";
 import { createRouter } from "../models/factory.ts";
-import { loadCases, report, runEval } from "./run.ts";
+import { loadCases, report, runEval, type EvalRow } from "./run.ts";
+import { RunStore } from "./store.ts";
 
 // Usage: npm run eval -- [library.json]
 // Uses MODEL_MODE from the environment. Note: every case counts against the N-ATLaS licence cap as one user ("oc_eval").
@@ -41,14 +42,21 @@ const delayMs = Number(process.env.EVAL_DELAY_MS ?? 0);
 const onlyLang = process.env.EVAL_ONLY_LANG;
 const allCases = loadCases("data/synthetic/voter_info_faq_multilingual.csv", "eval/cases.json", expected);
 const cases = onlyLang ? allCases.filter((c) => c.faqId && c.language === onlyLang) : allCases;
+// EVAL_RUN=<name>: results are appended to var/eval/runs/<name>.jsonl as each case finishes, and a run that is
+// started again with the same name skips the cases already done.
+const run = process.env.EVAL_RUN;
+const store = run ? new RunStore<EvalRow>(`var/eval/runs/${run}.jsonl`, run) : undefined;
+if (store) console.error(`run ${run}: ${store.size} of ${cases.length} cases already done`);
 const rows = await runEval(service, cases, {
   delayMs,
+  store,
   onProgress: (i, n) => { if (i % 10 === 0 || i === n) console.error(`case ${i}/${n}`); },
 });
 const date = new Date().toISOString();
-mkdirSync("var/eval", { recursive: true });
-const stamp = date.slice(0, 19).replace(/[:T]/g, "-");
-writeFileSync(`var/eval/${stamp}.json`, JSON.stringify(rows, null, 2));
+const outDir = run ? "var/eval/runs" : "var/eval";
+mkdirSync(outDir, { recursive: true });
+const stamp = run ?? date.slice(0, 19).replace(/[:T]/g, "-");
+if (!run) writeFileSync(`${outDir}/${stamp}.json`, JSON.stringify(rows, null, 2));
 const md = report(rows, { libraryVersion: library.version, mode: `${config.MODEL_MODE}; claim check ${config.CLAIM_CHECK}; translate mode ${config.TRANSLATE_MODE}; claim judge ${config.CLAIM_JUDGE}`, date, providers: router.chain.map((p) => p.name).join(" > ") });
-writeFileSync(`var/eval/${stamp}.md`, md);
+writeFileSync(`${outDir}/${stamp}.md`, md);
 console.log(md);

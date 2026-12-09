@@ -435,3 +435,7 @@ Reachability by list or key requests only, cached. Facts are read from repositor
 ## D-052 · Protected counters export
 
 Render's free tier has no shell, so counters could not be read there. The route exists only with counters on and a token set; bearer token compared in constant time; 5 requests a minute; aggregates only. It does not stop the counts being lost at restart or redeploy. The request log records method, path and status, not headers.
+
+## D-053 · Resumable evaluation runs
+
+Each finished case is appended to `var/eval/runs/<name>.jsonl` (run name, case id, result); a run started again with the same name skips finished cases, ignores a half-written last line and starts the next on a new line (a test kills a run and resumes it). Where no model could write or check an answer the case is recorded as inconclusive and never as a pass; passages shown because a code check rejected a written answer are a real result. One process at a time, Node limited to 512 MB, stage summaries (numbers only) in `docs/evaluation/runs/`.

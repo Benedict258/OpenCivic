@@ -402,3 +402,7 @@ Yoruba and Igbo patterns and a registration check behind ANSWER_CHECKS_EXTRA, wi
 ## 2026-12-08 · Pending prompts listed, counters export, registration check split (D-051, D-052)
 
 Prompts document has a pending-approval section. Protected counters export with tests. English-only registration flag (off) and a replay mode for new answers.
+
+## 2026-12-09 · Resumable evaluation runs and stage summaries (D-053)
+
+Append-only results per case, resume after a kill, inconclusive recorded separately, summary writer.
