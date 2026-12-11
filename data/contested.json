@@ -24,7 +24,14 @@
           "\\b(kama|n.ono) (pvc|kaadi)",
           "\\bkwafi\\w* (na |ta )?(pvc|katin)",
           "\\beda (pvc|kaadi)",
-          "\\bmbiputa (pvc|kaadi)"
+          "\\bmbiputa (pvc|kaadi)",
+          "\\b(photo|picture|image|snapshot|soft ?copy|scan(ned)?|screen ?shot)\\b.{0,40}\\b(pvc|voter'?s? card|voters card|my card)\\b",
+          "\\b(pvc|voter'?s? card|voters card|my card)\\b.{0,30}\\bon (my|the|a) phone\\b",
+          "\\bprint(ed)? (my |the )?(pvc|voter'?s? card|card)\\b.{0,40}\\b(internet|online|website|portal)\\b",
+          "\\b(paper|printed) (version|copy)\\b.{0,40}\\b(internet|online|website|portal)\\b",
+          "\\bhoton (katin|pvc)",
+          "\\baworan kaadi\\b",
+          "\\bfoto kaadi\\b"
         ]
       },
       "sources": [
@@ -95,7 +102,18 @@
       "triggers": {
         "patterns": [
           "\\b(pvc|voter'?s'? card|voters? card|permanent voter'?s? card|katin (zabe|pvc)\\w*|katina zabe|kaadi( idibo| vootu| ndebanye aha)?)\\b.{0,60}\\b(lost|lose|stolen|stole|damaged?|defaced|torn|destroyed|missing|misplaced|spoil(t|ed)?|burnt|bace|lalace|yage|sace|sonu|so nu|baje|ti ya|won ji|ji kaadi|efuo|furu|mebie|emebiela|mebiri|adowala|dowara|zuru)\\b",
-          "\\b(lost|lose|stolen|stole|damaged?|defaced|torn|destroyed|missing|misplaced|spoil(t|ed)?|burnt|bace|lalace|yage|sace|sonu|so nu|baje|ti ya|won ji|ji kaadi|efuo|furu|mebie|emebiela|mebiri|adowala|dowara|zuru)\\b.{0,60}\\b(pvc|voter'?s'? card|voters? card|permanent voter'?s? card|katin (zabe|pvc)\\w*|katina zabe|kaadi( idibo| vootu| ndebanye aha)?)\\b"
+          "\\b(lost|lose|stolen|stole|damaged?|defaced|torn|destroyed|missing|misplaced|spoil(t|ed)?|burnt|bace|lalace|yage|sace|sonu|so nu|baje|ti ya|won ji|ji kaadi|efuo|furu|mebie|emebiela|mebiri|adowala|dowara|zuru)\\b.{0,60}\\b(pvc|voter'?s'? card|voters? card|permanent voter'?s? card|katin (zabe|pvc)\\w*|katina zabe|kaadi( idibo| vootu| ndebanye aha)?)\\b",
+          "\\b(can'?t|cannot|could ?n'?t|unable to) (find|locate)\\b.{0,20}\\b(pvc|voter'?s'? card|voters? card|katin (zabe|pvc)\\w*|katina zabe|kaadi( idibo| vootu)?)",
+          "\\b(pvc|voter'?s'? card|voters? card|katin (zabe|pvc)\\w*|katina zabe|kaadi( idibo| vootu)?)\\b.{0,60}\\b(wet|soaked|faded|fading|unreadable|ruined|cracked|broken|washed|tore|torn|chewed|burned|can'?t be read|cannot be read)\\b",
+          "\\b(tore|ruined|washed|soaked|broke|cracked)\\b.{0,20}\\b(pvc|voter'?s'? card|voters? card|katin (zabe|pvc)\\w*|katina zabe|kaadi( idibo| vootu)?)",
+          "\\breplace(ment)?\\b.{0,20}\\b(pvc|voter'?s'? card|voters? card|katin (zabe|pvc)\\w*|katina zabe|kaadi( idibo| vootu)?)",
+          "\\b(pvc|voter'?s'? card|voters? card|katin (zabe|pvc)\\w*|katina zabe|kaadi( idibo| vootu)?)\\b.{0,20}\\breplace(ment)?\\b",
+          "\\bban (ga|gan|samu)\\b.{0,10}\\b(katin|pvc)",
+          "\\b(katin|pvc)\\w*\\b.{0,30}\\bban (ga|gan) (shi )?ba\\b",
+          "\\b(mi o|n ko|emi ko) ri (kaadi|pvc)",
+          "\\b(kaadi|pvc)\\b.{0,30}\\bmi o ri\\b",
+          "\\bahughi m (kaadi|pvc)",
+          "\\b(kaadi|pvc)\\b.{0,30}\\bahughi m\\b"
         ]
       },
       "sources": [
@@ -153,7 +171,17 @@
           "\\bila\\b.{0,40}\\b2[.:]30\\b",
           "\\b(tan|pari)\\b.{0,60}\\blori ila\\b",
           "\\bahiri\\b.{0,40}\\b2[.:]30\\b",
-          "\\boge (agwu|gwuru)\\b.{0,60}\\bahiri\\b"
+          "\\boge (agwu|gwuru)\\b.{0,60}\\bahiri\\b",
+          "\\b(got|get|arrived?|reached?|came|come)\\b.{0,40}\\bbefore (2[.:]?30|closing|the close)\\b",
+          "\\b(still|already) (waiting|on the queue|in the queue|in line|on the line)\\b.{0,60}\\b(clos\\w*|time|hour|2[.:]30)\\b",
+          "\\b(clos\\w*) (time|hour)\\b.{0,60}\\b(still|already) (waiting|on the queue|in the queue|in line|on the line)\\b",
+          "\\b(turn|send) (me|us|people|them|voters) (away|back)\\b.{0,40}\\b(clos\\w*|2[.:]30)\\b",
+          "\\b(clos\\w*|2[.:]30)\\b.{0,40}\\b(turn|send) (me|us|people|them|voters) (away|back)\\b",
+          "\\b(still )?vote (after|past) (2[.:]30(\\s?pm)?|closing time)\\b",
+          "\\bkafin karfe 2[.:]30\\b",
+          "\\bki aago 2[.:]30\\b",
+          "\\bsaaju aago 2[.:]30\\b",
+          "\\btupu elekere 2[.:]30\\b"
         ]
       },
       "sources": [
@@ -201,7 +229,20 @@
           "\\bibudo idibo wo ni mo\\b",
           "\\bebee ka m ga-?\\s?(atu|tuo) vootu\\b",
           "\\bchota\\b.{0,40}\\b(ebe|vootu)",
-          "\\bkedu ebe (ntuli aka|ituli vootu) m (no|di)\\b"
+          "\\bkedu ebe (ntuli aka|ituli vootu) m (no|di)\\b",
+          "\\b(look up|find out|check)\\b.{0,30}\\b(polling (unit|station)|station|place)\\b.{0,20}\\b(assigned|allotted|allocated|for me|to me)\\b",
+          "\\b(polling (unit|station)|station|place)\\b.{0,10}\\b(assigned|allotted|allocated)\\b.{0,10}\\b(to )?me\\b",
+          "\\b(was i|am i|i was|i am|i'?m) (assigned|allotted|allocated) to vote\\b",
+          "\\bwhere (am i|i am|i'?m|i was) (meant|supposed|assigned|allotted|registered) to vote\\b",
+          "\\b(don'?t|do not|didn'?t|did not) know where (i am |i'?m |i )?(supposed |meant )?(to |should |will |can )?vote\\b",
+          "\\b(forgot|forgotten|can'?t remember|cannot remember|don'?t remember)\\b.{0,30}\\b(polling (unit|station)|where (i|to) (am )?(supposed to |meant to |should )?vote|place (i am |i'?m )?(meant|supposed) to vote)\\b",
+          "\\bna manta (inda|wurin|rumfa)",
+          "\\bban san inda zan (yi zabe|kada kuri|jefa kuri)",
+          "\\b(gbagbe|mi o mo) ibi ti mo (ti )?(ye ki n|maa|yoo) dibo\\b",
+          "\\b(echefuru m|amaghi m) ebe m (ga-?\\s?atu|kwesiri itu|ga-?\\s?atuo) vootu\\b"
+        ],
+        "exclude": [
+          "\\bwho to vote for\\b|\\bwho (should|will) i vote\\b"
         ]
       },
       "answerPatterns": [
@@ -251,11 +292,24 @@
           "\\b(canja|canza|sauya|mayar)\\w*\\b.{0,30}(rajista|rumfar zabe|wurin zabe)",
           "\\bgbe iforukosile\\b",
           "\\byi ibudo idibo (mi )?pada\\b",
-          "\\b(ibufe|bufee|igbanwe)\\b.{0,20}(ndebanye aha|ebe ntuli aka)"
+          "\\b(ibufe|bufee|igbanwe)\\b.{0,20}(ndebanye aha|ebe ntuli aka)",
+          "\\b(moved|relocated|relocating|moving|posted|transferred)\\b.{0,40}\\b(another|a different|a new|new) (state|city|town|lga|ward|constituency|place|area)\\b",
+          "\\b(another|a different) (state|lga|ward|constituency)\\b.{0,30}\\bfrom where i (registered|first registered)\\b",
+          "\\bvote in (another|a different) (state|lga|ward|constituency)\\b",
+          "\\bregistered where i (live|stay|reside) now\\b",
+          "\\b(name|names) on the register where i (live|stay|reside)\\b",
+          "\\bnew job\\b.{0,40}\\b(another|a different) (state|city|town)\\b",
+          "\\b(na koma|na tashi)\\b.{0,40}\\b(wata jiha|zuwa)\\b",
+          "\\bsabon aiki\\w*\\b.{0,30}\\bwata jiha\\b",
+          "\\b(ti ko lo|kuro ni)\\b.{0,40}\\b(ipinle miran|lo si)\\b",
+          "\\bise tuntun\\b.{0,30}\\bipinle miran\\b",
+          "\\b(akwagara m|kwaga)\\b",
+          "\\boru ohuru\\b.{0,30}\\bsteeti ozo\\b"
         ],
         "exclude": [
           "\\b(ballot box(es)?|results?|collation|election date)\\b",
-          "\\b(sakamako|akwatunan|ranar zabe|esi idibo|apoti idibo|ojo idibo|nsonaazu|igbe ntuli|ubochi ntuli)"
+          "\\b(sakamako|akwatunan|ranar zabe|esi idibo|apoti idibo|ojo idibo|nsonaazu|igbe ntuli|ubochi ntuli)",
+          "\\b(car|vehicle|around|candidate|party|parties|observe|observer)s?\\b"
         ]
       },
       "sources": [
@@ -299,12 +353,22 @@
           "\\bnigba wo ni idibo (bere|maa bere|yoo bere|pari)\\b",
           "\\baago melo\\b.{0,40}\\bdibo\\b",
           "\\bmgbe ntuli aka na-?\\s?(amalite|ebido|akwusi)",
-          "\\belekere ole\\b.{0,50}\\bvootu\\b"
+          "\\belekere ole\\b.{0,50}\\bvootu\\b",
+          "\\b(what|which) hour\\b.{0,40}\\b(accreditation|accredit\\w*|voting|vote|poll)",
+          "\\baccreditation\\b.{0,20}\\b(begin|begins|start|starts|end|ends|close|closes|commence)\\b",
+          "\\b(when|what time) (does|do|will|is) (accreditation|voting|the poll)\\b.{0,20}\\b(begin|start|end|close|over)\\b",
+          "\\b(how early|earliest|how late|latest time|latest)\\b.{0,40}\\b(vote|voting|accredit\\w*|poll)\\b",
+          "\\bvoting hours\\b|\\bhours? of (the )?poll\\b",
+          "\\bby what time\\b.{0,30}\\b(vote|voted|voting)\\b",
+          "\\baago melo\\b.{0,40}\\bi?dibo\\b",
+          "\\bkarfe nawa\\b.{0,40}\\btantance",
+          "\\bmgbe nkwenye\\b"
         ],
         "exclude": [
           "\\b(registration|register|campaigns?|collation|office|results?)\\b",
           "\\b(rajista|kamfen|ofishin|iforukosile|ipolongo|ofiisi|ndebanye aha|mkpoosa|ulo oru)\\b",
-          "\\bafter\\b.{0,20}\\b(polls?|voting) (close|closes|end|ends)"
+          "\\bafter\\b.{0,20}\\b(polls?|voting) (close|closes|end|ends)",
+          "\\bresults?\\b|\\bannounce"
         ]
       },
       "answerPatterns": [

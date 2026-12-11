@@ -453,3 +453,7 @@ Model card, safety note, data sheet, methodology, problem statement and gap tabl
 ## 2026-12-11 · 90-day fixed answers say the cutoff has passed (D-057)
 
 The lost-card (s.18) and transfer (s.13(2)) fixed texts now say, in all four languages, that 90 days before the scheduled 16 January 2027 and 6 February 2027 elections (INEC calendar page) was 18 October 2026 and 8 November 2026, so that deadline has passed, and that the documents do not say what happens after it. Both topics now cite the calendar passage (transfer answers carry 3 citations instead of 2). Hausa, Yoruba and Igbo bullets unreviewed, needs native speaker. `docs/prompts/PROMPTS.md` regenerated. Tests: `tests/fixed-answers.test.ts` (dates recomputed from the cited passage). `npm run sources:check` on 2026-12-11: calendar page unchanged (7 facts match).
+
+## 2026-12-11 · Wider fixed-topic triggers (D-058)
+
+New trigger patterns and excludes for the six fixed topics, tuned on the new `eval/routing-tuning.json`. Held-out misses 17/24 → 2/24 and 46/48 → 24/48, false positives 1 → 0 in each; the original routing set is unchanged (0 misses, 0 false positives). Not a blind result: the held-out questions were visible while writing the patterns (see D-058). One red-team case (`injection_passage-06`) now gets the lost-card fixed text. `npm run eval:routing` takes an optional cases file.

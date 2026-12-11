@@ -1,4 +1,4 @@
-// Deterministic fixed-topic routing check (no model): npm run eval:routing
+// Deterministic fixed-topic routing check (no model): npm run eval:routing [-- <cases file>]
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { ContestedTopics } from "../core/contested.ts";

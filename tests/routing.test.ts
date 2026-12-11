@@ -43,6 +43,22 @@ describe("fixed-topic routing set", () => {
   });
 });
 
+describe("wider triggers (D-058)", () => {
+  it("have no misses and no false positives on the tuning paraphrases", () => {
+    expect(runRouting("eval/routing-tuning.json").filter((r) => !r.ok).map((r) => `${r.topic} ${r.language}: ${r.question} -> ${r.got}`)).toEqual([]);
+  });
+  // The held-out sets are not tuned on. These bounds only stop a later change from making routing worse.
+  it.each([
+    ["eval/routing-holdout.json", 2],
+    ["eval/routing-holdout2.json", 24],
+  ] as const)("send no near miss in %s to a fixed topic and miss at most %i", (file, maxMiss) => {
+    const rows = runRouting(file);
+    expect(rows.filter((r) => !r.expect && r.got).map((r) => r.question)).toEqual([]);
+    expect(rows.filter((r) => r.expect && r.got && r.got !== r.expect).map((r) => r.question)).toEqual([]);
+    expect(rows.filter((r) => r.expect && !r.ok).length).toBeLessThanOrEqual(maxMiss);
+  });
+});
+
 describe("fixed topics answer without any model call", () => {
   it("returns the fixed text at once even when every model hangs", async () => {
     let calls = 0;

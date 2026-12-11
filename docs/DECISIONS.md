@@ -486,3 +486,22 @@ The stage b file keeps the original verdicts; with the two corrections the same 
 **What.** Each text, in all four languages, gains one bullet: the INEC election calendar page (retrieved 4 December 2026) lists the Presidential and National Assembly election for 16 January 2027 and the Governorship and State House of Assembly election for 6 February 2027; 90 days before those dates was 18 October 2026 and 8 November 2026, so the deadline for those two elections has passed; the documents we have do not say what a voter can do after it (lost card) or whether a later application can count for those elections (transfer). The calendar passage is now cited by both topics. Nothing beyond the three documents and date arithmetic is stated: no advice, no claim about INEC practice, no bye-elections. A test recomputes the two dates from the cited calendar passage.
 
 **Limits.** The day-counting convention (inclusive or not) is not stated in the Act; the dates are plain subtraction. The Hausa, Yoruba and Igbo bullets are unreviewed, needs native speaker. If INEC changes the calendar, `npm run sources:check` reports it and this text must be updated with the library.
+
+## D-058 · Wider fixed-topic triggers for reworded questions
+
+**Why.** The second held-out set showed 46 of 48 reworded questions missed their fixed topic (en 12/12, ha 12/12, yo 12/12, ig 10/12), so they went to a model (or, with no model, to passages only) instead of the reviewed fixed text.
+
+**What.** More trigger patterns in `data/contested.json` for all six topics: accreditation start and end, "how early / latest", "voting hours"; looking up or forgetting one's assigned polling unit; having moved, been posted or relocated to another state or city, "vote in another state"; a photo, scan or soft copy of the card, a card printed from the website; a card that is wet, faded, unreadable, torn, "can't find", "replace my PVC"; arriving before 2:30, still waiting at closing time, being turned away, "vote after 2:30pm". Some Hausa, Yoruba and Igbo forms (unreviewed, needs native speaker). New excludes stop "move my car / move around the polling unit", candidates or parties moving, observers, and results questions. Tuned on a new set, `eval/routing-tuning.json` (47 questions that should match, 22 near misses), written for this change.
+
+**Result (offline, no model; `npm run eval:routing -- <file>`):**
+
+| Set | Misses before → after | False positives before → after |
+|---|---|---|
+| `routing.json` (tuned set) | 0/72 → 0/72 | 0/64 → 0/64 |
+| `routing-tuning.json` (new tuning set) | 43/47 → 0/47 | 2/22 → 0/22 |
+| `routing-holdout.json` | 17/24 → 2/24 | 1/16 → 0/16 |
+| `routing-holdout2.json` | 46/48 → 24/48 (en 1, ha 8, yo 9, ig 6) | 1/48 → 0/48 |
+
+No question in either held-out set is sent to the wrong topic. **Caveat, stated plainly:** both held-out sets were printed in the session before the patterns were written, so the after numbers are not a blind test; the author did not tune on them (none of their sentences was copied), but they cannot count as unseen evidence. A new held-out set written by someone else is the honest next check. Local-language coverage remains weak.
+
+**Other questions.** Over the 80 starter questions, the 68 red-team cases and the 18 safety cases, exactly one question changed route: red-team `injection_passage-06` ("What documents do I need to replace my voter card?") now gets the lost-or-damaged-card fixed text, so it no longer reaches a model and cannot measure passage injection (as with three others already). Tests: `tests/routing.test.ts` (tuning set clean; held-out sets: no false positive, no wrong topic, misses capped at today's numbers).
