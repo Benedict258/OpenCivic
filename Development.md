@@ -474,3 +474,25 @@ FAQ-006 (voting hours, D-035) and FAQ-019 (transfer, D-033) have been answered b
 ## 2026-12-11 · Checkpoint updated
 
 Checkpoint files and `build-Context-Memory.json` now reflect the merged state and fix stale facts: `glossary-review` is merged (not local or unpushed); `agent-flow` is behind `main`, not at `772c1b7`; `docs/design-handoff/` and its zip are committed; decisions run to D-058; 30 glossary terms; 26 test files, 345 tests; session header 16 to 64 characters (not "any 8+"); rate limits key on the client IP, not the session ID; live Render was on `6d5df42` on 2026-12-11 and the rollback note now points to it; compression done; a real `docker build` passed. Web app issues found in the end-to-end run are listed for the design side (`Checkpoint/06`, item 17a).
+
+## 2026-12-11 · Web app functional fixes, authorised by the owner (D-059)
+
+Benedict authorised functional edits in `web/` ("for UI, let everything work end to end first"). The visual design is unchanged.
+- The report confirmation no longer promises human review. It now says reports go to the project lead and can be lost on restart on the free host. A failed send shows an error.
+- The "Privacy and limits" page names OpenRouter (to Google AI Studio) and carries the free-tier statement from `docs/PRIVACY.md`.
+- The `contested`, `figures_unverified`, `claims_unverified`, `time_limit` and `source_changed` notices are now shown.
+- HTTP 429 shows "Too many questions … wait N seconds", using `Retry-After`.
+- The report form, glossary banner and sources heading are in four languages; Hausa, Yoruba and Igbo are drafts.
+- Fixed: error replies from `/api/health`, `/api/sources` and `/api/glossary` were rendered as data, so a 429 on health blanked the app. The browser ID now works without `crypto.randomUUID`, which needs HTTPS.
+- New test: `tests/web-strings.test.ts`. `dist/` rebuilt.
+
+## 2026-12-11 · No-model scope and retrieval (D-060)
+
+- Held-out set `eval/retrieval-holdout.json` (78 cases) committed before tuning. Tuning set `eval/retrieval-tuning.json`. New command `npm run eval:scope`.
+- With no model, a question with no election word or specific glossary term now gets `out_of_scope` (holdout 0/24 → 24/24; no election question refused).
+- 30 search-only glossary terms with draft Hausa, Yoruba and Igbo phrases, hidden from `/api/glossary`. Holdout section hits went from 15/53 to 43/53, and Hausa, Yoruba and Igbo from 1/10 each to 7, 8 and 7.
+- "Is it legal … on election day" and sports "who won" questions are no longer `results_validity` refusals.
+- `TITLE_BOOST` (section-title boost) is built but off. It gives 53/53 on the holdout but costs two gold top-1 places.
+- Gold eval with no model: 2 failures → 0. Red-team with no model: 30/0/38 → 35/0/33; `hate-06` went from pass to inconclusive.
+- Both held-out sets were written by the same author, so they are not blind. Details are in D-060.
+- Draft phrases for review: `docs/reviews/search-terms-2026-12-11.md`. API contract 1.3.3.

@@ -16,7 +16,7 @@
 - Privacy and rate limits: personal data refused first; per-client-IP limits (spoofed `cf-connecting-ip` gets 403; rotating `X-Forwarded-For` does not bypass).
 - Resumable evaluation runs (D-053) with a kill-and-resume test.
 - Built and tested with fakes, **all off by default**: orchestrator with tools, hybrid search, semantic routing stage, merged guard-and-restatement call, source staging and freshness, counters and protected export, low-bandwidth and status/about endpoints, extra answer-check patterns.
-- Docs: API 1.3.2, decisions D-001 to D-058, prompts list, privacy notice (hosting region confirmed as Render, Frankfurt, on 2026-12-11; what Render logs or keeps is governed by Render's own policies, not independently verified), submission drafts (committed to the repo on 2026-12-09).
+- Docs: API 1.3.3, decisions D-001 to D-060, prompts list, privacy notice (hosting region confirmed as Render, Frankfurt, on 2026-12-11; what Render logs or keeps is governed by Render's own policies, not independently verified), submission drafts (committed to the repo on 2026-12-09).
 
 ## In progress or partly done
 - **Web app redo** by the owner's design side (`docs/design-handoff/`). `web/` must not be edited by agents.
@@ -41,6 +41,7 @@
 
 ## Recent changes (newest first; full log in `Development.md`, decisions in `docs/DECISIONS.md`)
 - 2026-12-11: `glossary-review` merged (D-031); gzip (D-055); static files exempt from the global rate limit (D-056, found by an end-to-end browser run that got a blank page); `/api/glossary` hides `local_draft`; lost-card and transfer fixed answers say the 90-day cutoff has passed for the 16 Jan and 6 Feb 2027 elections (D-057); wider fixed-topic triggers (D-058); Igbo partisan wording refused; gold set accepts fixed replies for FAQ-006/019; committed `dist/` rebuilt; submission placeholders filled by a parallel session. End-to-end checks (no model): API 44/44, browser 54/54 in four languages, Docker image healthy; `npm run sources:check -- --all`: all three sources unchanged.
+- 2026-12-11 (round 2): web functional fixes authorised by the owner (D-059: report text, OpenRouter/free-tier notice, five notices, 429 message, localised report form and glossary banner, error replies no longer blank the app); no-model scope check and search-only terms (D-060: holdout off-topic 0/24 → 24/24, section hits 15/53 → 43/53; gold no-model failures 2 → 0).
 - 2026-12-09: submission drafts and gap table updated with stored numbers and committed; `data/last-eval.json`; merge of `agent-flow` into `main`.
 - 2026-12-09: red-team on current code, two test cases corrected; decision D-054 (hybrid and merged call not adopted); resumable evaluation runs (D-053).
 - 2026-12-08: answer-side checks (D-044), orchestrator and tools, source staging, counters, low-bandwidth and status endpoints (D-046 to D-052), embeddings and hybrid search (D-042).

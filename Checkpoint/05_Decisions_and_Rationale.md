@@ -1,6 +1,6 @@
 # 05 Decisions and rationale
 
-Full text, evidence and dates: `docs/DECISIONS.md` (D-001 to D-058; numbers are not always in order). `stated` = written in that file or by the owner; `inferred` = my reading.
+Full text, evidence and dates: `docs/DECISIONS.md` (D-001 to D-060; numbers are not always in order). `stated` = written in that file or by the owner; `inferred` = my reading.
 
 ## Design and safety
 - **Model adapter with provenance on every output (D-001, D-002, D-018).** Fallback output must never be shown as N-ATLaS output; chain N-ATLaS, Gemma 4, Gemma 4 31B, passages only. Move on only when a provider is unavailable, never on a bad answer. *stated*
@@ -32,3 +32,6 @@ Orchestrator with tools; source fetching and freshness (compares against a revie
 
 ## Owner preferences that shaped decisions
 Nothing unconfirmed is claimed; no timelines; no AI attribution; Hausa, Yoruba, Igbo text always marked unreviewed; features ship ON only if the evaluation is not worse; failures ship OFF with the result recorded. *stated*
+
+- **Owner authorised functional `web/` fixes (D-059, 11 Dec 2026).** Visual design unchanged; non-English strings are drafts. *stated*
+- **No-model scope check and search-only glossary terms (D-060).** With no model, off-topic questions get `out_of_scope`; 30 hidden search terms with draft local phrases bridge Hausa, Yoruba and Igbo questions to sections. Section-title boost built but off (costs two gold top-1 places). Held-out set written before tuning, but by the same author. *stated*

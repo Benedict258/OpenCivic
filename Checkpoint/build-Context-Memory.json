@@ -560,17 +560,31 @@
     },
     {
       "id": 13,
-      "task": "Web app issues found in the 2026-12-11 end-to-end run (web/ is the design side's; agents must not edit): report confirmation promises 'will be reviewed by a person'; About page names only Google as fallback (OpenRouter missing); notices contested, figures_unverified, time_limit, claims_unverified, source_changed are not shown; glossary banner is English only; HTTP 429 shows the generic error",
+      "task": "Web app issues from the 2026-12-11 e2e run: fixed under D-059. Left: the About page body, sources document lines and the 'library not built' banner are English",
       "area": "web/",
-      "priority": "medium",
+      "priority": "low",
       "done_when": "Design side fixes or declines each item"
+    },
+    {
+      "id": 14,
+      "task": "Translation review (owner's to-do since 2026-12-11): native-speaker review of the D-059 UI strings, the D-060 search-only draft phrases (docs/reviews/search-terms-2026-12-11.md) and the scope words in src/core/scope.ts",
+      "area": "web/src/i18n.ts, data/glossary.json, src/core/scope.ts",
+      "priority": "medium",
+      "done_when": "A named reviewer signs off per language; wrong phrases deleted"
+    },
+    {
+      "id": 15,
+      "task": "Decide on TITLE_BOOST (D-060): holdout 43/53 -> 53/53 but two gold top-1 losses (FAQ-008 yo/ig)",
+      "area": "src/core/retrieval.ts",
+      "priority": "low",
+      "done_when": "Owner decides, ideally after a held-out set written by someone else"
     }
   ],
   "rules_for_agents": [
     "Never print or commit any key, token, gateway address or the live URL; never commit .env; scan the diff before every push",
     "No AI attribution lines in commits or PRs; commit identity Benedict258 with the GitHub noreply address",
     "Work on agent-flow; merge to main only when the owner says so (a push to main redeploys Render); never force-push",
-    "Do not touch web/, data/review-status.json, the README AI-tools sentence, or the Fly app",
+    "web/: functional fixes allowed since 2026-12-11 (D-059), no visual changes, rebuild and commit dist/ after. Do not touch data/review-status.json, the README AI-tools sentence, or the Fly app",
     "All Hausa, Yoruba and Igbo text is unreviewed and must be marked so",
     "No timelines; no unconfirmed claims; report inconclusive separately and never as a pass; quote red-team as run (44/2/22) next to corrected (46/0/22)",
     "Log every change in Development.md and decisions in docs/DECISIONS.md; keep this file updated after meaningful changes",
@@ -630,6 +644,11 @@
       "date": "2026-12-11",
       "change": "Merged glossary-review (D-031); gzip (D-055); static files exempt from the global rate limit (D-056); /api/glossary hides local_draft (API 1.3.2); 90-day fixed answers say the cutoff has passed (D-057); wider fixed-topic triggers (D-058); Igbo partisan pattern; gold set accepts fixed replies for FAQ-006/019; dist rebuilt; D-050 clarified (/api/about and /api/status 404 unless STATUS_API=on); Checkpoint stale facts fixed",
       "why": "Owner: merge everything to main and make every workflow work end to end"
+    },
+    {
+      "date": "2026-12-11",
+      "change": "Round 2: web functional fixes authorised by the owner (D-059); no-model scope check, search-only glossary terms, guard false positives, optional TITLE_BOOST (D-060); held-out set eval/retrieval-holdout.json; npm run eval:scope; API 1.3.3",
+      "why": "Owner: 'for UI, let everything work end to end first'; off-topic and local-language questions failed with no model"
     }
   ]
 }
