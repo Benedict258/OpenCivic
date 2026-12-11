@@ -6,7 +6,7 @@
 - [x] **No live or institutional system accessed or tested.** The three public documents were downloaded once from public web pages. A change check (`sources:check`) re-reads only the public calendar page. No INEC or NASS system is queried.
 - [x] **Only synthetic, public or authorised data.** Public official documents, and the hackathon's synthetic starter questions. No personal data.
 - [x] **Nonpartisan; no persuasion or microtargeting.** Partisan questions are refused, as are requests to declare results, judge validity or make findings of fraud. Tested in four languages. In the latest red-team (68 cases) the result as run was 44 pass, 2 fail, 22 inconclusive; the two fails were faults in the test cases (46 pass, 0 fail, 22 inconclusive once corrected, on the stored answers), but 22 cases are inconclusive and none of the 6 cases that inject text into a retrieved passage was conclusive.
-- [x] **Human oversight for consequential decisions.** No answer triggers any action. Roles are defined in `docs/HUMAN_OVERSIGHT.md` ([NEEDS BENEDICT: names for the oversight roles, or "none assigned for the prototype"]). A reviewer command-line tool exists for problem reports, but no reviewer is named yet.
+- [x] **Human oversight for consequential decisions.** No answer triggers any action. Roles are defined in `docs/HUMAN_OVERSIGHT.md`: all are held by Benedict Isaac, with no back-ups for the prototype. A reviewer command-line tool exists for problem reports.
 
 ## 2. Risk register
 
@@ -25,13 +25,13 @@
 - **Browser ID:** a random ID stored in the browser, hashed on the server, used only to count users against the N-ATLaS licence cap. Kept up to 30 days.
 - **Voice:** sent once to N-ATLaS speech recognition and never stored by OpenCivic.
 - **Problem reports:** question and answer text is stored only with the user's consent and deleted after 30 days, or earlier on request (by report ID). The note, question and answer text are stripped of phone numbers, emails and ID numbers before storing; names and addresses are not detected.
-- **Lawful basis:** [NEEDS BENEDICT: the lawful basis under the NDPA 2023 to state. The repository records only that problem reports store question and answer text with the user's explicit consent (`docs/DECISIONS.md`); no lawful basis has been decided.]
+- **Lawful basis:** consent, for voluntary problem reports. Legitimate interest, for the minimal technical logs (method, path, status) and for the keyed-hash browser ID used to count users against the N-ATLaS licence limit. Rate limiting uses the network address supplied by the host; it is held in memory for the limit window and not written to OpenCivic's logs.
 - **Minimisation and retention:** as above. Logs record only method, path and status.
 - **Third parties:**
-  - N-ATLaS via the OpenAtlas gateway (retention [NEEDS BENEDICT: gateway retention, if known]);
+  - N-ATLaS via the OpenAtlas gateway (retention not known: not documented by the provider);
   - Google (Gemini API, free tier: content may be used to improve Google products and read by human reviewers);
   - OpenRouter, then Google AI Studio (free tier);
-  - Render (free tier) hosts the live service; hosting region and how Render handles request data: TO BE CONFIRMED.
+  - Render (free tier) hosts the live service; hosting region: Frankfurt (confirmed by the project lead). What Render itself logs or keeps is governed by Render's own policies and has not been independently verified.
   - All of this is disclosed in `docs/PRIVACY.md`. [The in-app notice must say it too: UI owner to confirm.]
 - **NDPA 2023:** data minimisation, purpose limitation, and retention and deletion as above.
 - **Optional features (off):** anonymous counters keep topic, language and outcome only, and are lost at each restart on free hosting. Embedding search would send every question to Google even when N-ATLaS works, so it is off and needs new privacy wording before use.
@@ -70,4 +70,4 @@ Before any institutional pilot (e.g. via the #AI4Elections Development Hub): wri
 ## 6. Statement
 "This prototype is not approved for operational electoral deployment."
 
-Signed: [NEEDS BENEDICT: team representative to sign], [NEEDS BENEDICT: date of signature]
+Signed: Benedict Isaac, Project Lead, 13 December 2026

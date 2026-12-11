@@ -43,7 +43,7 @@ Details are in `DATASHEET.md`.
   - INEC Regulations and Guidelines for the Conduct of Elections, 2026, OCR text, cited by page;
   - INEC Full Election Calendar & Timetable page, retrieved 4 December 2026.
   - 458 passages in total.
-- **Multilingual election glossary:** 26 terms, with draft Hausa, Yoruba and Igbo equivalents.
+- **Multilingual election glossary:** 30 terms, with draft Hausa, Yoruba and Igbo equivalents.
 - **Evaluation questions:**
   - the hackathon's `voter_info_faq_multilingual.csv` (20 questions; English plus Hausa, Yoruba and Igbo columns);
   - 18 extra cases: partisan, personal data, legal advice, results/validity, out of scope.

@@ -54,8 +54,8 @@ OpenCivic stores no user data except problem reports (see `docs/PRIVACY.md`), wh
    - Versioning: each built library has a content hash (currently `4d5ab7b01f17`), reported with every answer.
 
 7. **Maintenance.**
-   - **Owner:** source library owner, [NEEDS BENEDICT: name, or "not yet named"]. Updates follow `sources/README.md`: download, record the hash, extract, check, ingest, test, evaluate, approve, and log the change.
-   - **Errors** are reported through the app's "Report a problem", or to [NEEDS BENEDICT: contact to publish].
+   - **Owner:** source library owner, Benedict Isaac. Updates follow `sources/README.md`: download, record the hash, extract, check, ingest, test, evaluate, approve, and log the change.
+   - **Errors** are reported through the app's "Report a problem", or to Benedict Isaac, [NEEDS BENEDICT: contact email].
 
 8. **Known limitations.**
    - **The OCR text has not been checked page by page.** The priority pages to check are listed in `docs/reviews/SOURCE_REVIEW_CHECKLIST.md`.
@@ -70,13 +70,13 @@ OpenCivic stores no user data except problem reports (see `docs/PRIVACY.md`), wh
 
 1. **Motivation:** lets Hausa, Yoruba and Igbo questions find English source passages, and powers the glossary screen.
 2. **Composition:**
-   - 26 terms. Each has an English term, a one-line English explanation, local-language equivalents (ha, yo, ig), English search expansions, optional everyday English trigger words, and a "generic" flag for words too common to identify a topic.
+   - 30 terms. Each has an English term, a one-line English explanation, local-language equivalents (ha, yo, ig), English search expansions, optional everyday English trigger words, and a "generic" flag for words too common to identify a topic.
    - No personal data.
 3. **Collection:** written by the developer from the hackathon starter FAQ's local-language wording and common usage.
 4. **Preprocessing:** none.
 5. **Uses:** search expansion and display. Not a dictionary or translation resource.
 6. **Distribution:** CC BY 4.0 (OpenCivic authored content).
-7. **Maintenance:** language reviewers, [NEEDS BENEDICT: names per language, or "none yet"]. None has signed off so far. Sign-off is recorded in `docs/reviews/` and `data/review-status.json`.
+7. **Maintenance:** sign-off is recorded in `docs/reviews/` and `data/review-status.json`.
 8. **Limitations:** **all local-language terms are unreviewed drafts.** Some entries were found to be ambiguous and corrected during evaluation; more may exist.
 
 ## C. Contested-topic texts (`data/contested.json`)

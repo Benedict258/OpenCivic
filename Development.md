@@ -430,3 +430,20 @@ Model card, safety note, data sheet, methodology, problem statement and gap tabl
 - **gzip (D-055)**, on by default (`COMPRESSION`). Web bundle 41.6 → 16.2 KB, passages-only ask reply 8.5 → 3.2 KB.
 - **Static files exempt from the global rate limit (D-056).** An end-to-end browser run hit HTTP 429 on the JavaScript bundle after a few page loads from one address, leaving a blank page.
 - `GET /api/glossary` no longer sends `local_draft` phrases (API 1.3.2).
+
+## 2026-12-11 · Submission placeholders filled from the owner's answers
+
+**What:** `docs/HUMAN_OVERSIGHT.md`, `docs/PRIVACY.md`, `docs/submission/` (model card, safety note, data sheet, methodology, gap table, AI-tools disclosure), `docs/reviews/SOURCE_REVIEW_CHECKLIST.md`, `docs/DEPLOY_RENDER.md`, `README.md` (hosting line only; the "AI tools used" sentence is unchanged), `Checkpoint/04`, `Checkpoint/08` and `Checkpoint/build-Context-Memory.json`. Docs only; no code and nothing under `web/`.
+
+- Oversight roles (output reviewer, error manager, source library owner, complaints contact, harms lead), who decides when roles disagree and who can take the service offline: all Benedict Isaac. No back-ups for the prototype.
+- The language reviewer role entries were removed. Hausa, Yoruba and Igbo text stays marked unreviewed where the docs already say so.
+- Authors in the model card: the whole team, Benedict Isaac (project lead), Baridomaka "Barry" (backend), Amanda (product manager) and Benedict Isaac Ochai (graphics / UI-UX).
+- Contact: Benedict's email, not yet given, so every contact is the single marker `[NEEDS BENEDICT: contact email]`.
+- NDPA 2023 lawful basis: consent for voluntary problem reports; legitimate interest for the minimal technical logs (method, path, status) and the keyed-hash browser ID. The code keys rate limits on the client network address (D-034), not on the browser ID; the browser ID's keyed hash counts users against the N-ATLaS licence limit. The docs say this as the code does it.
+- N-ATLaS gateway retention: not known, not documented by the provider.
+- Hosting: Render, Frankfurt region, confirmed by the owner. What Render itself logs or keeps: governed by Render's own policies, not independently verified. The Checkpoint rule that hosting location stays "TO BE CONFIRMED" was updated.
+- Safety statement signed: Benedict Isaac, Project Lead, 13 December 2026.
+- AI-tools disclosure: required by the code of conduct ("disclose AI-tool assistance in your docs", onboarding guide) and the contributing template, so `AI_TOOLS_DISCLOSURE.md` was cut to a short version.
+- Glossary count corrected from 26 to 30 in the model card, data sheet and methodology; the gap table no longer calls `glossary-review` unpushed (merged into `main`, `55e041c`).
+
+**Why:** the owner answered the placeholder questions on 2026-12-11.

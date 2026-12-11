@@ -26,7 +26,7 @@
 - No timelines in plans. No unconfirmed claims: do not add facts or strategy on the owner's behalf; ask.
 - Hausa, Yoruba and Igbo text and test wording is always marked "unreviewed, needs native speaker".
 - Describe OpenAtlas/N-ATLaS as a dependency; do not say "built natively on the OpenAtlas layer". Credit: "Powered by Awarri" on N-ATLaS output only; strip a duplicated `/v1` from the base URL; speech output is MMS.
-- Keep the privacy notice and the personal-data screen. Mock mode is for tests only. Hosting location and data handling stay "TO BE CONFIRMED".
+- Keep the privacy notice and the personal-data screen. Mock mode is for tests only. Hosting region: Render, Frankfurt, confirmed by the owner on 2026-12-11 (this replaces the earlier rule that hosting location stays "TO BE CONFIRMED"). What Render itself logs or keeps is stated as governed by Render's own policies and not independently verified.
 - A confidential concept document exists outside the repo; do not quote it. One name must never be mentioned anywhere (ask the owner).
 - Hausa voice only in the demo video, and only after the UI is final.
 

@@ -16,7 +16,7 @@
 - Privacy and rate limits: personal data refused first; per-client-IP limits (spoofed `cf-connecting-ip` gets 403; rotating `X-Forwarded-For` does not bypass).
 - Resumable evaluation runs (D-053) with a kill-and-resume test.
 - Built and tested with fakes, **all off by default**: orchestrator with tools, hybrid search, semantic routing stage, merged guard-and-restatement call, source staging and freshness, counters and protected export, low-bandwidth and status/about endpoints, extra answer-check patterns.
-- Docs: API 1.3.1, decisions D-001 to D-054, prompts list, privacy notice (hosting location and data handling "TO BE CONFIRMED"), submission drafts (committed to the repo on 2026-12-09).
+- Docs: API 1.3.1, decisions D-001 to D-054, prompts list, privacy notice (hosting region confirmed as Render, Frankfurt, on 2026-12-11; what Render logs or keeps is governed by Render's own policies, not independently verified), submission drafts (committed to the repo on 2026-12-09).
 
 ## In progress or partly done
 - **Web app redo** by the owner's design side (`docs/design-handoff/`). `web/` must not be edited by agents.

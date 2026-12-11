@@ -9,19 +9,21 @@ OpenCivic is designed to need as little data as possible, in line with the Niger
 | A random ID made by your browser (no personal data in it) | To count users against the N-ATLaS licence limit | Kept in your browser. The server turns it into a scrambled code (keyed hash) and never stores or forwards the original | The scrambled code and the date last seen are kept up to 30 days, only while N-ATLaS is in use |
 | Your question | To find the official passages and write the answer | Processed in memory and not stored. Sent to the model that writes the answer (see below) | Not kept by OpenCivic |
 | Your voice recording | To turn speech into text | Sent once to N-ATLaS speech recognition through the OpenAtlas gateway; never written to disk by OpenCivic | Not kept by OpenCivic |
-| A problem report | So a person can review a wrong answer (no reviewer is named yet, so a report may not be read; see `docs/HUMAN_OVERSIGHT.md`) | Stored on the OpenCivic server. Your question and the answer are included **only if you tick the box** | Deleted after 30 days, or earlier if you ask (using the report ID) |
+| A problem report | So a person can review a wrong answer (the output reviewer is named in `docs/HUMAN_OVERSIGHT.md`; on the free host a report can be lost before anyone reads it, see below) | Stored on the OpenCivic server. Your question and the answer are included **only if you tick the box** | Deleted after 30 days, or earlier if you ask (using the report ID) |
 
 We do not ask for or keep names, phone numbers, voter card numbers or locations. Questions that contain such details are refused before they are processed or sent anywhere. Server logs record only the request type and result code: no IP addresses, no questions. The note, question and answer text of a problem report are also stripped of such details before the report is stored.
 
+**Lawful basis (NDPA 2023):** consent, for voluntary problem reports (question and answer text is stored only if you tick the consent box). Legitimate interest, for the minimal technical logs (request method, path and status) and for the keyed-hash browser ID, which is used to count users against the N-ATLaS licence limit. Rate limiting uses the network address supplied by the host, held in memory for the limit window and not written to OpenCivic's logs.
+
 ## Where OpenCivic runs
 
-OpenCivic runs on a free web service from **Render** (which replaced Fly.io). Requests, including your network address, pass through Render's systems. TO BE CONFIRMED: the hosting location, and what Render logs or keeps. Render offers Oregon, Ohio, Virginia, Frankfurt and Singapore, none in Africa (`docs/DEPLOY_RENDER.md`); which one this service uses is not recorded.
+OpenCivic runs on a free web service from **Render** (which replaced Fly.io). Requests, including your network address, pass through Render's systems. The service runs in Render's **Frankfurt** region (confirmed by the project lead, 11 December 2026). What Render itself logs or keeps about requests is governed by Render's own policies and has not been independently verified.
 
 Storage there is temporary. The scrambled ID codes and any problem reports are lost whenever the service restarts, is redeployed or goes to sleep, so a report may be gone before anyone reads it, and there is currently no way to read reports on that host. The periods in the table above are the longest OpenCivic keeps them, not a promise that they are kept that long.
 
 ## Who processes your question
 
-- **N-ATLaS (primary).** Questions, the retrieved official passages and voice recordings go to N-ATLaS through the OpenAtlas gateway. [NEEDS BENEDICT: the gateway's own retention of requests, if known from the gateway operator; otherwise say it is not known]
+- **N-ATLaS (primary).** Questions, the retrieved official passages and voice recordings go to N-ATLaS through the OpenAtlas gateway. How long the gateway keeps requests is not known: the provider does not document it.
 - **First fallback (only if N-ATLaS is unavailable or at capacity).** Your question and the retrieved official passages are sent to **Google**, which runs Gemma 4 (`gemma-4-26b-a4b-it`) through the Gemini API. Answers written this way are labelled with the model's name and host. Voice is never sent to a fallback.
 - **Second fallback (only if the first fallback is also unavailable).** Your question and the retrieved passages are sent to **OpenRouter**, which passes them to the model's provider. For the model used (`google/gemma-4-31b-it:free`), OpenRouter lists one provider: **Google AI Studio**. Answers are labelled with the model and the host, e.g. "OpenRouter / Google AI Studio".
 - **Checks.** After an answer is written, a model is asked whether the answer addresses your question (yes/no). This sends the draft answer, the passages and your question to the same providers listed above. A further check, where a model reads each sentence of the draft against the passages, is built but off by default; if it is switched on it sends the same material to the same providers.
@@ -42,7 +44,7 @@ Both fallbacks currently run on **free (unpaid) tiers**.
 
 - You can use OpenCivic without voice.
 - You can report a problem without including your question.
-- You can ask for a report to be deleted. [NEEDS BENEDICT: complaints contact channel] A report can be deleted with its report ID (`DELETE /api/feedback/:id`, `docs/API.md`), while it is still stored (reports on the free host can be lost on restart).
+- You can ask for a report to be deleted. Contact: Benedict Isaac, [NEEDS BENEDICT: contact email]. A report can be deleted with its report ID (`DELETE /api/feedback/:id`, `docs/API.md`), while it is still stored (reports on the free host can be lost on restart).
 
 ## What OpenCivic is not
 

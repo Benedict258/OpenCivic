@@ -493,10 +493,10 @@
     },
     {
       "id": 4,
-      "task": "Fill submission placeholders: team names, contacts, oversight roles, lawful basis, hosting region",
+      "task": "Fill submission placeholders: done on 2026-12-11 except the contact email",
       "area": "docs/submission, docs/HUMAN_OVERSIGHT.md, docs/PRIVACY.md",
       "priority": "high",
-      "done_when": "No fillable [TO BE ...] placeholder remains"
+      "done_when": "The owner gives the contact email; replace every [NEEDS BENEDICT: contact email]"
     },
     {
       "id": 5,
@@ -574,12 +574,17 @@
   ],
   "unknowns": [
     "Who has access to Render, the Gemini and OpenRouter accounts, and the gateway: ask the owner",
-    "Named oversight roles, reviewers, contacts, lawful basis, hosting region and data handling: ask the owner",
+    "Contact email for the submission and complaints contact: ask the owner. (Oversight roles, lawful basis and hosting region were answered by the owner on 2026-12-11.)",
     "Notebook used to start the gateway on Kaggle (docs/DEPLOY_RENDER.md says to be confirmed)",
     "Whether the Render build of main 3eece94 succeeded: not seen when this was written",
     "The one name the owner has told agents never to mention: ask the owner (not recorded here)"
   ],
   "changelog": [
+    {
+      "date": "2026-12-11",
+      "change": "Applied the owner's answers to the submission placeholders: oversight roles held by Benedict Isaac with no back-ups, language reviewer entries removed, authors are the whole team, NDPA lawful basis, gateway retention not known, hosting region Render Frankfurt, safety statement signed by Benedict Isaac on 13 December 2026; AI-tools disclosure cut to a short version; glossary count 30; contact left as [NEEDS BENEDICT: contact email]",
+      "why": "Owner answered the placeholder questions on 2026-12-11"
+    },
     {
       "date": "2026-12-09",
       "change": "Committed the first-session files, raw sources, dist, var (except runtime state), the design zip and raw evaluation outputs with session scripts",

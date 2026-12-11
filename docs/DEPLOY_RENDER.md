@@ -22,7 +22,7 @@ Facts about Render below follow its documentation as read on 8 December 2026: [f
 - **Keep-alive pings:** the documentation and acceptable use policy read do not mention them either way. Render's terms let it suspend or limit a service at its discretion.
 
 ## 2. Service settings
-Language **Docker**, branch `main`, Dockerfile path `./Dockerfile`, root directory and Docker command empty, instance type **Free**, health check path `/api/health`. Hosting location (region): **TO BE CONFIRMED**.
+Language **Docker**, branch `main`, Dockerfile path `./Dockerfile`, root directory and Docker command empty, instance type **Free**, health check path `/api/health`. Hosting location (region): **Frankfurt** (confirmed by the owner, 11 December 2026).
 
 ## 3. Environment variables (by name)
 Set one by one under Environment. Do not use "Import from .env": it would also set `HOST=127.0.0.1`, which makes the service unreachable.
@@ -120,7 +120,7 @@ Each returns `"reason":"contested"` with citations.
 ## 7. Temporary storage and other open points
 - Problem reports and the licence-cap count are lost on every restart, redeploy or spin-down. The free service has no shell, so there is currently **no way to read reports** on this host.
 - The app's own licence-cap counter cannot be relied on here, because it restarts from zero. The N-ATLaS limit of 1,000 active users per 30 days still applies.
-- Hosting location and how Render handles request data: **TO BE CONFIRMED** (`docs/PRIVACY.md`).
+- Hosting location: **Frankfurt** (confirmed by the owner, 11 December 2026). How Render handles request data: governed by Render's own policies, not independently verified (`docs/PRIVACY.md`).
 - The safety conditions (named reviewers, complaints channel, native-speaker review) still apply.
 
 ## Anonymous counters (optional)

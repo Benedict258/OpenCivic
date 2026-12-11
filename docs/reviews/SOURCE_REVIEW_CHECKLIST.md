@@ -105,6 +105,6 @@ To accept: copy the text into `sources/text/` and update `sources/manifest.json`
 
 ## Sign-off
 
-- Source library owner: [TO BE NAMED]
+- Source library owner: Benedict Isaac
 - Date:
 - Library version reviewed:
