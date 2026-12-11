@@ -37,7 +37,7 @@ OpenCivic/
 ├─ tools/, notebooks/        Organisers' data generator and track notebooks, unchanged
 ├─ docs/
 │  ├─ API.md                 HTTP contract and version table (1.3.1)
-│  ├─ DECISIONS.md           D-001 to D-054 with reasons and evidence
+│  ├─ DECISIONS.md           D-001 to D-058 with reasons and evidence
 │  ├─ DEPLOY_RENDER.md       Live hosting runbook; DEPLOYMENT.md, DEPLOY_FLY.md (kept for the record)
 │  ├─ PRIVACY.md, HUMAN_OVERSIGHT.md, phase1-report.md
 │  ├─ prompts/PROMPTS.md     Every prompt and fixed text (generated)

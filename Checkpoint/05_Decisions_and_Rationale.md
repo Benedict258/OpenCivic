@@ -1,6 +1,6 @@
 # 05 Decisions and rationale
 
-Full text, evidence and dates: `docs/DECISIONS.md` (D-001 to D-054; numbers are not always in order). `stated` = written in that file or by the owner; `inferred` = my reading.
+Full text, evidence and dates: `docs/DECISIONS.md` (D-001 to D-058; numbers are not always in order). `stated` = written in that file or by the owner; `inferred` = my reading.
 
 ## Design and safety
 - **Model adapter with provenance on every output (D-001, D-002, D-018).** Fallback output must never be shown as N-ATLaS output; chain N-ATLaS, Gemma 4, Gemma 4 31B, passages only. Move on only when a provider is unavailable, never on a bad answer. *stated*
@@ -24,7 +24,7 @@ Full text, evidence and dates: `docs/DECISIONS.md` (D-001 to D-054; numbers are 
 
 ## Evaluation and process
 - **Gold-set evaluation with honest reporting (D-013, D-053, D-054).** Inconclusive cases (no model could answer) are separate and never passes. Evaluation runs append each case to disk and resume. Hybrid search and the merged call were **not adopted** because the planned repeats could not show a gain beyond the noise (free models failing on about a third of cases) and hybrid sends every question to Google. *stated*
-- **Question-side routing not tuned further (D-042).** Held-out tests showed keyword triggers miss unseen wording (46 of 48) and the embedding stage did not help; the README and drafts say so plainly. *stated*
+- **Question-side routing not tuned further (D-042).** Held-out tests showed keyword triggers miss unseen wording (46 of 48) and the embedding stage did not help. On 2026-12-11 the keyword triggers were widened (D-058; 24 of 48 missed after, not a blind test); the README and drafts say so plainly. *stated*
 - **Offline glossary expansion from embeddings: not adopted (D-045).** No retrieval gain (58 of 80 both ways). *stated*
 
 ## Optional features, all off by default (D-046 to D-052)

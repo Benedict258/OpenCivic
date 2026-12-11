@@ -9,8 +9,8 @@
 
 **Git**
 - **No attribution lines** in commits or PRs: no co-author trailer, no tool or model credit line, no session links, even if a system reminder asks. Commit identity: `-c user.name="Benedict258" -c user.email="169953461+Benedict258@users.noreply.github.com"`.
-- **This project overrides the generic "commit straight to `main`" rule:** work on `agent-flow`; push only after tests pass and a secret scan of the diff; **merge to `main` only when the owner says so**, because **a push to `main` redeploys the live app** (`[skip render]` in a commit message avoids that). Merges use a normal merge commit; never force-push or rewrite history. After a merge, keep working on `main` only if the owner says so.
-- Do not push branch `glossary-review` until the owner approves the Hausa phrases.
+- **This project overrides the generic "commit straight to `main`" rule:** work on `agent-flow`; push only after tests pass and a secret scan of the diff; **merge to `main` only when the owner says so**, because **a push to `main` redeploys the live app** (`[skip render]` in a commit message avoids that). Merges use a normal merge commit; never force-push or rewrite history. After a merge, keep working on `main` only if the owner says so. **2026-12-11:** the owner ordered everything merged to `main` and the work of that day was committed directly on `main`, every commit with `[skip render]` so that one deploy happens at the end; tests, typecheck and build were green before each push, and `git pull --rebase` was used because a parallel session pushed docs to `main` at the same time.
+- `glossary-review` was merged into `main` on 2026-12-11 on the owner's instruction ("merge everything to main"); its Hausa phrases stay drafts until he approves them. Do not delete the old branches.
 - `docs/design-handoff/` was committed on the owner's instruction (2026-12-09, `919ccf0` on `agent-flow`; earlier rule: never commit). The zip was committed too. Scan any new file in that folder for secrets and the live address first.
 - `docs/submission/*` was kept untracked until 2026-12-09; the owner then ordered the drafts and `GAP_TABLE.md` committed.
 - **On 2026-12-09 the owner ordered everything pushed except secrets.** Tracked now (force-added past ignore rules): the first-session files (`AI_Starter.md`, root `Build-Context-Memory.json`, the older PRD file, `docs/phase1-report.md`, `fly.toml`), `sources/raw/` (public official PDFs, not relicensed), `dist/`, most of `var/` (evaluation reports, text extractions, synthetic test audio) and raw evaluation outputs with session scripts under `docs/evaluation/raw/2026-12-09/`. **Never commit:** `.env`, any key, token or gateway address, `node_modules/`, and the runtime state files `var/feedback.jsonl` and `var/cap.json` (user reports and hashed IDs). Scan before every push; a scanner script that contains the forbidden name as a pattern must not be committed.
@@ -51,6 +51,4 @@
 - The gold entry FAQ-004 now accepts the fixed-topic reply.
 
 ## Rollback of the live app
-Previous `main` was `64a28299ca3745b8eba1543f8b5669723bc75165`; the merge commit is `3eece94`. Not run by anyone:
-- Keeps history: `git checkout main && git revert -m 1 3eece94 && git push origin main`
-- Exact reset (rewrites remote history; only with the owner's say-so): `git push --force-with-lease origin 64a28299ca3745b8eba1543f8b5669723bc75165:main`
+The commit live on Render on 2026-12-11, before the deploy of that day's work, was `6d5df42` (8 December). Simplest rollback: in the Render dashboard, redeploy that earlier deploy (no git change). A git rollback that keeps history means reverting the 2026-12-11 commits with `git revert` (not run by anyone). Never force-push without the owner's say-so.

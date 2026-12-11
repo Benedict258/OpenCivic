@@ -9,12 +9,12 @@ This folder lets someone with no memory of earlier sessions continue the work. E
 1. Read this page, then `04_Current_State_and_Progress.md` and `06_Open_Tasks_and_Next_Steps.md`.
 2. Read `08_Handover_Notes_and_Agent_Rules.md` **before touching anything**. The owner has strict rules.
 3. Run `npm ci`, `npm test`, `npm run typecheck` (commands in `03_Setup_Run_and_Deploy.md`).
-4. Read `docs/DECISIONS.md` (D-001 to D-054) before changing behaviour. Each decision has its reason and its evidence.
+4. Read `docs/DECISIONS.md` (D-001 to D-058) before changing behaviour. Each decision has its reason and its evidence.
 5. Read `Development.md` (newest entries at the bottom) for the full change log.
 
 ## The three most important things
 
-1. **Pushing to `main` redeploys the live app** (Render free web service). Work happens on `agent-flow`; merge to `main` only when the owner says so, after tests and a secret scan. Never print, log or commit any key, token, gateway address or the live URL. `.env` is never committed.
+1. **Pushing to `main` redeploys the live app** (Render free web service). Until 2026-12-11 work happened on `agent-flow` and was merged to `main` only when the owner said so; on 2026-12-11 the owner ordered everything merged to `main`, and that session committed straight to `main` with `[skip render]` on every commit (the owner or the lead agent triggers one deploy). Ask the owner which branch to use next. Always run tests, typecheck and build, and scan for secrets, before a push. Never print, log or commit any key, token, gateway address or the live URL. `.env` is never committed.
 2. **Everything claimed must come from a stored run or a source file.** The owner wants honest numbers: report inconclusive cases separately and never as passes, and always give the as-run red-team result (44 pass, 2 fail, 22 inconclusive) next to the corrected one (46 / 0 / 22). Do not add claims, timelines or strategy on the owner's behalf.
 3. **All Hausa, Yoruba and Igbo text is unreviewed** and must stay marked "unreviewed, needs native speaker". `data/review-status.json` flags change only when a named reviewer signs off; never set them in code. Every new feature is behind its own flag and is **off by default**; only the answer-side checks (D-044) and figure check are on.
 

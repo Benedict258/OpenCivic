@@ -398,33 +398,37 @@
   "git": {
     "is_repo": true,
     "branch": "main",
-    "last_commit": "919ccf0 Add the design handoff package (agent-flow; main is 7bf6f7e)",
+    "last_commit": "see git log; 2026-12-11 work committed straight to main with [skip render]",
     "uncommitted_changes": [],
     "backup": {
       "repo_url": "https://github.com/Benedict258/OpenCivic",
       "branch": "main",
       "commit": "d087b2f63e73ddaf3fdc543f7c785b5583b86d56",
       "pushed_on": "2026-12-09"
-    }
+    },
+    "branches_note": "agent-flow (9d22d2f) and glossary-review (b0a6bdc) are fully merged into main and behind it; not deleted. Live Render service ran 6d5df42 (8 Dec) on 2026-12-11; one deploy of latest main pending."
   },
   "state": {
     "working": [
-      "Full answer pipeline in four languages with model chain and passages-only fallback (328 tests pass, typecheck clean)",
-      "Six fixed topics answered with no model call; reviewed prompts; answer-side and figure checks on",
+      "Full answer pipeline in four languages with model chain and passages-only fallback (26 test files, 345 tests pass, typecheck and build clean; docker build OK, 2026-12-11)",
+      "Six fixed topics answered with no model call; wider triggers (D-058); lost-card and transfer texts say the 90-day cutoff has passed for the 16 Jan and 6 Feb 2027 elections (D-057)",
+      "gzip on compressible replies (D-055); static web files exempt from the global rate limit (D-056)",
+      "End-to-end checks with no model on 2026-12-11: API 44/44, headless browser 54/54 across en/ha/yo/ig incl. offline shell, Docker container healthy",
       "Resumable evaluation runs; numbers-only stage summaries in docs/evaluation/runs/",
-      "Optional features built and tested with fakes, all off: orchestrator, hybrid search, source staging and freshness, counters and export, low-bandwidth and status endpoints"
+      "Optional features built and tested with fakes, all off: orchestrator, hybrid search, source staging and freshness, counters and export, low-bandwidth and status/about endpoints (checked locally with flags on, 2026-12-11)"
     ],
     "in_progress": [
-      "Redeploy of main (3eece94) on Render: build result and post-deploy checks not yet seen",
+      "Deploy latest main on Render (live was 6d5df42 on 2026-12-11), then run the post-deploy checks in Checkpoint/03",
       "Web app redo by the owner's design side",
-      "Native-speaker review of Hausa, Yoruba, Igbo (none done)",
-      "New N-ATLaS gateway address from the owner"
+      "Native-speaker review of Hausa, Yoruba, Igbo (none done); Hausa glossary phrases to be approved by Benedict",
+      "New N-ATLaS gateway (owner restarting it)"
     ],
     "broken": [
       "N-ATLaS gateway unreachable in the latest runs; free-tier fallbacks fail often (429/503)",
-      "Red-team as run 44 pass / 2 fail / 22 inconclusive of 68 (two fails were test-case faults, 46/0/22 once corrected); passage injection unmeasured (0 of 6 conclusive)",
-      "Fixed topics miss unseen wording (46 of 48 held-out); claim check off; Igbo speech recognition failed in a synthetic test",
-      "No accessibility audit, 2G test, low-end phone test or user testing; server sends no compression"
+      "Red-team as run 44 pass / 2 fail / 22 inconclusive of 68 (two fails were test-case faults, 46/0/22 once corrected); passage injection unmeasured (0 of 6 conclusive). A no-model red-team on 2026-12-11 gave 30/0/38 (not comparable)",
+      "Fixed topics still miss unseen wording (24 of 48 on the second held-out set after D-058, not a blind result); claim check off; Igbo speech recognition failed in a synthetic test",
+      "With no model, Yoruba/Igbo questions without a glossary term find no passage; out-of-scope questions get unrelated passages (only the model guard catches them)",
+      "No accessibility audit, 2G test, low-end phone test or user testing"
     ]
   },
   "decisions": [
@@ -472,10 +476,10 @@
   "open_tasks": [
     {
       "id": 1,
-      "task": "Verify the live deployment of main 3eece94 (health, voting-hours question, rate limit); roll back if wrong",
+      "task": "Deploy latest main once (live was 6d5df42 on 2026-12-11), then verify health, voting-hours question, gzip, rate limit; roll back in the Render dashboard if wrong",
       "area": "Render, live service",
       "priority": "high",
-      "done_when": "Health shows library 4d5ab7b01f17 and 458 passages; /api/about and /api/status return 404; voting hours returns reason contested; about 20 requests succeed then 429"
+      "done_when": "Health shows library 4d5ab7b01f17 and 458 passages; /api/about and /api/status return 404 (STATUS_API off); voting hours returns reason contested; replies carry Content-Encoding gzip; about 20 asks succeed then 429"
     },
     {
       "id": 2,
@@ -535,14 +539,14 @@
     },
     {
       "id": 10,
-      "task": "Approve Hausa glossary phrases and decide which glossary ships",
+      "task": "Approve the 21 draft glossary phrases (merged to main as local_draft on 2026-12-11); move approved Hausa ones to local, delete rejected ones",
       "area": "branch glossary-review, data/glossary.json",
       "priority": "medium",
       "done_when": "Owner approves; branch merged or dropped"
     },
     {
       "id": 11,
-      "task": "Add response compression",
+      "task": "Response compression: done 2026-12-11 (D-055); confirm on the live app",
       "area": "src/server/app.ts",
       "priority": "low",
       "done_when": "Responses carry content-encoding gzip or Render's front end is confirmed to compress"
@@ -553,6 +557,13 @@
       "area": "docs/reviews/SOURCE_REVIEW_CHECKLIST.md, eval/expected.json",
       "priority": "low",
       "done_when": "Reviewer signs the checklist"
+    },
+    {
+      "id": 13,
+      "task": "Web app issues found in the 2026-12-11 end-to-end run (web/ is the design side's; agents must not edit): report confirmation promises 'will be reviewed by a person'; About page names only Google as fallback (OpenRouter missing); notices contested, figures_unverified, time_limit, claims_unverified, source_changed are not shown; glossary banner is English only; HTTP 429 shows the generic error",
+      "area": "web/",
+      "priority": "medium",
+      "done_when": "Design side fixes or declines each item"
     }
   ],
   "rules_for_agents": [
@@ -614,6 +625,11 @@
       "date": "2026-12-09",
       "change": "Red-team on current code (44/2/22 as run), two test cases corrected, hybrid search and merged call recorded as not adopted (D-054), resumable evaluation runs (D-053)",
       "why": "Evaluation honesty and a stop-safe process"
+    },
+    {
+      "date": "2026-12-11",
+      "change": "Merged glossary-review (D-031); gzip (D-055); static files exempt from the global rate limit (D-056); /api/glossary hides local_draft (API 1.3.2); 90-day fixed answers say the cutoff has passed (D-057); wider fixed-topic triggers (D-058); Igbo partisan pattern; gold set accepts fixed replies for FAQ-006/019; dist rebuilt; D-050 clarified (/api/about and /api/status 404 unless STATUS_API=on); Checkpoint stale facts fixed",
+      "why": "Owner: merge everything to main and make every workflow work end to end"
     }
   ]
 }

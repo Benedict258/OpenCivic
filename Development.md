@@ -470,3 +470,7 @@ FAQ-006 (voting hours, D-035) and FAQ-019 (transfer, D-033) have been answered b
 
 - `/api/about` and `/api/status`: D-050 now states the intended behaviour. They exist only with `STATUS_API=on` (default off), so the live app returns 404 unless the owner sets the flag in Render; with the flag on, `/api/about` serves `data/last-eval.json` as `lastEvaluation`. The earlier note "`data/last-eval.json` feeds `/api/about`" describes the endpoint, not the live default. `/api/about` now also reports the `compression` setting.
 - README: session header rule (16 to 64 characters, `A-Z a-z 0-9 -`, else HTTP 400 `missing_session`); gzip; removed the outdated "N-ATLaS has not been evaluated yet"; fixed-topic limits updated with the D-058 numbers and the caveat that they are not a blind test. Same fixed-topic update in the model card, safety note and data sheet.
+
+## 2026-12-11 · Checkpoint updated
+
+Checkpoint files and `build-Context-Memory.json` now reflect the merged state and fix stale facts: `glossary-review` is merged (not local or unpushed); `agent-flow` is behind `main`, not at `772c1b7`; `docs/design-handoff/` and its zip are committed; decisions run to D-058; 30 glossary terms; 26 test files, 345 tests; session header 16 to 64 characters (not "any 8+"); rate limits key on the client IP, not the session ID; live Render was on `6d5df42` on 2026-12-11 and the rollback note now points to it; compression done; a real `docker build` passed. Web app issues found in the end-to-end run are listed for the design side (`Checkpoint/06`, item 17a).

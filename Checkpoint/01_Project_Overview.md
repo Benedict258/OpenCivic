@@ -23,7 +23,7 @@ Voting rules are in English legal text and some are read differently by differen
 - Optional features, all off by default: orchestrator with tools and follow-ups, hybrid (embedding) search, source fetching and freshness notice, anonymous counters with protected export, low-bandwidth endpoints, status and about endpoints.
 
 ## Stage
-**Prototype, deployed** on a Render free web service (built from the `Dockerfile` on `main`). The web app is being redone by the owner's design side (`docs/design-handoff/`, untracked); the demo is not final. The N-ATLaS gateway is a temporary, owner-run gateway and was unreachable in the latest evaluations.
+**Prototype, deployed** on a Render free web service (built from the `Dockerfile` on `main`). The web app is being redone by the owner's design side (`docs/design-handoff/`, committed; captured 5 Dec against API 1.1, so partly stale); the demo is not final. The N-ATLaS gateway is a temporary, owner-run gateway and was unreachable in the latest evaluations.
 
 ## Competition context
 - **#AI4Elections Hackathon, Track 3: Inclusive and Multilingual Electoral/Civic Technology**, brief 3A (voter-information assistant). The repo is a fork of the organisers' template (upstream remote `Rise-Networks-AI-Labs/-AI4Elections-Hackathon`); organiser material is unchanged under `docs/01_technical_briefs` to `docs/05_templates`, `data/synthetic`, `notebooks`, `src/ai4elections`, `tools`.

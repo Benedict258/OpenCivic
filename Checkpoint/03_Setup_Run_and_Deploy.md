@@ -29,7 +29,7 @@ Check: `curl http://127.0.0.1:8787/api/health` returns `"ok":true`, library `4d5
 
 ## Test
 ```bash
-npm test                    # verified: 25 files, 328 tests pass. The "start-up" test spawns the server and can time out when the CPU is busy; it passes alone
+npm test                    # verified 2026-12-11: 26 files, 345 tests pass. The "start-up" test spawns the server and can time out when the CPU is busy; it passes alone
 npm run typecheck           # verified (tsc --noEmit)
 ```
 **Model-free rule for tests:** tests use fakes; none call a live model.
@@ -47,15 +47,15 @@ Results go to `var/eval/runs/<name>.jsonl`; a stopped run resumes with the same 
 
 ## Deploy
 - **Live host: Render free web service**, Language Docker, branch `main`, Dockerfile `./Dockerfile`, health check `/api/health`, free instance (512 MB, 0.1 CPU, spins down after 15 minutes idle, ephemeral disk, no shell). Full runbook: `docs/DEPLOY_RENDER.md`.
-- **A push to `main` redeploys.** Add `[skip render]` to a commit message to avoid that for documentation-only commits. (`unverified` for the latest redeploy: the push of commit `3eece94` was made on 2026-12-09 and its build result had not been seen when this checkpoint was written.)
+- **A push to `main` redeploys.** Add `[skip render]` to a commit message to avoid that for documentation-only commits. On 2026-12-11 the live service was still running commit `6d5df42` (8 December): every later commit carried `[skip render]`. One deploy of the latest `main` is to be triggered by the owner or the lead agent; no new environment variable is required for it (all settings added since 8 December have defaults; `COMPRESSION` defaults to on).
 - Environment variables are set in the Render dashboard ("Save and deploy" is needed after changes). The N-ATLaS base URL changes with every new gateway tunnel and must be updated there.
 - A pinger (cron-job.org, owner-run) hits `/api/health` every 10 minutes to limit spin-downs.
 - Fly.io: `fly.toml` and `docs/DEPLOY_FLY.md` are kept for the record; leave the Fly app untouched with its machine stopped. Azure is not part of the plan.
-- Image contents: see `Dockerfile` (copies `src`, selected `data/`, `README.md`, `sources/manifest.json`, `sources/index/*.json`, the built web app). Image check without Docker passed (web build, production install, layout, server start); not a container build.
+- Image contents: see `Dockerfile` (copies `src`, selected `data/`, `README.md`, `sources/manifest.json`, `sources/index/*.json`, the built web app). A real `docker build` of `main` succeeded on 2026-12-11 (Docker on the agent's box); the container passed the health check and the end-to-end API (44/44) and browser (54/54) checks with Render-like settings (`PORT=10000`, no model).
 
 ## Check a deployment
-1. `/api/health`: `"ok":true`, library `4d5ab7b01f17`, 458 passages, `translationsReviewed` ha/yo/ig false. `/api/about` and `/api/status` must return 404 (flags off).
-2. Fixed topic (no model): `POST /api/ask` with header `x-oc-session: <any 8+ characters>` and body `{"question":"What time does voting start?","language":"en"}` returns reason `contested`, topic `voting-hours`.
+1. `/api/health`: `"ok":true`, library `4d5ab7b01f17`, 458 passages, `translationsReviewed` ha/yo/ig false. `/api/about` and `/api/status` must return 404 (`STATUS_API` off; see D-050 for what they show when on).
+2. Fixed topic (no model): `POST /api/ask` with header `x-oc-session: <16 to 64 characters, A-Z a-z 0-9 ->` (a UUID works; shorter gets HTTP 400 `missing_session`) and body `{"question":"What time does voting start?","language":"en"}` returns reason `contested`, topic `voting-hours`.
 3. Rate limit: 25 quick requests give about 20 `200` then `429`. (Render sits behind Cloudflare; `cf-connecting-ip` is the key.)
 
 ## Common problems
