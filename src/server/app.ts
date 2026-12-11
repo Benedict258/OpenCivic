@@ -178,7 +178,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   }));
 
   // `local_draft` phrases are unreviewed and for search only (D-031, API 1.2.2): they never leave the server.
-  const publicGlossary = { ...deps.glossary, terms: deps.glossary.terms.map(({ local_draft: _draft, ...term }) => term) };
+  // Draft phrases and search-only terms (D-055, D-060) help search but are never shown to users.
+  const publicGlossary = { ...deps.glossary, terms: deps.glossary.terms.filter((t) => !t.search_only).map(({ local_draft: _draft, ...term }) => term) };
   app.get("/api/glossary", async () => publicGlossary);
 
   app.post("/api/ask", { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } }, async (req, reply) => {

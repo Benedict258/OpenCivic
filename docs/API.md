@@ -1,6 +1,6 @@
 # OpenCivic API contract
 
-**Contract version 1.3.2 · 11 December 2026** (changelog in section 5). This is the stable contract for the frontend. Breaking changes (removing or renaming a field, route, status, reason or notice, or changing a type) are announced to the team lead before they are made. New optional fields and new notice values may be added; clients must ignore fields and notices they do not know.
+**Contract version 1.3.3 · 11 December 2026** (changelog in section 5). This is the stable contract for the frontend. Breaking changes (removing or renaming a field, route, status, reason or notice, or changing a type) are announced to the team lead before they are made. New optional fields and new notice values may be added; clients must ignore fields and notices they do not know.
 
 Source of truth in code: `src/server/app.ts` (routes, validation), `src/core/types.ts` (types), `src/core/messages.ts` (fixed texts), `data/contested.json` (contested-topic texts).
 
@@ -120,7 +120,7 @@ Documents may also carry ingestion settings (`ocr`, `sections`, `startAt`, `drop
   ]
 }
 ```
-`expand`, `match_en` and `generic` are for search; the UI shows `en`, `explain_en` and `local[lang]`. All local-language terms are unreviewed drafts. Some terms have an empty `local` and a `local_draft` object (same shape as `local`): phrases used for search only, awaiting native-speaker review. Since 1.3.2 `GET /api/glossary` leaves `local_draft` out: those phrases stay on the server and only drive search.
+`expand`, `match_en` and `generic` are for search; the UI shows `en`, `explain_en` and `local[lang]`. All local-language terms are unreviewed drafts. Some terms have an empty `local` and a `local_draft` object (same shape as `local`): phrases used for search only, awaiting native-speaker review. Since 1.3.2 `GET /api/glossary` leaves `local_draft` out: those phrases stay on the server and only drive search. Since 1.3.3 terms marked `search_only` (D-060) are left out entirely.
 
 ### `POST /api/ask`
 
@@ -374,6 +374,7 @@ From live evaluation runs (`docs/evaluation/`); only `answerId` values are rando
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-05 | First published contract. |
+| 1.3.3 | 2026-12-11 | Non-breaking: with no model available, a question with no election word and no specific glossary term now gets `refused` / `out_of_scope` instead of unrelated passages (D-060); more questions in Hausa, Yoruba and Igbo find passages through search-only glossary terms, which `GET /api/glossary` does not list. "Is it legal … on election day" and sports "who won" questions are no longer refused as `results_validity`. No field, route, status, reason or notice added or removed. |
 | 1.3.2 | 2026-12-11 | Non-breaking: replies are gzip-compressed when the client sends `Accept-Encoding: gzip` (browsers do; D-055); `GET /api/glossary` no longer includes the search-only `local_draft` phrases; the web app's static files are no longer counted against the 60-a-minute limit (API routes still are; D-056). No field, route, status, reason or notice changed. |
 | 1.3.1 | 2026-12-08 | Additive: `GET /api/counters/export`, present only when counters are on and an export token is set. |
 | 1.3 | 2026-12-08 | Additive, each behind a flag that is off by default: `context` on `/api/ask`, `trace` and reason `clarify` (AGENT); notice `source_changed` (SOURCE_FRESHNESS); `/api/lite/fixed`, `/api/lite/ask` (LITE_API); `/api/status`, `/api/about` (STATUS_API). Always present: `topic` on fixed-text replies. No field, route or status removed or renamed. |

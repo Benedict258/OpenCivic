@@ -12,20 +12,29 @@ export interface ScoredPassage {
   matchedTerms: string[];
 }
 
+/** Section-title boost used when TITLE_BOOST=on (D-060): 0.5 x idf per title term, only with 2+ title terms. */
+export const TITLE_BOOST = 0.5;
+const TITLE_MIN_TERMS = 2;
+
 export class Bm25Index {
   private readonly k1 = 1.4;
   private readonly b = 0.75;
-  private readonly docs: Array<{ passage: Passage; tf: Map<string, number>; length: number }>;
+  private readonly docs: Array<{ passage: Passage; tf: Map<string, number>; length: number; title: Set<string> }>;
   private readonly df = new Map<string, number>();
   private readonly avgLength: number;
+  /** Extra weight (times the term's idf) for a query term in the section title, e.g. "Counting of votes" (D-060). */
+  private readonly titleBoost: number;
 
-  constructor(passages: Passage[]) {
+  constructor(passages: Passage[], options: { titleBoost?: number } = {}) {
+    this.titleBoost = options.titleBoost ?? 0;
     this.docs = passages.map((passage) => {
       const tokens = tokenize(`${passage.section} ${passage.text}`);
       const tf = new Map<string, number>();
       for (const t of tokens) tf.set(t, (tf.get(t) ?? 0) + 1);
       for (const t of tf.keys()) this.df.set(t, (this.df.get(t) ?? 0) + 1);
-      return { passage, tf, length: tokens.length };
+      // Only a real title counts ("Section 60 (Counting of votes and forms)"), not "Page 12" or "First Schedule".
+      const title = /\((.+)\)/.exec(passage.section)?.[1] ?? "";
+      return { passage, tf, length: tokens.length, title: new Set(tokenize(title)) };
     });
     this.avgLength = this.docs.reduce((s, d) => s + d.length, 0) / Math.max(1, this.docs.length);
   }
@@ -37,14 +46,19 @@ export class Bm25Index {
     for (const doc of this.docs) {
       let score = 0;
       const matched: string[] = [];
+      const titleIdf: number[] = [];
       for (const term of terms) {
         const f = doc.tf.get(term);
         if (!f) continue;
         const df = this.df.get(term) ?? 0;
         const idf = Math.log(1 + (n - df + 0.5) / (df + 0.5));
         score += idf * ((f * (this.k1 + 1)) / (f + this.k1 * (1 - this.b + (this.b * doc.length) / this.avgLength)));
+        if (this.titleBoost && doc.title.has(term)) titleIdf.push(idf);
         matched.push(term);
       }
+      // A single shared title word is weak evidence ("register" in "Powers of the Commission to register political
+      // parties"); the boost needs at least TITLE_MIN_TERMS query terms in the title.
+      if (titleIdf.length >= TITLE_MIN_TERMS) score += this.titleBoost * titleIdf.reduce((a, b) => a + b, 0);
       if (score > 0) scored.push({ passage: doc.passage, score: score * (doc.passage.weight ?? 1), matchedTerms: matched });
     }
     return scored.sort((a, b) => b.score - a.score).slice(0, limit);

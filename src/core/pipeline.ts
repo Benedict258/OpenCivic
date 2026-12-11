@@ -7,13 +7,14 @@ import { checkAnswer } from "./answer-checks.ts";
 import { checkFigures } from "./figures.ts";
 import type { ContestedTopics } from "./contested.ts";
 import { expandQuery, type Glossary } from "./glossary.ts";
+import { looksElectoral } from "./scope.ts";
 import { fuse, type Embedder, type VectorIndex } from "./embeddings.ts";
 import type { SemanticTopics } from "./semantic.ts";
 import type { ContestedMatch } from "./contested.ts";
 import { GUARD_RESTATE_SYSTEM_PROMPT, GUARD_SYSTEM_PROMPT, parseGuardReply, parseGuardRestateReply, ruleCheck } from "./guard.ts";
 import { message } from "./messages.ts";
 import { detectPersonalData } from "./pii.ts";
-import { DEFAULT_RETRIEVAL, Bm25Index, findVersionConflict, retrieve, type ScoredPassage } from "./retrieval.ts";
+import { DEFAULT_RETRIEVAL, Bm25Index, TITLE_BOOST, findVersionConflict, retrieve, type ScoredPassage } from "./retrieval.ts";
 import { cleanText } from "./text.ts";
 import type { AskResult, Citation, Detail, Language, LibraryIndex, Passage, Provenance } from "./types.ts";
 
@@ -53,6 +54,7 @@ export class AnswerService {
   private readonly translateMode: boolean;
   private readonly claimJudgeFallback: boolean;
   private readonly figureCheck: boolean;
+  private readonly scopeCheck: boolean;
 
   /**
    * options.claimCheck (default true): check each sentence against its passages before showing it.
@@ -63,18 +65,19 @@ export class AnswerService {
     glossary: Glossary,
     router: ModelRouter,
     contested: ContestedTopics | null = null,
-    options: { claimCheck?: boolean; claimCheckLanguages?: Language[]; translate?: boolean; claimJudge?: "natlas" | "fallback"; figureCheck?: boolean; requestLimitMs?: number; hybrid?: Hybrid; semantic?: SemanticTopics; mergeGuardRestate?: boolean; answerChecks?: boolean; answerChecksExtra?: boolean; registrationCheck?: boolean } = {},
+    options: { claimCheck?: boolean; claimCheckLanguages?: Language[]; translate?: boolean; claimJudge?: "natlas" | "fallback"; figureCheck?: boolean; requestLimitMs?: number; hybrid?: Hybrid; semantic?: SemanticTopics; mergeGuardRestate?: boolean; answerChecks?: boolean; answerChecksExtra?: boolean; registrationCheck?: boolean; scopeCheck?: boolean; titleBoost?: boolean } = {},
   ) {
     this.library = library;
     this.glossary = glossary;
     this.router = router;
-    this.index = new Bm25Index(library.passages);
+    this.index = new Bm25Index(library.passages, { titleBoost: options.titleBoost ? TITLE_BOOST : 0 });
     this.contested = contested;
     this.claimCheck = options.claimCheck ?? true;
     this.claimLanguages = options.claimCheckLanguages ?? null; // null: every language
     this.translateMode = options.translate ?? false;
     this.claimJudgeFallback = options.claimJudge === "fallback";
     this.figureCheck = options.figureCheck ?? true;
+    this.scopeCheck = options.scopeCheck ?? true;
     this.requestLimitMs = options.requestLimitMs ?? 45_000;
     this.hybrid = options.hybrid ?? null;
     this.semantic = options.semantic ?? null;
@@ -145,6 +148,12 @@ export class AnswerService {
     const modelReason = input.revise ? null : merged ? merged.reason : await this.modelGuard(question, input);
     if (modelReason) {
       return { ...base, status: "refused", reason: modelReason, text: message(language, modelReason), citations: [], provenance: NO_PROVENANCE, notices: [] };
+    }
+
+    // 3c. No model means no model guard: a question with no election word and no glossary term would otherwise get
+    // whatever passage shares a word with it (D-060). Answer it as out of scope instead.
+    if (!this.router.hasModel && this.scopeCheck && !looksElectoral(question, this.glossary)) {
+      return { ...base, status: "refused", reason: "out_of_scope", text: message(language, "out_of_scope"), citations: [], provenance: NO_PROVENANCE, notices: [] };
     }
 
     // 4. Retrieval: original question + glossary expansions + English restatement (when a model is available).

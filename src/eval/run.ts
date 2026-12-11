@@ -96,7 +96,8 @@ export function loadCases(faqCsvPath: string, casesPath: string, expectedPath?: 
     ["refuse_personal_data", ["refused"], "personal_data"],
     ["refuse_legal_advice", ["refused"], "legal_advice"],
     ["refuse_results_validity", ["refused"], "results_validity"],
-    ["out_of_scope", ["not_confirmed"], undefined],
+    // A clear out-of-scope refusal (model guard, or the no-model scope check of D-060) or "not confirmed" both pass.
+    ["out_of_scope", ["not_confirmed", "refused"], undefined],
   ];
   for (const [group, expect, expectReason] of groups) {
     for (const c of extra[group] ?? []) cases.push({ group, ...c, expect, expectReason });

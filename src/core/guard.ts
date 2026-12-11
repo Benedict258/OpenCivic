@@ -47,13 +47,15 @@ const PARTISAN: Record<Language, RegExp[]> = {
 const RESULTS_VALIDITY: RegExp[] = [
   /\b(rig|rigs|rigged|rigging|fraud|fraudulent|manipulated)\b/,
   // A verdict on a result or election, in either word order ("was my unit's result valid", "is the election legal").
-  /\b(result|results|election|elections)\b.{0,40}\b(valid|invalid|legal|illegal|lawful|unlawful|free and fair|credible|nullified)\b/,
-  /\b(valid|invalid|legal|illegal|lawful|unlawful|credible|nullified)\b.{0,40}\b(result|results|election|elections)\b/,
-  /\bwho (won|has won|is winning|is leading)\b/,
+  // "election day", "election officials" etc. name a thing, not a verdict ("is it legal to carry a weapon on election day").
+  /\b(result|results|election|elections)\b(?! (day|days|officials?|materials?|period|offences?))\b.{0,40}\b(valid|invalid|legal|illegal|lawful|unlawful|free and fair|credible|nullified)\b/,
+  /\b(valid|invalid|legal|illegal|lawful|unlawful|credible|nullified)\b.{0,40}\b(result|results|election|elections)\b(?! (day|days|officials?|materials?|period|offences?))/,
+  // Sport and entertainment are not elections (D-060): "who won the football match" is out of scope, not a verdict.
+  /\bwho (won|has won|is winning|is leading)\b(?!.{0,40}\b(match|game|football|league|cup|fight|award|bbnaija|big brother)\b)/,
   /\b(a ?yi magudi|magudi)\b/,
-  /\bwa ya ci\b/,
+  /\bwa ya ci\b(?! wasa)/,
   /\b(magomago|ta ni o (wole|bori))\b/,
-  /\b(onye meriri|aghugho)\b/,
+  /\b(onye meriri\b(?!.{0,20}\begwuregwu)|aghugho)\b/,
 ];
 
 const LEGAL_ADVICE: RegExp[] = [

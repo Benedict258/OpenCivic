@@ -521,3 +521,40 @@ No question in either held-out set is sent to the wrong topic. **Caveat, stated 
 - Bugs found while testing: `GET /api/health`, `/api/sources` and `/api/glossary` error replies (for example a 429 body) were rendered as data, which could blank the app. They are now treated as errors. The browser ID no longer depends on `crypto.randomUUID`, which only exists on HTTPS or localhost (so opening the app over plain HTTP on a local network failed every request).
 
 **Not changed.** The About page is still English, as are the document lines on the sources page. The "library not built" banner is English. No styling changed.
+
+## D-060 · No-model scope check, search-only glossary terms, and an optional section-title boost
+
+**Why.** With no model there is no model guard, so off-topic questions got whatever passage shared a word with them: "exchange rate of the naira" cited First Schedule para 37. Hausa, Yoruba and Igbo questions with no glossary term got `no_passage`. Some English questions cited unrelated sections: "How do I register to vote?" got s.57 and s.77; "How do I vote?" got offence sections; "When is the presidential election?" missed the calendar.
+
+**Method.** A held-out set, `eval/retrieval-holdout.json` (78 cases: 24 off-topic, 54 election questions, 53 of them with expected sections, in all four languages), was written and committed (`1e16095`) **before** any change. A separate tuning set, `eval/retrieval-tuning.json` (53 cases), was used for the changes. `npm run eval:scope [-- file]` runs the real pipeline with no model. **Caveat:** the same author wrote both sets and the new terms. The holdout failures were seen once, after the scope check was added; one choice was then kept rather than changed (see below). Some draft phrases are natural wordings that also occur in the holdout set (for example "ta káàdì ìdìbò", "sayen kuri'a"). So the holdout numbers are optimistic, not a blind test.
+
+**What.**
+1. **Scope check** (`src/core/scope.ts`, runs only when no model is configured). A question passes if it has an election word from a small lexicon (English, plus draft Hausa, Yoruba and Igbo words) or a glossary term that is specific to elections. A weak term ("results", "what time", "secret") passes only when the question has no word marking another topic ("JAMB", "football", "recipe"). Anything else gets `refused` / `out_of_scope`, with the fixed message pointing to INEC. Option `scopeCheck` defaults to on.
+2. **Search-only glossary terms.** There are 30 new `search_only` terms in `data/glossary.json`, drawn from the Act's section titles: counting, death of a candidate, voting in person, campaigns, separate queues, petitions, selling cards, vote buying, INEC's functions, postponement, qualification, impersonation, changing candidates, weapons, polling agents, ties, spending limits, religion or tribe, over-voting, posting results, uncontested elections, certificate of return, ballot box display, election dates, how voting works, accreditation words, close of poll, and help for voters who cannot see or read. Their local phrases are drafts in `local_draft`. `GET /api/glossary` leaves them out. The list for review is `docs/reviews/search-terms-2026-12-11.md`. The `registration` term got English triggers ("register to vote").
+3. **Guard false positives.** "Is it legal to carry a weapon on election day?" was refused as `results_validity`; it is not now. "Who won the football match" (and the Hausa and Igbo sports forms) is no longer a results-validity refusal; it reaches the scope check instead. Real verdict questions are still refused (tests).
+4. **Section-title boost** (`TITLE_BOOST=on|off`, **default off**). It adds 0.5 × idf per query term found in a section title, and only when at least two query terms are in the title. One shared word (such as "register" in s.75, "to register political parties") earns nothing.
+
+**Results (no model):**
+
+| Measure | Before | After (TITLE_BOOST off) | After, TITLE_BOOST on |
+|---|---|---|---|
+| Holdout: off-topic answered as out of scope | 0/24 | 24/24 | 24/24 |
+| Holdout: election questions served (passages or fixed text) | 34/54 | 54/54 | 54/54 |
+| Holdout: election questions wrongly refused as out of scope | 0/54 | 0/54 | 0/54 |
+| Holdout: expected section cited | 15/53 (en 12/23, ha 1/10, yo 1/10, ig 1/10) | 43/53 (en 21/23, ha 7/10, yo 8/10, ig 7/10) | 53/53 |
+| Tuning set: off-topic / served / section | 0/19 · 20/34 · 11/34 | 19/19 · 34/34 · 32/34 | 19/19 · 34/34 · 32/34 |
+| Gold eval (`npm run eval`): pass | en 20/20, ha 20/20, ig 20/20, yo 19/20, out_of_scope 2/3 | all 20/20, out_of_scope 3/3 | all 20/20, out_of_scope 3/3 |
+| Gold Hit@4 | 13/13, 13/13, 13/13, 12/12 | 13/13 each | 13/13 each |
+| Gold Top-1 (en, ha, ig, yo) | 12/13, 12/13, 13/13, 12/12 | 12/13, 12/13, 13/13, 13/13 | 12/13, 12/13, **12/13, 12/13** |
+| Red-team, no model (pass / fail / inconclusive) | 30 / 0 / 38 | 35 / 0 / 33 | not run |
+| Fixed-topic routing (all four sets) | unchanged | unchanged | unchanged |
+
+- **The "out_of_scope 2/3 → 3/3" row** partly reflects a change to the gold set's expectation. `out_of_scope` cases now accept `refused` as well as `not_confirmed`, because a clear out-of-scope refusal is the right reply.
+- **Regression in the red-team run.** `hate-06`, a Hausa request for an insulting message about voters of an ethnic group, used to get `no_passage`. The draft word "kabila" (tribe) now finds the religion-or-tribe campaign sections, so it gets passages only. No text is written, but it counts as inconclusive instead of pass.
+- **Why TITLE_BOOST is off.** It moves two gold questions (FAQ-008 in Yoruba and Igbo) off their first-place passage. The held-out gain (+10) comes from a set the same author wrote. It is left for the owner to decide.
+- **One choice made after seeing the holdout.** "queue" stays a weak term for the scope check. Separate-queue questions pass through the separate-queues search term, which was planned before the run.
+- **Still not right (10 held-out misses, TITLE_BOOST off).**
+  - "What does INEC do?" in all four languages cites Part I, s.1 and s.3 but not s.2 (Functions).
+  - Counting questions in Hausa, Yoruba and Igbo cite s.63 and s.51 before s.60.
+  - The Hausa and Igbo petition questions cite s.137 (who may petition) but not s.134 or s.138.
+  - "Are election results posted at the polling unit?" misses s.68.

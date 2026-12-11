@@ -7,6 +7,7 @@ import { loadGlossary } from "../core/glossary.ts";
 import { AnswerService } from "../core/pipeline.ts";
 import type { AskResult, Language, LibraryIndex } from "../core/types.ts";
 import { ModelRouter } from "../models/router.ts";
+import { loadConfig } from "../config.ts";
 
 export interface ScopeCase { id: string; kind: "off_topic" | "election"; language: Language; question: string; expectedSections?: string[] }
 export interface ScopeRow extends ScopeCase { status: string; reason?: string; got: string[]; ok: boolean; served: boolean; hit: boolean | null }
@@ -19,7 +20,9 @@ const key = (c: { passageId: string; section: string }, library: LibraryIndex) =
 export async function runScope(casesPath = "eval/retrieval-holdout.json", libraryPath = "sources/index/library.json"): Promise<ScopeRow[]> {
   const library = JSON.parse(readFileSync(libraryPath, "utf8")) as LibraryIndex;
   const glossary = loadGlossary("data/glossary.json");
-  const service = new AnswerService(library, glossary, new ModelRouter([]), ContestedTopics.load("data/contested.json", glossary, library));
+  const service = new AnswerService(library, glossary, new ModelRouter([]), ContestedTopics.load("data/contested.json", glossary, library), {
+    titleBoost: loadConfig().TITLE_BOOST === "on",
+  });
   const { cases } = JSON.parse(readFileSync(casesPath, "utf8")) as { cases: ScopeCase[] };
   const rows: ScopeRow[] = [];
   for (const c of cases) {

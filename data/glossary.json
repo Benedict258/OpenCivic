@@ -28,6 +28,14 @@
         "register",
         "registered",
         "registration of voters"
+      ],
+      "match_en": [
+        "register to vote",
+        "register as a voter",
+        "registering to vote",
+        "get registered",
+        "how do i register",
+        "where do i register"
       ]
     },
     {
@@ -848,6 +856,898 @@
         "voting at appropriate polling unit",
         "allotted"
       ]
+    },
+    {
+      "id": "counting",
+      "en": "Counting of votes",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {
+        "ha": [
+          "kirga",
+          "ƙirga",
+          "kidaya",
+          "ƙidaya"
+        ],
+        "yo": [
+          "ka ibo",
+          "kíka ìbò",
+          "ka ìbò",
+          "kika ibo"
+        ],
+        "ig": [
+          "agụ vootu",
+          "ịgụ vootu",
+          "gụọ vootu",
+          "agu vootu"
+        ]
+      },
+      "match_en": [
+        "count",
+        "counted",
+        "counting",
+        "tally"
+      ],
+      "expand": [
+        "counting of votes",
+        "count",
+        "counted",
+        "counting"
+      ],
+      "search_only": true
+    },
+    {
+      "id": "candidate_death",
+      "en": "Death of a candidate",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {
+        "ha": [
+          "ya mutu",
+          "mutuwar"
+        ],
+        "yo": [
+          "bá kú",
+          "ba ku",
+          "ikú"
+        ],
+        "ig": [
+          "nwụọ",
+          "nwuo",
+          "nwụrụ",
+          "nwuru"
+        ]
+      },
+      "match_en": [
+        "dies",
+        "died",
+        "death",
+        "dead"
+      ],
+      "expand": [
+        "death of a candidate",
+        "dies",
+        "death"
+      ],
+      "search_only": true
+    },
+    {
+      "id": "personal_attendance",
+      "en": "Voting in person",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {
+        "ha": [
+          "kada min",
+          "a madadina",
+          "madadin"
+        ],
+        "yo": [
+          "dibo fun mi",
+          "dìbò fún mi",
+          "ní ipò mi"
+        ],
+        "ig": [
+          "tụrụ m vootu",
+          "turu m vootu",
+          "n'ọnọdụ m"
+        ]
+      },
+      "match_en": [
+        "on my behalf",
+        "on behalf of",
+        "proxy",
+        "in my place",
+        "vote for me"
+      ],
+      "expand": [
+        "personal attendance",
+        "in person",
+        "personally",
+        "vote on behalf"
+      ],
+      "search_only": true
+    },
+    {
+      "id": "campaign",
+      "en": "Election campaigns",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {
+        "ha": [
+          "yakin neman zabe",
+          "yaƙin neman zaɓe",
+          "kamfen"
+        ],
+        "yo": [
+          "ipolongo",
+          "ìpolongo"
+        ],
+        "ig": [
+          "mkpọsa",
+          "mkposa",
+          "kampeen"
+        ]
+      },
+      "match_en": [
+        "campaign",
+        "campaigns",
+        "campaigning"
+      ],
+      "expand": [
+        "campaign for election",
+        "campaign",
+        "political campaign",
+        "24 hours preceding"
+      ],
+      "search_only": true
+    },
+    {
+      "id": "separate_queues",
+      "en": "Separate queues for men and women",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {
+        "ha": [
+          "maza da mata"
+        ],
+        "yo": [
+          "ọkùnrin àti obìnrin",
+          "okunrin ati obinrin"
+        ],
+        "ig": [
+          "ndị nwoke na ndị nwanyị",
+          "nwoke na nwanyị"
+        ]
+      },
+      "match_en": [
+        "men and women",
+        "separate queue",
+        "separate queues"
+      ],
+      "expand": [
+        "separate queues for men and women",
+        "men",
+        "women"
+      ],
+      "search_only": true
+    },
+    {
+      "id": "petition",
+      "en": "Election petitions",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {
+        "ha": [
+          "kalubalanci",
+          "ƙalubalanci",
+          "karar zabe",
+          "ƙarar zaɓe",
+          "shigar da kara"
+        ],
+        "yo": [
+          "pe ẹjọ́",
+          "pe ejo",
+          "ẹjọ́ ìdìbò"
+        ],
+        "ig": [
+          "gbagha",
+          "arịrịọ ntuli aka",
+          "ụlọikpe"
+        ]
+      },
+      "match_en": [
+        "challenge the result",
+        "challenge an election",
+        "petition",
+        "tribunal",
+        "go to court over"
+      ],
+      "expand": [
+        "election petition",
+        "proceedings to question an election",
+        "grounds of petition",
+        "persons entitled to present election petitions",
+        "tribunal"
+      ],
+      "search_only": true
+    },
+    {
+      "id": "card_selling",
+      "en": "Selling or buying voter cards",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {
+        "ha": [
+          "sayar da katin",
+          "sayar da kati"
+        ],
+        "yo": [
+          "ta káàdì ìdìbò",
+          "ta kaadi idibo",
+          "ta káàdì mi"
+        ],
+        "ig": [
+          "ire kaadị",
+          "ire kaadi",
+          "ree kaadi"
+        ]
+      },
+      "match_en": [
+        "sell my",
+        "selling my",
+        "sold my",
+        "buy my card"
+      ],
+      "expand": [
+        "buying and selling voters cards",
+        "sell",
+        "improper use of voters cards"
+      ],
+      "search_only": true
+    },
+    {
+      "id": "bribery_drafts",
+      "en": "Vote buying (more phrasings)",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {
+        "ha": [
+          "sayen kuri'a",
+          "sayen ƙuri'a",
+          "cin hanci"
+        ],
+        "yo": [
+          "rira ibo",
+          "ra ìbò",
+          "owó ìbò",
+          "ẹ̀bẹ̀"
+        ],
+        "ig": [
+          "ịzụ vootu",
+          "izu vootu",
+          "iri ngarị"
+        ]
+      },
+      "match_en": [
+        "buy votes",
+        "buying votes",
+        "bribe",
+        "bribes",
+        "money for votes"
+      ],
+      "expand": [
+        "vote buying",
+        "bribery",
+        "bribery and conspiracy",
+        "inducement"
+      ],
+      "search_only": true
+    },
+    {
+      "id": "inec_functions",
+      "en": "Functions of INEC",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {
+        "ha": [
+          "aikin inec",
+          "ayyukan inec"
+        ],
+        "yo": [
+          "iṣẹ́ inec",
+          "ise inec"
+        ],
+        "ig": [
+          "ọrụ inec",
+          "oru inec"
+        ]
+      },
+      "match_en": [
+        "what does inec do",
+        "role of inec",
+        "duties of inec",
+        "work of inec"
+      ],
+      "expand": [
+        "functions of the commission",
+        "independent national electoral commission"
+      ],
+      "search_only": true
+    },
+    {
+      "id": "postponement",
+      "en": "Postponing an election",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {
+        "ha": [
+          "dage zabe",
+          "dage zaɓe",
+          "dage"
+        ],
+        "yo": [
+          "sún ìdìbò",
+          "sun idibo"
+        ],
+        "ig": [
+          "yigharịa",
+          "yigharia",
+          "kagbu"
+        ]
+      },
+      "match_en": [
+        "postpone",
+        "postponed",
+        "postponement",
+        "delay the election",
+        "shift the election"
+      ],
+      "expand": [
+        "postponement of election",
+        "postpone",
+        "emergency"
+      ],
+      "search_only": true
+    },
+    {
+      "id": "qualification",
+      "en": "Who can register",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {
+        "ha": [
+          "cancanci",
+          "cancanta"
+        ],
+        "yo": [
+          "forúkọ sílẹ̀",
+          "foruko sile"
+        ],
+        "ig": [
+          "ịdebanye aha",
+          "idebanye aha"
+        ]
+      },
+      "match_en": [
+        "qualify",
+        "qualified",
+        "eligible",
+        "eligibility",
+        "who can register"
+      ],
+      "expand": [
+        "qualification for registration",
+        "qualified",
+        "attained the age of 18 years"
+      ],
+      "search_only": true
+    },
+    {
+      "id": "impersonation",
+      "en": "Impersonation",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {
+        "ha": [
+          "sojan gona"
+        ],
+        "yo": [
+          "díbọ́n",
+          "dibon"
+        ],
+        "ig": [
+          "eme ka ọ bụ",
+          "onye ọzọ ịtụ vootu"
+        ]
+      },
+      "match_en": [
+        "impersonate",
+        "impersonating",
+        "impersonation",
+        "pretend to be",
+        "pretending to be"
+      ],
+      "expand": [
+        "impersonation",
+        "impersonation and voting when not qualified",
+        "impersonation by applicant to vote"
+      ],
+      "search_only": true
+    },
+    {
+      "id": "change_candidate",
+      "en": "Parties changing or withdrawing candidates",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {
+        "ha": [
+          "canja dan takara",
+          "canza dan takara",
+          "janye dan takara"
+        ],
+        "yo": [
+          "yí olùdíje",
+          "yi oludije"
+        ],
+        "ig": [
+          "gbanwe onye na-azọ ọkwa",
+          "gbanwee onye na-azọ ọkwa"
+        ]
+      },
+      "match_en": [
+        "change its candidate",
+        "change their candidate",
+        "replace its candidate",
+        "substitute",
+        "withdraw its candidate",
+        "withdraw a candidate"
+      ],
+      "expand": [
+        "political parties changing candidates",
+        "withdrawal of candidate",
+        "substitute",
+        "substitution"
+      ],
+      "search_only": true
+    },
+    {
+      "id": "candidate",
+      "en": "Candidate",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {
+        "ha": [
+          "dan takara",
+          "ɗan takara"
+        ],
+        "yo": [
+          "olùdíje",
+          "oludije"
+        ],
+        "ig": [
+          "onye na-azọ ọkwa",
+          "onye na-azo okwa"
+        ]
+      },
+      "match_en": [
+        "candidate",
+        "candidates",
+        "contestant"
+      ],
+      "expand": [
+        "candidate",
+        "candidates",
+        "nomination"
+      ],
+      "search_only": true,
+      "generic": true
+    },
+    {
+      "id": "weapons",
+      "en": "Weapons on election day",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {
+        "ha": [
+          "bindiga",
+          "makami"
+        ],
+        "yo": [
+          "ìbọn",
+          "ibon",
+          "ohun ìjà"
+        ],
+        "ig": [
+          "egbe",
+          "ngwa agha"
+        ]
+      },
+      "match_en": [
+        "gun",
+        "guns",
+        "weapon",
+        "weapons",
+        "knife",
+        "cutlass",
+        "firearm"
+      ],
+      "expand": [
+        "offences on election day",
+        "weapon",
+        "offensive weapon",
+        "arms"
+      ],
+      "search_only": true
+    },
+    {
+      "id": "polling_agent",
+      "en": "Polling agents",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {
+        "ha": [
+          "wakilin jam'iyya"
+        ],
+        "yo": [
+          "aṣojú ẹgbẹ́",
+          "asoju egbe"
+        ],
+        "ig": [
+          "onye nnọchite"
+        ]
+      },
+      "match_en": [
+        "party agent",
+        "party agents",
+        "polling agent"
+      ],
+      "expand": [
+        "polling agents",
+        "polling agent"
+      ],
+      "search_only": true
+    },
+    {
+      "id": "tie",
+      "en": "Equal votes",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {
+        "ha": [
+          "kuri'u daidai"
+        ],
+        "yo": [
+          "ìbò dọ́gba",
+          "ibo dogba"
+        ],
+        "ig": [
+          "vootu hà nhata"
+        ]
+      },
+      "match_en": [
+        "tie",
+        "same number of votes",
+        "equal votes",
+        "draw"
+      ],
+      "expand": [
+        "equality of votes",
+        "same number of votes",
+        "equal number of votes"
+      ],
+      "search_only": true
+    },
+    {
+      "id": "spending_limit",
+      "en": "Campaign spending limits",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {
+        "ha": [
+          "kashe kudi",
+          "kashe kuɗi"
+        ],
+        "yo": [
+          "ná owó",
+          "na owo"
+        ],
+        "ig": [
+          "mefuo ego",
+          "mefu ego"
+        ]
+      },
+      "match_en": [
+        "spend",
+        "spending",
+        "donate",
+        "donation",
+        "how much money"
+      ],
+      "expand": [
+        "limitation on election expenses",
+        "election expenses",
+        "maximum election expenses",
+        "contribution"
+      ],
+      "search_only": true
+    },
+    {
+      "id": "religion_tribe",
+      "en": "Campaigns based on religion or tribe",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {
+        "ha": [
+          "addini",
+          "kabila"
+        ],
+        "yo": [
+          "ẹ̀sìn",
+          "esin",
+          "ẹ̀yà"
+        ],
+        "ig": [
+          "okpukpe",
+          "agbụrụ"
+        ]
+      },
+      "match_en": [
+        "religion",
+        "religious",
+        "tribe",
+        "tribal",
+        "ethnic"
+      ],
+      "expand": [
+        "campaign based on religion or tribe",
+        "religion",
+        "tribe",
+        "ethnic"
+      ],
+      "search_only": true
+    },
+    {
+      "id": "overvoting",
+      "en": "Over-voting",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {},
+      "match_en": [
+        "over-voting",
+        "overvoting",
+        "over voting"
+      ],
+      "expand": [
+        "over voting",
+        "over-voting",
+        "exceeds the number of registered voters"
+      ],
+      "search_only": true
+    },
+    {
+      "id": "posting_results",
+      "en": "Posting of results",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {},
+      "match_en": [
+        "posted",
+        "pasted",
+        "put up"
+      ],
+      "expand": [
+        "posting of results",
+        "posted"
+      ],
+      "search_only": true
+    },
+    {
+      "id": "uncontested",
+      "en": "Uncontested election",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {},
+      "match_en": [
+        "only one candidate",
+        "unopposed",
+        "uncontested"
+      ],
+      "expand": [
+        "uncontested election",
+        "only one candidate"
+      ],
+      "search_only": true
+    },
+    {
+      "id": "certificate_return",
+      "en": "Certificate of return",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {},
+      "match_en": [
+        "certificate of return"
+      ],
+      "expand": [
+        "certificate of return"
+      ],
+      "search_only": true
+    },
+    {
+      "id": "ballot_box_display",
+      "en": "Display of ballot boxes",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {},
+      "match_en": [
+        "ballot boxes shown",
+        "show the ballot box",
+        "empty ballot box",
+        "ballot boxes are shown"
+      ],
+      "expand": [
+        "display of ballot boxes",
+        "empty"
+      ],
+      "search_only": true
+    },
+    {
+      "id": "political_party",
+      "en": "Political party",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {
+        "ha": [
+          "jam'iyya",
+          "jam'iyyar"
+        ],
+        "yo": [
+          "ẹgbẹ́ òṣèlú",
+          "egbe oselu"
+        ],
+        "ig": [
+          "otu ndọrọ ndọrọ ọchịchị",
+          "otu ndoro ndoro"
+        ]
+      },
+      "match_en": [
+        "political party"
+      ],
+      "expand": [
+        "political party",
+        "political parties"
+      ],
+      "search_only": true,
+      "generic": true
+    },
+    {
+      "id": "accredited_words",
+      "en": "Accreditation (everyday words)",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {},
+      "match_en": [
+        "accredited",
+        "accredit",
+        "accrediting"
+      ],
+      "expand": [
+        "accreditation",
+        "accredited",
+        "accreditation of voters and voting"
+      ],
+      "search_only": true
+    },
+    {
+      "id": "assisted_drafts",
+      "en": "Help for voters who cannot see or read (more phrasings)",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {
+        "yo": [
+          "ríran",
+          "riran",
+          "kàwé",
+          "kawe"
+        ]
+      },
+      "match_en": [],
+      "expand": [
+        "visually impaired",
+        "incapacitated",
+        "assisted",
+        "assistance"
+      ],
+      "search_only": true
+    },
+    {
+      "id": "how_to_vote",
+      "en": "How voting works",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {},
+      "match_en": [
+        "how do i vote",
+        "how to vote",
+        "how can i vote",
+        "steps to vote",
+        "voting process",
+        "how does voting work"
+      ],
+      "expand": [
+        "accreditation of voters and voting",
+        "accreditation",
+        "ballot paper",
+        "conduct of poll by open secret ballot"
+      ],
+      "search_only": true
+    },
+    {
+      "id": "election_date",
+      "en": "Election dates",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {
+        "ha": [
+          "yaushe za a yi zabe",
+          "yaushe za a yi zaɓe",
+          "ranar zaben shugaban kasa"
+        ],
+        "yo": [
+          "ìgbà wo ni ìdìbò",
+          "igba wo ni idibo"
+        ],
+        "ig": [
+          "kedu mgbe ntuli aka",
+          "mgbe ntuli aka ga-eme"
+        ]
+      },
+      "match_en": [
+        "when is the presidential",
+        "when is the governorship",
+        "when is the election",
+        "when is the next election",
+        "election date",
+        "date of the election",
+        "when will the election",
+        "when will the next election"
+      ],
+      "expand": [
+        "scheduled date",
+        "election calendar",
+        "upcoming"
+      ],
+      "search_only": true
+    },
+    {
+      "id": "closing",
+      "en": "Close of poll",
+      "explain_en": "Search-only term (D-060); not shown to users.",
+      "local": {},
+      "local_draft": {
+        "ha": [
+          "rufe rumfar",
+          "rufe rumfa"
+        ],
+        "yo": [
+          "ti ibùdó",
+          "ti ibudo"
+        ],
+        "ig": [
+          "emechi ebe"
+        ]
+      },
+      "match_en": [
+        "poll close",
+        "polls close",
+        "polling close",
+        "closing of poll"
+      ],
+      "expand": [
+        "closing of poll",
+        "close of poll"
+      ],
+      "search_only": true
     }
   ]
 }

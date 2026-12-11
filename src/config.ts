@@ -82,6 +82,8 @@ const EnvSchema = z.object({
   COMPRESSION: z.enum(["on", "off"]).default("on"),
   /** Proposed Yoruba and Igbo patterns and the registration check (D-051). Unreviewed. */
   ANSWER_CHECKS_EXTRA: z.enum(["on", "off"]).default("off"),
+  /** Section-title boost in keyword search (D-060). Off: it raised held-out hits but cost two gold top-1 places. */
+  TITLE_BOOST: z.enum(["on", "off"]).default("off"),
   /** The registration check of D-051 for English answers only. */
   REGISTRATION_CHECK_EN: z.enum(["on", "off"]).default("off"),
   /** At least 24 characters. Unset: the counters export route does not exist. Set it in the host's settings only. */

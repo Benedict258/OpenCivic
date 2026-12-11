@@ -18,6 +18,11 @@ export interface GlossaryTerm {
   expand: string[];
   /** Too common to identify a topic on its own (e.g. the word for "vote"). */
   generic?: boolean;
+  /**
+   * Search-only term (D-060): helps a question find its section, but is never shown on the glossary page. Its
+   * local-language phrases are drafts in `local_draft`, not reviewed by native speakers.
+   */
+  search_only?: boolean;
 }
 
 export interface Glossary {

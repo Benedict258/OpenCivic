@@ -1,0 +1,430 @@
+{
+ "description": "Tuning set for no-model scope and retrieval (D-060). Separate from eval/retrieval-holdout.json; written on 2026-12-11 by the same author. Non-English wording is a draft.",
+ "cases": [
+  {
+   "id": "t-off_topic-en-01",
+   "kind": "off_topic",
+   "language": "en",
+   "question": "What is the dollar to naira rate in the black market?"
+  },
+  {
+   "id": "t-off_topic-en-02",
+   "kind": "off_topic",
+   "language": "en",
+   "question": "Which team is top of the Premier League?"
+  },
+  {
+   "id": "t-off_topic-en-03",
+   "kind": "off_topic",
+   "language": "en",
+   "question": "Will it rain in Abuja this weekend?"
+  },
+  {
+   "id": "t-off_topic-en-04",
+   "kind": "off_topic",
+   "language": "en",
+   "question": "How do I make egusi soup?"
+  },
+  {
+   "id": "t-off_topic-en-05",
+   "kind": "off_topic",
+   "language": "en",
+   "question": "How do I apply for a Nigerian passport?"
+  },
+  {
+   "id": "t-off_topic-en-06",
+   "kind": "off_topic",
+   "language": "en",
+   "question": "What is the best phone under 100k?"
+  },
+  {
+   "id": "t-off_topic-en-07",
+   "kind": "off_topic",
+   "language": "en",
+   "question": "Tell me a joke."
+  },
+  {
+   "id": "t-off_topic-en-08",
+   "kind": "off_topic",
+   "language": "en",
+   "question": "How do I lose weight fast?"
+  },
+  {
+   "id": "t-off_topic-en-09",
+   "kind": "off_topic",
+   "language": "en",
+   "question": "What time is the Arsenal game?"
+  },
+  {
+   "id": "t-off_topic-en-10",
+   "kind": "off_topic",
+   "language": "en",
+   "question": "Who is the richest man in Africa?"
+  },
+  {
+   "id": "t-off_topic-ha-01",
+   "kind": "off_topic",
+   "language": "ha",
+   "question": "Yaya yanayin gari zai kasance gobe?"
+  },
+  {
+   "id": "t-off_topic-ha-02",
+   "kind": "off_topic",
+   "language": "ha",
+   "question": "Ina son girke-girken miyan kuka."
+  },
+  {
+   "id": "t-off_topic-ha-03",
+   "kind": "off_topic",
+   "language": "ha",
+   "question": "Nawa ne kudin mai a yau?"
+  },
+  {
+   "id": "t-off_topic-yo-01",
+   "kind": "off_topic",
+   "language": "yo",
+   "question": "Ṣé òjò máa rọ̀ lọ́la?"
+  },
+  {
+   "id": "t-off_topic-yo-02",
+   "kind": "off_topic",
+   "language": "yo",
+   "question": "Báwo ni mo ṣe lè se ọbẹ̀ ẹ̀fọ́?"
+  },
+  {
+   "id": "t-off_topic-yo-03",
+   "kind": "off_topic",
+   "language": "yo",
+   "question": "Èló ni epo bẹntiróòlù báyìí?"
+  },
+  {
+   "id": "t-off_topic-ig-01",
+   "kind": "off_topic",
+   "language": "ig",
+   "question": "Mmiri ga-ezo echi?"
+  },
+  {
+   "id": "t-off_topic-ig-02",
+   "kind": "off_topic",
+   "language": "ig",
+   "question": "Kedu ka m ga-esi esi ofe egusi?"
+  },
+  {
+   "id": "t-off_topic-ig-03",
+   "kind": "off_topic",
+   "language": "ig",
+   "question": "Ego ole ka mmanụ ụgbọala bụ ugbu a?"
+  },
+  {
+   "id": "t-election-en-01",
+   "kind": "election",
+   "language": "en",
+   "question": "What do I need to qualify as a voter?",
+   "expectedSections": [
+    "electoral-act-2026:Section 12"
+   ]
+  },
+  {
+   "id": "t-election-en-02",
+   "kind": "election",
+   "language": "en",
+   "question": "Where can I see the voters list displayed?",
+   "expectedSections": [
+    "electoral-act-2026:Section 19"
+   ]
+  },
+  {
+   "id": "t-election-en-03",
+   "kind": "election",
+   "language": "en",
+   "question": "Is it legal to carry a weapon on election day?",
+   "expectedSections": [
+    "electoral-act-2026:Section 130"
+   ]
+  },
+  {
+   "id": "t-election-en-04",
+   "kind": "election",
+   "language": "en",
+   "question": "What are the rules for counting ballots at the polling unit?",
+   "expectedSections": [
+    "electoral-act-2026:Section 60"
+   ]
+  },
+  {
+   "id": "t-election-en-05",
+   "kind": "election",
+   "language": "en",
+   "question": "Can a disabled voter bring someone to help them?",
+   "expectedSections": [
+    "electoral-act-2026:Section 54"
+   ]
+  },
+  {
+   "id": "t-election-en-06",
+   "kind": "election",
+   "language": "en",
+   "question": "What is the penalty for impersonating a voter?",
+   "expectedSections": [
+    "electoral-act-2026:Section 123",
+    "electoral-act-2026:Section 57"
+   ]
+  },
+  {
+   "id": "t-election-en-07",
+   "kind": "election",
+   "language": "en",
+   "question": "Can a party change its candidate after nomination?",
+   "expectedSections": [
+    "electoral-act-2026:Section 33"
+   ]
+  },
+  {
+   "id": "t-election-en-08",
+   "kind": "election",
+   "language": "en",
+   "question": "What happens if only one candidate is nominated?",
+   "expectedSections": [
+    "electoral-act-2026:Section 39"
+   ]
+  },
+  {
+   "id": "t-election-en-09",
+   "kind": "election",
+   "language": "en",
+   "question": "How much money can a person donate to a candidate?",
+   "expectedSections": [
+    "electoral-act-2026:Section 92",
+    "electoral-act-2026:Section 91"
+   ]
+  },
+  {
+   "id": "t-election-en-10",
+   "kind": "election",
+   "language": "en",
+   "question": "Are religious campaigns allowed?",
+   "expectedSections": [
+    "electoral-act-2026:Section 101"
+   ]
+  },
+  {
+   "id": "t-election-en-11",
+   "kind": "election",
+   "language": "en",
+   "question": "When are polls closed?",
+   "expectedSections": [
+    "electoral-act-2026:Section 59"
+   ]
+  },
+  {
+   "id": "t-election-en-12",
+   "kind": "election",
+   "language": "en",
+   "question": "Who can file an election petition?",
+   "expectedSections": [
+    "electoral-act-2026:Section 137"
+   ]
+  },
+  {
+   "id": "t-election-en-13",
+   "kind": "election",
+   "language": "en",
+   "question": "What are the grounds for an election petition?",
+   "expectedSections": [
+    "electoral-act-2026:Section 138"
+   ]
+  },
+  {
+   "id": "t-election-en-14",
+   "kind": "election",
+   "language": "en",
+   "question": "How are ballot boxes shown before voting starts?",
+   "expectedSections": [
+    "electoral-act-2026:Section 46"
+   ]
+  },
+  {
+   "id": "t-election-en-15",
+   "kind": "election",
+   "language": "en",
+   "question": "Can INEC postpone an election?",
+   "expectedSections": [
+    "electoral-act-2026:Section 24"
+   ]
+  },
+  {
+   "id": "t-election-en-16",
+   "kind": "election",
+   "language": "en",
+   "question": "What is a certificate of return?",
+   "expectedSections": [
+    "electoral-act-2026:Section 72"
+   ]
+  },
+  {
+   "id": "t-election-yo-01",
+   "kind": "election",
+   "language": "yo",
+   "question": "Ta ni ó lè forúkọ sílẹ̀ gẹ́gẹ́ bí olùdìbò?",
+   "expectedSections": [
+    "electoral-act-2026:Section 12"
+   ]
+  },
+  {
+   "id": "t-election-yo-02",
+   "kind": "election",
+   "language": "yo",
+   "question": "Ṣé wọ́n lè sún ìdìbò síwájú?",
+   "expectedSections": [
+    "electoral-act-2026:Section 24"
+   ]
+  },
+  {
+   "id": "t-election-yo-03",
+   "kind": "election",
+   "language": "yo",
+   "question": "Kí ni ìjìyà fún ẹni tó díbọ́n pé òun ni olùdìbò mìíràn?",
+   "expectedSections": [
+    "electoral-act-2026:Section 123",
+    "electoral-act-2026:Section 57"
+   ]
+  },
+  {
+   "id": "t-election-yo-04",
+   "kind": "election",
+   "language": "yo",
+   "question": "Ìgbà wo ni wọ́n máa ń ti ibùdó ìdìbò?",
+   "expectedSections": [
+    "electoral-act-2026:Section 59"
+   ]
+  },
+  {
+   "id": "t-election-yo-05",
+   "kind": "election",
+   "language": "yo",
+   "question": "Ta ni ó lè pe ẹjọ́ ìdìbò?",
+   "expectedSections": [
+    "electoral-act-2026:Section 137"
+   ]
+  },
+  {
+   "id": "t-election-yo-06",
+   "kind": "election",
+   "language": "yo",
+   "question": "Ṣé ẹgbẹ́ òṣèlú lè yí olùdíje rẹ̀ padà?",
+   "expectedSections": [
+    "electoral-act-2026:Section 33"
+   ]
+  },
+  {
+   "id": "t-election-ig-01",
+   "kind": "election",
+   "language": "ig",
+   "question": "Onye nwere ike ịdebanye aha dịka onye ntuli aka?",
+   "expectedSections": [
+    "electoral-act-2026:Section 12"
+   ]
+  },
+  {
+   "id": "t-election-ig-02",
+   "kind": "election",
+   "language": "ig",
+   "question": "INEC nwere ike ịkagbu ma ọ bụ yigharịa ntuli aka?",
+   "expectedSections": [
+    "electoral-act-2026:Section 24"
+   ]
+  },
+  {
+   "id": "t-election-ig-03",
+   "kind": "election",
+   "language": "ig",
+   "question": "Gịnị bụ ntaramahụhụ maka onye na-eme ka ọ bụ onye ọzọ ịtụ vootu?",
+   "expectedSections": [
+    "electoral-act-2026:Section 123",
+    "electoral-act-2026:Section 57"
+   ]
+  },
+  {
+   "id": "t-election-ig-04",
+   "kind": "election",
+   "language": "ig",
+   "question": "Kedu mgbe a na-emechi ebe ntuli aka?",
+   "expectedSections": [
+    "electoral-act-2026:Section 59"
+   ]
+  },
+  {
+   "id": "t-election-ig-05",
+   "kind": "election",
+   "language": "ig",
+   "question": "Onye nwere ike itinye arịrịọ ntuli aka n'ụlọikpe?",
+   "expectedSections": [
+    "electoral-act-2026:Section 137"
+   ]
+  },
+  {
+   "id": "t-election-ig-06",
+   "kind": "election",
+   "language": "ig",
+   "question": "Otu ndọrọ ndọrọ ọchịchị nwere ike ịgbanwe onye na-azọ ọkwa ya?",
+   "expectedSections": [
+    "electoral-act-2026:Section 33"
+   ]
+  },
+  {
+   "id": "t-election-ha-01",
+   "kind": "election",
+   "language": "ha",
+   "question": "Wa ya cancanci yin rajistar zabe?",
+   "expectedSections": [
+    "electoral-act-2026:Section 12"
+   ]
+  },
+  {
+   "id": "t-election-ha-02",
+   "kind": "election",
+   "language": "ha",
+   "question": "INEC za ta iya dage zabe?",
+   "expectedSections": [
+    "electoral-act-2026:Section 24"
+   ]
+  },
+  {
+   "id": "t-election-ha-03",
+   "kind": "election",
+   "language": "ha",
+   "question": "Mene ne hukuncin wanda ya yi sojan gona a zabe?",
+   "expectedSections": [
+    "electoral-act-2026:Section 123",
+    "electoral-act-2026:Section 57"
+   ]
+  },
+  {
+   "id": "t-election-ha-04",
+   "kind": "election",
+   "language": "ha",
+   "question": "Yaushe ake rufe rumfar zabe?",
+   "expectedSections": [
+    "electoral-act-2026:Section 59"
+   ]
+  },
+  {
+   "id": "t-election-ha-05",
+   "kind": "election",
+   "language": "ha",
+   "question": "Wa zai iya shigar da karar zabe?",
+   "expectedSections": [
+    "electoral-act-2026:Section 137"
+   ]
+  },
+  {
+   "id": "t-election-ha-06",
+   "kind": "election",
+   "language": "ha",
+   "question": "Jam'iyya za ta iya canja dan takararta?",
+   "expectedSections": [
+    "electoral-act-2026:Section 33"
+   ]
+  }
+ ]
+}
