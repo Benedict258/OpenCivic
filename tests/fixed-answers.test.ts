@@ -61,8 +61,10 @@ describe("fixed answer: transferring registration (s.13)", () => {
     expect(r.text).toContain("13(2)");
     expect(r.text).toContain("90");
     expect(r.text).not.toMatch(/proof of residency/i);
-    expect(r.citations.length).toBe(2);
+    // Two s.13 passages plus the calendar page that dates the 90-day cutoff.
+    expect(r.citations.length).toBe(3);
     expect(sectionsCited(r)).toContain("Section 13");
+    expect(sectionsCited(r)).toContain("Election calendar");
   });
 
   it("leaves an unrelated question that mentions residency unchanged", () => {
@@ -76,5 +78,41 @@ describe("fixed answer: transferring registration (s.13)", () => {
 
   it("does not replace a drafted answer just because it says proof of residency", () => {
     expect(contested.matchAnswer("You may be asked for proof of residency when you register [P1].")).toBeNull();
+  });
+});
+
+describe("fixed answers that quote a 90-day cutoff say it has passed for the scheduled elections", () => {
+  // The cutoff dates in the text must be exactly 90 days before the dates on the cited calendar page.
+  const calendar = library.passages.find((p) => p.documentId === "inec-election-calendar" && p.section === "Election calendar")!;
+  const scheduled = ["Presidential / National Assembly Election", "Governorship / State House Of Assembly Election"].map((name) => {
+    const m = new RegExp(`${name.replace(/[/]/g, "\\/")}[^]*?Scheduled date: (\\w+ \\d{1,2}, \\d{4})`).exec(calendar.text);
+    return new Date(`${m![1]} UTC`);
+  });
+  const minus90 = (d: Date) => new Date(d.getTime() - 90 * 86_400_000);
+  const cutoffs = scheduled.map(minus90).map((d) => `${d.getUTCDate()} ${d.toLocaleString("en", { month: "long", timeZone: "UTC" })} ${d.getUTCFullYear()}`);
+
+  it("the stated cutoffs match the calendar page", () => {
+    expect(cutoffs).toEqual(["18 October 2026", "8 November 2026"]);
+  });
+
+  it.each([
+    ["I lost my voter card, what can I do?", "lost-damaged-card", "section 18 deadline"],
+    ["How do I transfer my registration to another state?", "transfer-registration", "section 13(2) deadline"],
+  ] as const)("%s", async (q, topic, deadline) => {
+    const r = await ask(q);
+    expect(r.topic).toBe(topic);
+    for (const c of cutoffs) expect(r.text).toContain(c);
+    expect(r.text).toContain("16 January 2027");
+    expect(r.text).toContain("6 February 2027");
+    expect(r.text).toContain(`${deadline} for those two elections has passed`);
+    expect(sectionsCited(r)).toContain("Election calendar");
+  });
+
+  it.each(["ha", "yo", "ig"] as const)("the %s draft carries the same dates (unreviewed, needs native speaker)", (lang) => {
+    for (const id of ["lost-damaged-card", "transfer-registration"]) {
+      const text = contested.byId(id)!.topic.message[lang];
+      for (const n of ["16", "2027", "18", "2026", "8", "6"]) expect(text).toContain(n);
+      expect(text).toContain("(Presidential / National Assembly)");
+    }
   });
 });

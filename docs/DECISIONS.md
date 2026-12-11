@@ -478,3 +478,11 @@ The stage b file keeps the original verdicts; with the two corrections the same 
 
 **Not changed:** the per-address `/api/ask` limit of 20 a minute, which a room of people on one Wi-Fi can still reach. Owner's call.
 
+
+## D-057 · The two 90-day fixed answers say the cutoff has passed for the scheduled elections
+
+**Why.** The lost-or-damaged-card text (s.18(1)-(2)) and the transfer text (s.13(2)) said an application must be made at least 90 days before the election, without saying that for the elections on the cited calendar page that point is already behind us. A voter reading it in December 2026 could think there is still time.
+
+**What.** Each text, in all four languages, gains one bullet: the INEC election calendar page (retrieved 4 December 2026) lists the Presidential and National Assembly election for 16 January 2027 and the Governorship and State House of Assembly election for 6 February 2027; 90 days before those dates was 18 October 2026 and 8 November 2026, so the deadline for those two elections has passed; the documents we have do not say what a voter can do after it (lost card) or whether a later application can count for those elections (transfer). The calendar passage is now cited by both topics. Nothing beyond the three documents and date arithmetic is stated: no advice, no claim about INEC practice, no bye-elections. A test recomputes the two dates from the cited calendar passage.
+
+**Limits.** The day-counting convention (inclusive or not) is not stated in the Act; the dates are plain subtraction. The Hausa, Yoruba and Igbo bullets are unreviewed, needs native speaker. If INEC changes the calendar, `npm run sources:check` reports it and this text must be updated with the library.

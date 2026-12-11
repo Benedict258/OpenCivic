@@ -449,3 +449,7 @@ Model card, safety note, data sheet, methodology, problem statement and gap tabl
 **Why:** the owner answered the placeholder questions on 2026-12-11.
 
 - 2026-12-11: Contact email (benedictisaac258@gmail.com) added to PRIVACY.md, HUMAN_OVERSIGHT.md, MODEL_CARD.md, DATASHEET.md and GAP_TABLE.md, replacing the contact-email marker.
+
+## 2026-12-11 · 90-day fixed answers say the cutoff has passed (D-057)
+
+The lost-card (s.18) and transfer (s.13(2)) fixed texts now say, in all four languages, that 90 days before the scheduled 16 January 2027 and 6 February 2027 elections (INEC calendar page) was 18 October 2026 and 8 November 2026, so that deadline has passed, and that the documents do not say what happens after it. Both topics now cite the calendar passage (transfer answers carry 3 citations instead of 2). Hausa, Yoruba and Igbo bullets unreviewed, needs native speaker. `docs/prompts/PROMPTS.md` regenerated. Tests: `tests/fixed-answers.test.ts` (dates recomputed from the cited passage). `npm run sources:check` on 2026-12-11: calendar page unchanged (7 facts match).

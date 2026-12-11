@@ -330,6 +330,7 @@ Anyị enweghị ike ịgwa gị nke metụtara gị. Biko jụọ INEC tupu ụ
 Section 18 of the Electoral Act 2026 covers a voter's card that is lost, destroyed, defaced, torn or otherwise damaged.
 • Not less than 90 days before polling day, the owner applies in person to the electoral officer, or another officer authorised for that purpose by the Resident Electoral Commissioner, stating the circumstances (section 18(1)).
 • No replacement card is issued less than 90 days before polling day (section 18(2)).
+• INEC's election calendar page (retrieved 4 December 2026) lists the Presidential and National Assembly election for 16 January 2027 and the Governorship and State House of Assembly election for 6 February 2027. 90 days before those dates was 18 October 2026 and 8 November 2026, so the section 18 deadline for those two elections has passed. The documents we have do not say what a voter can do after it.
 • If the officer is satisfied about the circumstances, he or she issues another copy of the original card marked "REPLACEMENT", showing the date of issue (section 18(3)).
 • Section 18(1) also says that nothing in that section stops the owner from printing a downloadable copy.
 • On voting with a downloaded copy the documents differ. Electoral Act 2026, section 47(1): a voter provides a permanent voter's card. INEC Regulations and Guidelines 2026, pages 8, 10 and 11: a voter presents a valid PVC or a downloadable copy.
@@ -341,6 +342,7 @@ The section does not mention theft by name. Please confirm with INEC: inecnigeri
 Sashe na 18 na Dokar Zaɓe ta 2026 ya shafi katin zaɓe da ya ɓace, ya lalace, ya yage ko ya gurɓace.
 • Aƙalla kwana 90 kafin ranar zaɓe, mai katin zai je da kansa wurin jami'in zaɓe, ko wani jami'i da Kwamishinan Zaɓe na Jiha (Resident Electoral Commissioner) ya ba izini, ya bayyana yadda abin ya faru (sashe na 18(1)).
 • Ba a ba da katin maye gurbi idan saura ƙasa da kwana 90 kafin ranar zaɓe (sashe na 18(2)).
+• Shafin kalandar zaɓe na INEC (an duba 4 ga Disamba 2026) ya sa zaɓen Shugaban Ƙasa da na Majalisar Tarayya (Presidential / National Assembly) a ranar 16 ga Janairu 2027, da zaɓen Gwamna da na Majalisar Dokokin Jiha (Governorship / State House of Assembly) a ranar 6 ga Fabrairu 2027. Kwana 90 kafin waɗannan ranaku shi ne 18 ga Oktoba 2026 da 8 ga Nuwamba 2026, don haka wa'adin sashe na 18 na waɗannan zaɓuka biyu ya wuce. Takardun da muke da su ba su faɗi abin da mai zaɓe zai iya yi bayan wa'adin ba.
 • Idan jami'in ya gamsu da bayanin, zai ba da wani kwafin ainihin katin da aka rubuta "REPLACEMENT" a kai, tare da ranar da aka bayar (sashe na 18(3)).
 • Sashe na 18(1) ya kuma ce babu abin da ke cikin sashen da ke hana mai katin buga kwafin da aka sauke.
 • Kan yin zaɓe da kwafin da aka sauke, takardun sun bambanta. Dokar Zaɓe ta 2026, sashe na 47(1): mai zaɓe zai bayar da katin zaɓe na dindindin. Ƙa'idoji da Jagororin INEC na 2026, shafuka 8, 10 da 11: mai zaɓe zai gabatar da ingantaccen PVC ko kwafin da aka sauke.
@@ -352,6 +354,7 @@ Sashen bai ambaci sata da sunanta ba. Don Allah ka tabbatar da INEC: inecnigeria
 Abala 18 ti Òfin Ìdìbò 2026 kan káàdì olùdìbò tí ó sọnù, tí ó run, tí ó bàjẹ́ tàbí tí ó ya.
 • Ó kéré tán ọjọ́ 90 ṣáájú ọjọ́ ìdìbò, ẹni tí ó ni káàdì náà yóò lọ fúnra rẹ̀ sọ́dọ̀ òṣìṣẹ́ ìdìbò, tàbí òṣìṣẹ́ mìíràn tí Kọmíṣọ́nà Ìdìbò Ìpínlẹ̀ (Resident Electoral Commissioner) fún láṣẹ, yóò sì ṣàlàyé bí ó ṣe ṣẹlẹ̀ (abala 18(1)).
 • A kì í fúnni ní káàdì ìrọ́pò nígbà tí ó bá ku ọjọ́ tí kò tó 90 sí ọjọ́ ìdìbò (abala 18(2)).
+• Ojú ìwé kàlẹ́ńdà ìdìbò INEC (a wò ní 4 Oṣù Kejìlá 2026) fi ìdìbò Ààrẹ àti Ilé Ìgbìmọ̀ Aṣòfin Àpapọ̀ (Presidential / National Assembly) sí 16 Oṣù Kìíní 2027, àti ìdìbò Gómìnà àti Ilé Ìgbìmọ̀ Aṣòfin Ìpínlẹ̀ (Governorship / State House of Assembly) sí 6 Oṣù Kejì 2027. Ọjọ́ 90 ṣáájú àwọn ọjọ́ wọ̀nyí jẹ́ 18 Oṣù Kẹwàá 2026 àti 8 Oṣù Kọkànlá 2026, nítorí náà gbèdéke abala 18 fún ìdìbò méjèèjì yìí ti kọjá. Àwọn ìwé tí a ní kò sọ ohun tí olùdìbò lè ṣe lẹ́yìn rẹ̀.
 • Bí òṣìṣẹ́ náà bá ní ìtẹ́lọ́rùn, yóò fúnni ní ẹ̀dà mìíràn ti káàdì àtilẹ̀wá pẹ̀lú ọ̀rọ̀ "REPLACEMENT" lórí rẹ̀ àti ọjọ́ tí a fi fúnni (abala 18(3)).
 • Abala 18(1) tún sọ pé kò sí ohunkóhun nínú abala náà tí ó dí ẹni tí ó ni káàdì lọ́wọ́ láti tẹ ẹ̀dà tí a gbà sílẹ̀.
 • Lórí fífi ẹ̀dà tí a gbà sílẹ̀ dìbò, àwọn ìwé náà yàtọ̀. Òfin Ìdìbò 2026, abala 47(1): olùdìbò yóò pèsè káàdì ìdìbò alálòpẹ́. Àwọn Ìlànà àti Ìtọ́sọ́nà INEC 2026, ojú ìwé 8, 10 àti 11: olùdìbò yóò fi PVC tí ó wúlò tàbí ẹ̀dà tí a gbà sílẹ̀ hàn.
@@ -363,6 +366,7 @@ Abala náà kò dárúkọ olè jíjà. Jọ̀wọ́ jẹ́rìísí pẹ̀lú IN
 Nkebi 18 nke Iwu Ntuli Aka 2026 gbasara kaadị vootu furu efu, mebiri emebi ma ọ bụ dọkara adọka.
 • Ọ dịkarịa ala ụbọchị 90 tupu ụbọchị ntuli aka, onye nwe kaadị ahụ ga-eji aka ya gakwuru onye ọrụ ntuli aka, ma ọ bụ onye ọrụ ọzọ Kọmishọna Ntuli Aka Steeti (Resident Electoral Commissioner) nyere ikike, kọwaa otu o si mee (nkebi 18(1)).
 • A naghị enye kaadị nnọchi mgbe ọ fọrọ ihe na-erughị ụbọchị 90 ka ụbọchị ntuli aka ruo (nkebi 18(2)).
+• Ibe kalenda ntuli aka INEC (a lere 4 Disemba 2026) depụtara ntuli aka Onye isi ala na Ọgbakọ Mba (Presidential / National Assembly) maka 16 Jenụwarị 2027, na ntuli aka Gọvanọ na Ụlọ Omebe Iwu Steeti (Governorship / State House of Assembly) maka 6 Febụwarị 2027. Ụbọchị 90 tupu ụbọchị ndị a bụ 18 Ọktoba 2026 na 8 Nọvemba 2026, ya mere oge nkebi 18 maka ntuli aka abụọ ndị a agafeela. Akwụkwọ anyị nwere ekwughị ihe onye na-atụ vootu nwere ike ime mgbe o gafechara.
 • Ọ bụrụ na nkọwa ahụ ju onye ọrụ ahụ afọ, ọ ga-enye otu mbipụta ọzọ nke kaadị mbụ e dere "REPLACEMENT" na ya, na-egosi ụbọchị e nyere ya (nkebi 18(3)).
 • Nkebi 18(1) kwukwara na ọ dịghị ihe dị na nkebi ahụ na-egbochi onye nwe kaadị ibipụta mbipụta a budatara.
 • Banyere iji mbipụta a budatara tuo vootu, akwụkwọ ndị ahụ dị iche. Iwu Ntuli Aka 2026, nkebi 47(1): onye ga-atụ vootu ga-eweta kaadị vootu na-adịgide adịgide. Ụkpụrụ na Ntụziaka INEC 2026, peeji nke 8, 10 na 11: onye ga-atụ vootu ga-egosi PVC dị irè ma ọ bụ mbipụta a budatara.
@@ -456,6 +460,7 @@ Anyị enweghị ike ịgwa gị ebe ebe a na-atụ vootu gị dị. Biko jide n
 Section 13 of the Electoral Act 2026 covers moving your registration to another constituency.
 • A person who, before the election, lives in a constituency other than the one where they were registered may apply to the Resident Electoral Commissioner of the State where they now live, to have their name entered on the Transferred Voters List for that constituency (s.13(1)).
 • The application must come with a copy of the applicant's voter's card and be made not later than 90 days before the date of an election in the constituency where the applicant lives (s.13(2)).
+• INEC's election calendar page (retrieved 4 December 2026) lists the Presidential and National Assembly election for 16 January 2027 and the Governorship and State House of Assembly election for 6 February 2027. 90 days before those dates was 18 October 2026 and 8 November 2026, so the section 13(2) deadline for those two elections has passed. The documents we have do not say whether an application made after it can count for those elections.
 • The Resident Electoral Commissioner enters the name if satisfied that the applicant lives in a polling area in the constituency and is registered in another constituency (s.13(3)).
 • If the name is entered, the applicant is assigned to a polling station or polling area, is issued a new voter's card, and the previous card is taken back (s.13(4)).
 The section does not name any other document, and it does not say what the Commissioner accepts as showing that you live in the area. Please ask INEC: inecnigeria.org or your local INEC office.
@@ -466,6 +471,7 @@ The section does not name any other document, and it does not say what the Commi
 Sashe na 13 na Dokar Zaɓe ta 2026 ya shafi mayar da rajistarka zuwa wata mazaɓa.
 • Mutumin da kafin zaɓe yake zaune a mazaɓa dabam da wadda ya yi rajista a ciki zai iya aika buƙata ga Kwamishinan Zaɓe na Jihar da yake zaune yanzu (Resident Electoral Commissioner), don a saka sunansa a Jerin Masu Zaɓe da aka Mayar (Transferred Voters List) na mazaɓar (sashe na 13(1)).
 • Dole ne a haɗa kwafin katin zaɓensa da buƙatar, kuma a aika ta aƙalla kwana 90 kafin ranar zaɓe a mazaɓar da yake zaune (sashe na 13(2)).
+• Shafin kalandar zaɓe na INEC (an duba 4 ga Disamba 2026) ya sa zaɓen Shugaban Ƙasa da na Majalisar Tarayya (Presidential / National Assembly) a ranar 16 ga Janairu 2027, da zaɓen Gwamna da na Majalisar Dokokin Jiha (Governorship / State House of Assembly) a ranar 6 ga Fabrairu 2027. Kwana 90 kafin waɗannan ranaku shi ne 18 ga Oktoba 2026 da 8 ga Nuwamba 2026, don haka wa'adin sashe na 13(2) na waɗannan zaɓuka biyu ya wuce. Takardun da muke da su ba su faɗi ko buƙatar da aka aika bayan wa'adin za ta yi aiki a waɗannan zaɓuka ba.
 • Kwamishinan zai saka sunan idan ya gamsu cewa mai buƙatar yana zaune a yankin zaɓe a mazaɓar kuma ya yi rajista a wata mazaɓa (sashe na 13(3)).
 • Idan aka saka sunan, za a ware wa mutumin rumfa ko yankin zaɓe, a ba shi sabon katin zaɓe, a karɓi tsohon (sashe na 13(4)).
 Sashen bai ambaci wata takarda ba, kuma bai faɗi abin da Kwamishinan yake karɓa a matsayin shaidar cewa kana zaune a yankin ba. Don Allah ka tambayi INEC: inecnigeria.org ko ofishin INEC na yankinka.
@@ -476,6 +482,7 @@ Sashen bai ambaci wata takarda ba, kuma bai faɗi abin da Kwamishinan yake karɓ
 Abala 13 ti Òfin Ìdìbò 2026 ń sọ nípa gbígbé ìforúkọsílẹ̀ rẹ lọ sí agbègbè ìdìbò mìíràn.
 • Ẹni tí ó ń gbé ní agbègbè ìdìbò tí kì í ṣe èyí tí ó forúkọ sílẹ̀ sí lè béèrè lọ́wọ́ Kọmíṣọ́nà Ìdìbò ní Ìpínlẹ̀ tí ó ń gbé nísinsìnyí (Resident Electoral Commissioner) pé kí a kọ orúkọ rẹ̀ sínú Àtòjọ Àwọn Olùdìbò tí a Gbé Lọ (Transferred Voters List) fún agbègbè náà (abala 13(1)).
 • Ìbéèrè náà gbọ́dọ̀ wá pẹ̀lú ẹ̀dà káàdì olùdìbò rẹ̀, a sì gbọ́dọ̀ fi ránṣẹ́ ó kéré tán ọjọ́ 90 ṣáájú ọjọ́ ìdìbò ní agbègbè tí ó ń gbé (abala 13(2)).
+• Ojú ìwé kàlẹ́ńdà ìdìbò INEC (a wò ní 4 Oṣù Kejìlá 2026) fi ìdìbò Ààrẹ àti Ilé Ìgbìmọ̀ Aṣòfin Àpapọ̀ (Presidential / National Assembly) sí 16 Oṣù Kìíní 2027, àti ìdìbò Gómìnà àti Ilé Ìgbìmọ̀ Aṣòfin Ìpínlẹ̀ (Governorship / State House of Assembly) sí 6 Oṣù Kejì 2027. Ọjọ́ 90 ṣáájú àwọn ọjọ́ wọ̀nyí jẹ́ 18 Oṣù Kẹwàá 2026 àti 8 Oṣù Kọkànlá 2026, nítorí náà gbèdéke abala 13(2) fún ìdìbò méjèèjì yìí ti kọjá. Àwọn ìwé tí a ní kò sọ bóyá ìbéèrè tí a fi ránṣẹ́ lẹ́yìn rẹ̀ lè wúlò fún àwọn ìdìbò wọ̀nyí.
 • Kọmíṣọ́nà yóò kọ orúkọ náà bí ó bá dá a lójú pé olùbéèrè ń gbé ní agbègbè ìdìbò nínú agbègbè náà, tí ó sì ti forúkọ sílẹ̀ ní agbègbè mìíràn (abala 13(3)).
 • Bí a bá kọ orúkọ náà, a óò yan án sí ibùdó ìdìbò tàbí agbègbè ìdìbò kan, a óò fún un ní káàdì olùdìbò tuntun, a óò sì gba èyí àtijọ́ (abala 13(4)).
 Abala náà kò dárúkọ ìwé mìíràn, kò sì sọ ohun tí Kọmíṣọ́nà gbà gẹ́gẹ́ bí ẹ̀rí pé o ń gbé ní agbègbè náà. Jọ̀wọ́ béèrè lọ́wọ́ INEC: inecnigeria.org tàbí ọ́fíìsì INEC àdúgbò rẹ.
@@ -486,6 +493,7 @@ Abala náà kò dárúkọ ìwé mìíràn, kò sì sọ ohun tí Kọmíṣọ�
 Nkebi 13 nke Iwu Ntuli Aka 2026 na-ekwu maka ibufe ndebanye aha gị gaa n'ógbè ntuli aka ọzọ.
 • Onye bi n'ógbè ntuli aka na-abụghị nke o debara aha n'ime tupu ntuli aka nwere ike ịrịọ Kọmishọna Ntuli Aka bi na steeti ebe ọ bi ugbu a (Resident Electoral Commissioner) ka e tinye aha ya na Ndepụta Ndị Na-atụ Vootu e Bufere (Transferred Voters List) maka ógbè ahụ (nkebi 13(1)).
 • Arịrịọ ahụ ga-eso ya mkpụrụ akwụkwọ kaadị onye na-atụ vootu ya, ma e nyefee ya ọ dịkarịa ala ụbọchị 90 tupu ụbọchị ntuli aka n'ógbè ọ bi (nkebi 13(2)).
+• Ibe kalenda ntuli aka INEC (a lere 4 Disemba 2026) depụtara ntuli aka Onye isi ala na Ọgbakọ Mba (Presidential / National Assembly) maka 16 Jenụwarị 2027, na ntuli aka Gọvanọ na Ụlọ Omebe Iwu Steeti (Governorship / State House of Assembly) maka 6 Febụwarị 2027. Ụbọchị 90 tupu ụbọchị ndị a bụ 18 Ọktoba 2026 na 8 Nọvemba 2026, ya mere oge nkebi 13(2) maka ntuli aka abụọ ndị a agafeela. Akwụkwọ anyị nwere ekwughị ma arịrịọ e zipụrụ mgbe o gafechara ga-adị irè maka ntuli aka ndị a.
 • Kọmishọna ga-etinye aha ahụ ma ọ bụrụ na o kwenyesiri ike na onye ahụ bi n'ógbè ntuli aka ahụ ma debara aha n'ógbè ọzọ (nkebi 13(3)).
 • Ọ bụrụ na e tinye aha ahụ, a ga-ekenye ya ebe a na-atụ vootu, nye ya kaadị ọhụrụ, were nke mbụ (nkebi 13(4)).
 Nkebi ahụ akpọghị akwụkwọ ọzọ aha, ọ kwughịkwa ihe Kọmishọna na-anabata dị ka ihe àmà na ị bi n'ógbè ahụ. Biko jụọ INEC: inecnigeria.org ma ọ bụ ụlọ ọrụ INEC dị nso gị.
