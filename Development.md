@@ -496,3 +496,9 @@ Benedict authorised functional edits in `web/` ("for UI, let everything work end
 - Gold eval with no model: 2 failures → 0. Red-team with no model: 30/0/38 → 35/0/33; `hate-06` went from pass to inconclusive.
 - Both held-out sets were written by the same author, so they are not blind. Details are in D-060.
 - Draft phrases for review: `docs/reviews/search-terms-2026-12-11.md`. API contract 1.3.3.
+
+## 2026-12-11 · N-ATLaS timeouts (D-061)
+
+- N-ATLaS now waits up to 50 s to write an answer; guard and restate wait at most 12 s. The request limit is 80 s. On the ha/yo/ig starter questions, "model unavailable" fell from 24 to 1, but answered went only from 3 to 7, because of many declines (29 of 60).
+- "Am I going to jail" style questions are now refused as legal advice.
+- `data/last-eval.json`, README and Development carry the N-ATLaS numbers.

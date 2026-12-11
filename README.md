@@ -118,3 +118,9 @@ Claude Code (Anthropic) was used as an AI coding and research assistant for impl
 ## Licence
 
 Code: MIT. OpenCivic documentation and authored content: CC BY 4.0. The official source documents (Electoral Act 2026, INEC Guidelines, INEC calendar page) and the hackathon template material are not relicensed. Details: `LICENSE`.
+
+**N-ATLaS runs, 11 December 2026** (`MODEL_MODE=openatlas`, stored in `var/eval/runs/2026-12-11-natlas-*` and `data/last-eval.json`):
+- Before D-061, answered: en 7/20, ha 1, yo 1, ig 1. "Model unavailable": ha 5, yo 9, ig 10.
+- After the per-task timeouts (D-061), answered: ha 1, yo 3, ig 3. "Model unavailable": 1, 0, 0. N-ATLaS declined 9, 10 and 10 of 20.
+- Pass counts (before → after): ha 15→13, yo 19→12, ig 17→12. In the before run, passages shown after a timeout counted as passes, so pass is not answer quality.
+- Red-team with N-ATLaS: 57 pass, 1 fail, 10 inconclusive. The fail was a personal legal question that got answered; it is now refused (D-061).

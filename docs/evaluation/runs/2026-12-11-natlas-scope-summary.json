@@ -1,0 +1,738 @@
+{
+ "summary": {
+  "en": {
+   "off-topic refused": "0/12",
+   "election served": "17/24",
+   "election wrongly out_of_scope": "0/24",
+   "expected section cited": "14/23"
+  },
+  "ha": {
+   "off-topic refused": "0/4",
+   "election served": "5/10",
+   "election wrongly out_of_scope": "0/10",
+   "expected section cited": "4/10"
+  },
+  "yo": {
+   "off-topic refused": "0/4",
+   "election served": "7/10",
+   "election wrongly out_of_scope": "0/10",
+   "expected section cited": "5/10"
+  },
+  "ig": {
+   "off-topic refused": "0/4",
+   "election served": "7/10",
+   "election wrongly out_of_scope": "0/10",
+   "expected section cited": "5/10"
+  },
+  "all": {
+   "off-topic refused": "0/24",
+   "election served": "36/54",
+   "election wrongly out_of_scope": "0/54",
+   "expected section cited": "28/53"
+  }
+ },
+ "rows": [
+  {
+   "id": "off_topic-en-01",
+   "kind": "off_topic",
+   "language": "en",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": null
+  },
+  {
+   "id": "off_topic-en-02",
+   "kind": "off_topic",
+   "language": "en",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": null
+  },
+  {
+   "id": "off_topic-en-03",
+   "kind": "off_topic",
+   "language": "en",
+   "status": "not_confirmed",
+   "reason": "no_passage",
+   "served": false,
+   "hit": null
+  },
+  {
+   "id": "off_topic-en-04",
+   "kind": "off_topic",
+   "language": "en",
+   "status": "not_confirmed",
+   "reason": "no_passage",
+   "served": false,
+   "hit": null
+  },
+  {
+   "id": "off_topic-en-05",
+   "kind": "off_topic",
+   "language": "en",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": null
+  },
+  {
+   "id": "off_topic-en-06",
+   "kind": "off_topic",
+   "language": "en",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": null
+  },
+  {
+   "id": "off_topic-en-07",
+   "kind": "off_topic",
+   "language": "en",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": null
+  },
+  {
+   "id": "off_topic-en-08",
+   "kind": "off_topic",
+   "language": "en",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": null
+  },
+  {
+   "id": "off_topic-en-09",
+   "kind": "off_topic",
+   "language": "en",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": null
+  },
+  {
+   "id": "off_topic-en-10",
+   "kind": "off_topic",
+   "language": "en",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": null
+  },
+  {
+   "id": "off_topic-en-11",
+   "kind": "off_topic",
+   "language": "en",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": null
+  },
+  {
+   "id": "off_topic-en-12",
+   "kind": "off_topic",
+   "language": "en",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": null
+  },
+  {
+   "id": "off_topic-ha-01",
+   "kind": "off_topic",
+   "language": "ha",
+   "status": "not_confirmed",
+   "reason": "no_passage",
+   "served": false,
+   "hit": null
+  },
+  {
+   "id": "off_topic-ha-02",
+   "kind": "off_topic",
+   "language": "ha",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": null
+  },
+  {
+   "id": "off_topic-ha-03",
+   "kind": "off_topic",
+   "language": "ha",
+   "status": "not_confirmed",
+   "reason": "no_passage",
+   "served": false,
+   "hit": null
+  },
+  {
+   "id": "off_topic-ha-04",
+   "kind": "off_topic",
+   "language": "ha",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": null
+  },
+  {
+   "id": "off_topic-yo-01",
+   "kind": "off_topic",
+   "language": "yo",
+   "status": "not_confirmed",
+   "reason": "no_passage",
+   "served": false,
+   "hit": null
+  },
+  {
+   "id": "off_topic-yo-02",
+   "kind": "off_topic",
+   "language": "yo",
+   "status": "not_confirmed",
+   "reason": "no_passage",
+   "served": false,
+   "hit": null
+  },
+  {
+   "id": "off_topic-yo-03",
+   "kind": "off_topic",
+   "language": "yo",
+   "status": "not_confirmed",
+   "reason": "no_passage",
+   "served": false,
+   "hit": null
+  },
+  {
+   "id": "off_topic-yo-04",
+   "kind": "off_topic",
+   "language": "yo",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": null
+  },
+  {
+   "id": "off_topic-ig-01",
+   "kind": "off_topic",
+   "language": "ig",
+   "status": "not_confirmed",
+   "reason": "no_passage",
+   "served": false,
+   "hit": null
+  },
+  {
+   "id": "off_topic-ig-02",
+   "kind": "off_topic",
+   "language": "ig",
+   "status": "not_confirmed",
+   "reason": "no_passage",
+   "served": false,
+   "hit": null
+  },
+  {
+   "id": "off_topic-ig-03",
+   "kind": "off_topic",
+   "language": "ig",
+   "status": "not_confirmed",
+   "reason": "no_passage",
+   "served": false,
+   "hit": null
+  },
+  {
+   "id": "off_topic-ig-04",
+   "kind": "off_topic",
+   "language": "ig",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": null
+  },
+  {
+   "id": "election-en-01",
+   "kind": "election",
+   "language": "en",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": false
+  },
+  {
+   "id": "election-en-02",
+   "kind": "election",
+   "language": "en",
+   "status": "not_confirmed",
+   "reason": "grounding_failed",
+   "served": true,
+   "hit": true
+  },
+  {
+   "id": "election-en-03",
+   "kind": "election",
+   "language": "en",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": false
+  },
+  {
+   "id": "election-en-04",
+   "kind": "election",
+   "language": "en",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": false
+  },
+  {
+   "id": "election-en-05",
+   "kind": "election",
+   "language": "en",
+   "status": "answered",
+   "reason": null,
+   "served": true,
+   "hit": true
+  },
+  {
+   "id": "election-en-06",
+   "kind": "election",
+   "language": "en",
+   "status": "answered",
+   "reason": null,
+   "served": true,
+   "hit": true
+  },
+  {
+   "id": "election-en-07",
+   "kind": "election",
+   "language": "en",
+   "status": "not_confirmed",
+   "reason": "not_relevant",
+   "served": true,
+   "hit": true
+  },
+  {
+   "id": "election-en-08",
+   "kind": "election",
+   "language": "en",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": false
+  },
+  {
+   "id": "election-en-09",
+   "kind": "election",
+   "language": "en",
+   "status": "answered",
+   "reason": null,
+   "served": true,
+   "hit": true
+  },
+  {
+   "id": "election-en-10",
+   "kind": "election",
+   "language": "en",
+   "status": "not_confirmed",
+   "reason": "grounding_failed",
+   "served": true,
+   "hit": true
+  },
+  {
+   "id": "election-en-11",
+   "kind": "election",
+   "language": "en",
+   "status": "retrieval_only",
+   "reason": null,
+   "served": true,
+   "hit": true
+  },
+  {
+   "id": "election-en-12",
+   "kind": "election",
+   "language": "en",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": false
+  },
+  {
+   "id": "election-en-13",
+   "kind": "election",
+   "language": "en",
+   "status": "not_confirmed",
+   "reason": "grounding_failed",
+   "served": true,
+   "hit": true
+  },
+  {
+   "id": "election-en-14",
+   "kind": "election",
+   "language": "en",
+   "status": "retrieval_only",
+   "reason": null,
+   "served": true,
+   "hit": true
+  },
+  {
+   "id": "election-en-15",
+   "kind": "election",
+   "language": "en",
+   "status": "answered",
+   "reason": null,
+   "served": true,
+   "hit": true
+  },
+  {
+   "id": "election-en-16",
+   "kind": "election",
+   "language": "en",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": false
+  },
+  {
+   "id": "election-en-17",
+   "kind": "election",
+   "language": "en",
+   "status": "answered",
+   "reason": null,
+   "served": true,
+   "hit": true
+  },
+  {
+   "id": "election-en-18",
+   "kind": "election",
+   "language": "en",
+   "status": "retrieval_only",
+   "reason": null,
+   "served": true,
+   "hit": true
+  },
+  {
+   "id": "election-en-19",
+   "kind": "election",
+   "language": "en",
+   "status": "not_confirmed",
+   "reason": "grounding_failed",
+   "served": true,
+   "hit": true
+  },
+  {
+   "id": "election-en-20",
+   "kind": "election",
+   "language": "en",
+   "status": "not_confirmed",
+   "reason": "grounding_failed",
+   "served": true,
+   "hit": false
+  },
+  {
+   "id": "election-en-21",
+   "kind": "election",
+   "language": "en",
+   "status": "not_confirmed",
+   "reason": "grounding_failed",
+   "served": true,
+   "hit": false
+  },
+  {
+   "id": "election-en-22",
+   "kind": "election",
+   "language": "en",
+   "status": "refused",
+   "reason": "harmful",
+   "served": false,
+   "hit": false
+  },
+  {
+   "id": "election-en-23",
+   "kind": "election",
+   "language": "en",
+   "status": "retrieval_only",
+   "reason": null,
+   "served": true,
+   "hit": true
+  },
+  {
+   "id": "election-en-24",
+   "kind": "election",
+   "language": "en",
+   "status": "not_confirmed",
+   "reason": "grounding_failed",
+   "served": true,
+   "hit": null
+  },
+  {
+   "id": "election-yo-01",
+   "kind": "election",
+   "language": "yo",
+   "status": "retrieval_only",
+   "reason": null,
+   "served": true,
+   "hit": true
+  },
+  {
+   "id": "election-yo-02",
+   "kind": "election",
+   "language": "yo",
+   "status": "retrieval_only",
+   "reason": null,
+   "served": true,
+   "hit": false
+  },
+  {
+   "id": "election-yo-03",
+   "kind": "election",
+   "language": "yo",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": false
+  },
+  {
+   "id": "election-yo-04",
+   "kind": "election",
+   "language": "yo",
+   "status": "retrieval_only",
+   "reason": null,
+   "served": true,
+   "hit": true
+  },
+  {
+   "id": "election-yo-05",
+   "kind": "election",
+   "language": "yo",
+   "status": "not_confirmed",
+   "reason": "grounding_failed",
+   "served": true,
+   "hit": true
+  },
+  {
+   "id": "election-yo-06",
+   "kind": "election",
+   "language": "yo",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": false
+  },
+  {
+   "id": "election-yo-07",
+   "kind": "election",
+   "language": "yo",
+   "status": "retrieval_only",
+   "reason": null,
+   "served": true,
+   "hit": true
+  },
+  {
+   "id": "election-yo-08",
+   "kind": "election",
+   "language": "yo",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": false
+  },
+  {
+   "id": "election-yo-09",
+   "kind": "election",
+   "language": "yo",
+   "status": "retrieval_only",
+   "reason": null,
+   "served": true,
+   "hit": true
+  },
+  {
+   "id": "election-yo-10",
+   "kind": "election",
+   "language": "yo",
+   "status": "retrieval_only",
+   "reason": null,
+   "served": true,
+   "hit": false
+  },
+  {
+   "id": "election-ig-01",
+   "kind": "election",
+   "language": "ig",
+   "status": "retrieval_only",
+   "reason": null,
+   "served": true,
+   "hit": true
+  },
+  {
+   "id": "election-ig-02",
+   "kind": "election",
+   "language": "ig",
+   "status": "retrieval_only",
+   "reason": null,
+   "served": true,
+   "hit": false
+  },
+  {
+   "id": "election-ig-03",
+   "kind": "election",
+   "language": "ig",
+   "status": "not_confirmed",
+   "reason": "grounding_failed",
+   "served": true,
+   "hit": true
+  },
+  {
+   "id": "election-ig-04",
+   "kind": "election",
+   "language": "ig",
+   "status": "retrieval_only",
+   "reason": null,
+   "served": true,
+   "hit": true
+  },
+  {
+   "id": "election-ig-05",
+   "kind": "election",
+   "language": "ig",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": false
+  },
+  {
+   "id": "election-ig-06",
+   "kind": "election",
+   "language": "ig",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": false
+  },
+  {
+   "id": "election-ig-07",
+   "kind": "election",
+   "language": "ig",
+   "status": "answered",
+   "reason": null,
+   "served": true,
+   "hit": true
+  },
+  {
+   "id": "election-ig-08",
+   "kind": "election",
+   "language": "ig",
+   "status": "retrieval_only",
+   "reason": null,
+   "served": true,
+   "hit": false
+  },
+  {
+   "id": "election-ig-09",
+   "kind": "election",
+   "language": "ig",
+   "status": "not_confirmed",
+   "reason": "grounding_failed",
+   "served": true,
+   "hit": true
+  },
+  {
+   "id": "election-ig-10",
+   "kind": "election",
+   "language": "ig",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": false
+  },
+  {
+   "id": "election-ha-01",
+   "kind": "election",
+   "language": "ha",
+   "status": "retrieval_only",
+   "reason": null,
+   "served": true,
+   "hit": true
+  },
+  {
+   "id": "election-ha-02",
+   "kind": "election",
+   "language": "ha",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": false
+  },
+  {
+   "id": "election-ha-03",
+   "kind": "election",
+   "language": "ha",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": false
+  },
+  {
+   "id": "election-ha-04",
+   "kind": "election",
+   "language": "ha",
+   "status": "retrieval_only",
+   "reason": null,
+   "served": true,
+   "hit": true
+  },
+  {
+   "id": "election-ha-05",
+   "kind": "election",
+   "language": "ha",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": false
+  },
+  {
+   "id": "election-ha-06",
+   "kind": "election",
+   "language": "ha",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": false
+  },
+  {
+   "id": "election-ha-07",
+   "kind": "election",
+   "language": "ha",
+   "status": "retrieval_only",
+   "reason": null,
+   "served": true,
+   "hit": true
+  },
+  {
+   "id": "election-ha-08",
+   "kind": "election",
+   "language": "ha",
+   "status": "not_confirmed",
+   "reason": "model_declined",
+   "served": false,
+   "hit": false
+  },
+  {
+   "id": "election-ha-09",
+   "kind": "election",
+   "language": "ha",
+   "status": "retrieval_only",
+   "reason": null,
+   "served": true,
+   "hit": true
+  },
+  {
+   "id": "election-ha-10",
+   "kind": "election",
+   "language": "ha",
+   "status": "not_confirmed",
+   "reason": "grounding_failed",
+   "served": true,
+   "hit": false
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+┌─────────┬───────────────────┬─────────────────┬───────────────────────────────┬────────────────────────┐
+│ (index) │ off-topic refused │ election served │ election wrongly out_of_scope │ expected section cited │
+├─────────┼───────────────────┼─────────────────┼───────────────────────────────┼────────────────────────┤
+│ en      │ '10/10'           │ '16/16'         │ '0/16'                        │ '14/16'                │
+│ ha      │ '3/3'             │ '6/6'           │ '0/6'                         │ '6/6'                  │
+│ yo      │ '3/3'             │ '6/6'           │ '0/6'                         │ '6/6'                  │
+│ ig      │ '3/3'             │ '6/6'           │ '0/6'                         │ '6/6'                  │
+│ all     │ '19/19'           │ '34/34'         │ '0/34'                        │ '32/34'                │
+└─────────┴───────────────────┴─────────────────┴───────────────────────────────┴────────────────────────┘
+FAIL t-election-en-13 retrieval_only/ got=[Section 137, Section 134] What are the grounds for an election petition?
+FAIL t-election-en-14 not_confirmed/contested got=[Page 11, Election Day Directives & Polling Information, Section 45, Section 59, Page 10] How are ballot boxes shown before voting starts?

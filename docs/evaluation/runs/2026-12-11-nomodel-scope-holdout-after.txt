@@ -1,0 +1,19 @@
+┌─────────┬───────────────────┬─────────────────┬───────────────────────────────┬────────────────────────┐
+│ (index) │ off-topic refused │ election served │ election wrongly out_of_scope │ expected section cited │
+├─────────┼───────────────────┼─────────────────┼───────────────────────────────┼────────────────────────┤
+│ en      │ '12/12'           │ '24/24'         │ '0/24'                        │ '21/23'                │
+│ ha      │ '4/4'             │ '10/10'         │ '0/10'                        │ '7/10'                 │
+│ yo      │ '4/4'             │ '10/10'         │ '0/10'                        │ '8/10'                 │
+│ ig      │ '4/4'             │ '10/10'         │ '0/10'                        │ '7/10'                 │
+│ all     │ '24/24'           │ '54/54'         │ '0/54'                        │ '43/53'                │
+└─────────┴───────────────────┴─────────────────┴───────────────────────────────┴────────────────────────┘
+FAIL election-en-20 retrieval_only/ got=[Section 62, Section 25, Page 28] Are election results posted at the polling unit?
+FAIL election-en-21 retrieval_only/ got=[PART I — ESTABLISHMENT AND FUNCTIONS OF INDEPENDENT NATIONAL, Section 3, Section 1, Section 155] What does INEC do?
+FAIL election-yo-02 retrieval_only/ got=[Section 63, Page 15, Page 37, Section 51] Báwo ni wọ́n ṣe ń ka ìbò lẹ́yìn ìdìbò?
+FAIL election-yo-10 retrieval_only/ got=[PART I — ESTABLISHMENT AND FUNCTIONS OF INDEPENDENT NATIONAL, Section 3, Section 1, Section 155] Kí ni iṣẹ́ INEC?
+FAIL election-ig-02 retrieval_only/ got=[Section 63, Page 15, Page 37, Section 51] Kedu ka esi agụ vootu mgbe ntuli aka gachara?
+FAIL election-ig-08 retrieval_only/ got=[Section 137, Section 47, Page 30, Page 34] Kedu ka onye na-azọ ọkwa ga-esi gbagha nsonaazụ ntuli aka?
+FAIL election-ig-10 retrieval_only/ got=[PART I — ESTABLISHMENT AND FUNCTIONS OF INDEPENDENT NATIONAL, Section 3, Section 1, Section 155] Gịnị bụ ọrụ INEC?
+FAIL election-ha-02 retrieval_only/ got=[Section 63, Page 15, Page 37, Section 51] Yaya ake kirga kuri'u bayan zabe?
+FAIL election-ha-08 retrieval_only/ got=[Section 137, Section 47, Page 30, Page 34] Ta yaya dan takara zai kalubalanci sakamakon zabe?
+FAIL election-ha-10 retrieval_only/ got=[PART I — ESTABLISHMENT AND FUNCTIONS OF INDEPENDENT NATIONAL, Section 3, Section 1, Section 155] Mene ne aikin INEC?

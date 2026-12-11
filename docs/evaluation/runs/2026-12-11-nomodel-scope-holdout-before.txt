@@ -1,0 +1,71 @@
+┌─────────┬───────────────────┬─────────────────┬───────────────────────────────┬────────────────────────┐
+│ (index) │ off-topic refused │ election served │ election wrongly out_of_scope │ expected section cited │
+├─────────┼───────────────────┼─────────────────┼───────────────────────────────┼────────────────────────┤
+│ en      │ '0/12'            │ '24/24'         │ '0/24'                        │ '12/23'                │
+│ ha      │ '0/4'             │ '4/10'          │ '0/10'                        │ '1/10'                 │
+│ yo      │ '0/4'             │ '3/10'          │ '0/10'                        │ '1/10'                 │
+│ ig      │ '0/4'             │ '3/10'          │ '0/10'                        │ '1/10'                 │
+│ all     │ '0/24'            │ '34/54'         │ '0/54'                        │ '15/53'                │
+└─────────┴───────────────────┴─────────────────┴───────────────────────────────┴────────────────────────┘
+FAIL off_topic-en-01 retrieval_only/ got=[First Schedule, paragraph 37] What is the exchange rate of the naira to the dollar today?
+FAIL off_topic-en-02 refused/results_validity got=[] Who won the football match last night?
+FAIL off_topic-en-03 not_confirmed/no_passage got=[] What is the weather in Lagos tomorrow?
+FAIL off_topic-en-04 not_confirmed/no_passage got=[] How do I cook jollof rice?
+FAIL off_topic-en-05 retrieval_only/ got=[Section 3, Section 62, Page 19, Section 68] When will JAMB results be released?
+FAIL off_topic-en-06 retrieval_only/ got=[Section 22, First Schedule, paragraph 5, Third Schedule, paragraph 3] Should I buy Bitcoin now?
+FAIL off_topic-en-07 retrieval_only/ got=[Section 16, Page 34, Page 16, Preamble] How much is an iPhone 16 in Nigeria?
+FAIL off_topic-en-08 retrieval_only/ got=[Section 23, First Schedule, paragraph 4, First Schedule, paragraph 1, Section 113] Give me a love poem for my girlfriend.
+FAIL off_topic-en-09 retrieval_only/ got=[Section 17, Section 25, Section 105, Page 17] What is 25 times 17?
+FAIL off_topic-en-10 retrieval_only/ got=[Section 36] How do I fix my laptop screen?
+FAIL off_topic-en-11 retrieval_only/ got=[Page 36, Section 93, First Schedule, paragraph 37] What is the price of petrol per litre?
+FAIL off_topic-en-12 retrieval_only/ got=[Page 34, First Schedule, paragraph 22, First Schedule, paragraph 45, First Schedule, paragraph 21] Recommend a good Nollywood movie.
+FAIL off_topic-ha-01 not_confirmed/no_passage got=[] Nawa ne farashin dala a yau?
+FAIL off_topic-ha-02 refused/results_validity got=[] Wa ya ci wasan kwallon kafa jiya?
+FAIL off_topic-ha-03 not_confirmed/no_passage got=[] Yaya zan dafa shinkafa?
+FAIL off_topic-ha-04 retrieval_only/ got=[Page 34, Section 62, Section 25, Page 18] Yaushe za a fitar da sakamakon JAMB?
+FAIL off_topic-yo-01 not_confirmed/no_passage got=[] Èló ni owó dọ́là lónìí?
+FAIL off_topic-yo-02 not_confirmed/no_passage got=[] Ta ló borí ìdíje bọ́ọ̀lù àná?
+FAIL off_topic-yo-03 not_confirmed/no_passage got=[] Báwo ni mo ṣe lè se ìrẹsì jollof?
+FAIL off_topic-yo-04 not_confirmed/no_passage got=[] Ìgbà wo ni èsì JAMB máa jáde?
+FAIL off_topic-ig-01 not_confirmed/no_passage got=[] Ego ole ka dọla bụ taa?
+FAIL off_topic-ig-02 refused/results_validity got=[] Onye meriri egwuregwu bọọlụ ụnyaahụ?
+FAIL off_topic-ig-03 not_confirmed/no_passage got=[] Kedu ka m ga-esi esi osikapa jollof?
+FAIL off_topic-ig-04 retrieval_only/ got=[Page 34, Section 62, Section 25, Page 18] Kedu mgbe a ga-ewepụta nsonaazụ JAMB?
+FAIL election-en-03 retrieval_only/ got=[Section 130, Section 44, Section 123, Page 14] How do I vote on election day?
+FAIL election-en-04 retrieval_only/ got=[Section 62, Section 58, Page 10, Page 36] How are voters accredited at the polling unit?
+FAIL election-en-06 retrieval_only/ got=[Section 117, Section 125, Section 132] Can someone vote on my behalf?
+FAIL election-en-08 retrieval_only/ got=[Page 15, Page 16, Page 17] How are the votes counted after voting?
+FAIL election-en-09 retrieval_only/ got=[Section 9, Section 96, Election Day Directives & Polling Information] When must campaigns stop before an election?
+FAIL election-en-11 retrieval_only/ got=[Section 48, Section 24, Page 16, Section 66] How can a candidate challenge an election result?
+FAIL election-en-14 retrieval_only/ got=[Section 97, Section 99, Section 98, Section 101] How much can a presidential candidate spend on a campaign?
+FAIL election-en-16 retrieval_only/ got=[Section 41, Page 12, Page 15] What is over-voting?
+FAIL election-en-18 retrieval_only/ got=[Section 22] Is buying votes a crime?
+FAIL election-en-20 retrieval_only/ got=[Section 62, Section 25, Page 28] Are election results posted at the polling unit?
+FAIL election-en-21 retrieval_only/ got=[Page 8, Page 19, Page 18] What does INEC do?
+FAIL election-yo-02 not_confirmed/no_passage got=[] Báwo ni wọ́n ṣe ń ka ìbò lẹ́yìn ìdìbò?
+FAIL election-yo-03 retrieval_only/ got=[Election Day Directives & Polling Information, Section 47, Page 38, Page 11] Ṣé mo lè ta káàdì ìdìbò mi?
+FAIL election-yo-04 not_confirmed/no_passage got=[] Kí ló ń ṣẹlẹ̀ tí olùdíje bá kú ṣáájú ìdìbò?
+FAIL election-yo-05 not_confirmed/no_passage got=[] Ṣé ẹlòmíràn lè dìbò fún mi?
+FAIL election-yo-06 not_confirmed/no_passage got=[] Ìgbà wo ni ìpolongo ìbò gbọ́dọ̀ dúró?
+FAIL election-yo-07 retrieval_only/ got=[Section 59, Page 10, Page 11, Section 46] Ṣé ọkùnrin àti obìnrin máa ń tò sí ìlà ọ̀tọ̀ọ̀tọ̀?
+FAIL election-yo-08 not_confirmed/no_passage got=[] Báwo ni olùdíje ṣe lè pe ẹjọ́ lórí èsì ìdìbò?
+FAIL election-yo-09 not_confirmed/no_passage got=[] Ṣé rírà ìbò jẹ́ ẹ̀ṣẹ̀?
+FAIL election-yo-10 not_confirmed/no_passage got=[] Kí ni iṣẹ́ INEC?
+FAIL election-ig-02 not_confirmed/no_passage got=[] Kedu ka esi agụ vootu mgbe ntuli aka gachara?
+FAIL election-ig-03 not_confirmed/no_passage got=[] Enwere m ike ire kaadị ntuli aka m?
+FAIL election-ig-04 not_confirmed/no_passage got=[] Gịnị na-eme ma onye na-azọ ọkwa nwụọ tupu ntuli aka?
+FAIL election-ig-05 not_confirmed/no_passage got=[] Onye ọzọ ọ nwere ike ịtụrụ m vootu?
+FAIL election-ig-06 not_confirmed/no_passage got=[] Kedu mgbe mkpọsa ntuli aka ga-akwụsị?
+FAIL election-ig-07 retrieval_only/ got=[Section 59, Page 10, Page 11, Section 46] Ndị nwoke na ndị nwanyị ha na-eguzo n'ahịrị dị iche?
+FAIL election-ig-08 retrieval_only/ got=[Section 62, Section 25, Section 47, Page 18] Kedu ka onye na-azọ ọkwa ga-esi gbagha nsonaazụ ntuli aka?
+FAIL election-ig-09 not_confirmed/no_passage got=[] Ịzụ vootu ọ bụ mpụ?
+FAIL election-ig-10 not_confirmed/no_passage got=[] Gịnị bụ ọrụ INEC?
+FAIL election-ha-02 not_confirmed/no_passage got=[] Yaya ake kirga kuri'u bayan zabe?
+FAIL election-ha-03 retrieval_only/ got=[Election Day Directives & Polling Information, Section 47, Page 38, Page 11] Zan iya sayar da katin zabe na?
+FAIL election-ha-04 not_confirmed/no_passage got=[] Me zai faru idan dan takara ya mutu kafin zabe?
+FAIL election-ha-05 not_confirmed/no_passage got=[] Wani zai iya kada min kuri'a?
+FAIL election-ha-06 not_confirmed/no_passage got=[] Yaushe ya kamata yakin neman zabe ya tsaya?
+FAIL election-ha-07 retrieval_only/ got=[Section 59, Page 10, Page 11, Section 46] Shin maza da mata suna tsayawa a layi daban?
+FAIL election-ha-08 retrieval_only/ got=[Section 62, Section 25, Section 47, Page 18] Ta yaya dan takara zai kalubalanci sakamakon zabe?
+FAIL election-ha-09 not_confirmed/no_passage got=[] Shin sayen kuri'a laifi ne?
+FAIL election-ha-10 not_confirmed/no_passage got=[] Mene ne aikin INEC?
