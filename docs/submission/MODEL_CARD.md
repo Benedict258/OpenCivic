@@ -158,4 +158,4 @@ Failure modes observed in the logged runs (`docs/evaluation/`):
 - **Re-checking sources:** `npm run sources:check` before releases.
 - **Re-evaluation:** `npm run eval` after every change. With `EVAL_RUN=<name>` a stopped run resumes where it stopped.
 - **No retraining:** no models are trained.
-- **Contact:** Benedict Isaac, [NEEDS BENEDICT: contact email]. Project repository: https://github.com/Benedict258/OpenCivic.
+- **Contact:** Benedict Isaac, benedictisaac258@gmail.com. Project repository: https://github.com/Benedict258/OpenCivic.

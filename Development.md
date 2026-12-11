@@ -447,3 +447,5 @@ Model card, safety note, data sheet, methodology, problem statement and gap tabl
 - Glossary count corrected from 26 to 30 in the model card, data sheet and methodology; the gap table no longer calls `glossary-review` unpushed (merged into `main`, `55e041c`).
 
 **Why:** the owner answered the placeholder questions on 2026-12-11.
+
+- 2026-12-11: Contact email (benedictisaac258@gmail.com) added to PRIVACY.md, HUMAN_OVERSIGHT.md, MODEL_CARD.md, DATASHEET.md and GAP_TABLE.md, replacing the contact-email marker.

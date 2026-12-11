@@ -27,7 +27,7 @@ Every oversight role is held by **Benedict Isaac**, the project lead. The protot
 
 ## Contact
 
-Complaints contact: Benedict Isaac, [NEEDS BENEDICT: contact email].
+Complaints contact: Benedict Isaac, benedictisaac258@gmail.com.
 
 A user can also report a problem with an answer through "Report a problem" in the app. On the free Render host those reports are lost whenever the service restarts, is redeployed or goes to sleep, and they cannot be read there (see `docs/PRIVACY.md`).
 

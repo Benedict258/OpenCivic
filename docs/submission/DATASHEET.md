@@ -55,7 +55,7 @@ OpenCivic stores no user data except problem reports (see `docs/PRIVACY.md`), wh
 
 7. **Maintenance.**
    - **Owner:** source library owner, Benedict Isaac. Updates follow `sources/README.md`: download, record the hash, extract, check, ingest, test, evaluate, approve, and log the change.
-   - **Errors** are reported through the app's "Report a problem", or to Benedict Isaac, [NEEDS BENEDICT: contact email].
+   - **Errors** are reported through the app's "Report a problem", or to Benedict Isaac, benedictisaac258@gmail.com.
 
 8. **Known limitations.**
    - **The OCR text has not been checked page by page.** The priority pages to check are listed in `docs/reviews/SOURCE_REVIEW_CHECKLIST.md`.

@@ -44,7 +44,7 @@ Both fallbacks currently run on **free (unpaid) tiers**.
 
 - You can use OpenCivic without voice.
 - You can report a problem without including your question.
-- You can ask for a report to be deleted. Contact: Benedict Isaac, [NEEDS BENEDICT: contact email]. A report can be deleted with its report ID (`DELETE /api/feedback/:id`, `docs/API.md`), while it is still stored (reports on the free host can be lost on restart).
+- You can ask for a report to be deleted. Contact: Benedict Isaac, benedictisaac258@gmail.com. A report can be deleted with its report ID (`DELETE /api/feedback/:id`, `docs/API.md`), while it is still stored (reports on the free host can be lost on restart).
 
 ## What OpenCivic is not
 
