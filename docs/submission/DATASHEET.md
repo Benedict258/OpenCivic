@@ -54,8 +54,8 @@ OpenCivic stores no user data except problem reports (see `docs/PRIVACY.md`), wh
    - Versioning: each built library has a content hash (currently `4d5ab7b01f17`), reported with every answer.
 
 7. **Maintenance.**
-   - **Owner:** source library owner, [TO BE NAMED]. Updates follow `sources/README.md`: download, record the hash, extract, check, ingest, test, evaluate, approve, and log the change.
-   - **Errors** are reported through the app's "Report a problem", or to [TO BE ADDED: contact].
+   - **Owner:** source library owner, [NEEDS BENEDICT: name, or "not yet named"]. Updates follow `sources/README.md`: download, record the hash, extract, check, ingest, test, evaluate, approve, and log the change.
+   - **Errors** are reported through the app's "Report a problem", or to [NEEDS BENEDICT: contact to publish].
 
 8. **Known limitations.**
    - **The OCR text has not been checked page by page.** The priority pages to check are listed in `docs/reviews/SOURCE_REVIEW_CHECKLIST.md`.
@@ -76,7 +76,7 @@ OpenCivic stores no user data except problem reports (see `docs/PRIVACY.md`), wh
 4. **Preprocessing:** none.
 5. **Uses:** search expansion and display. Not a dictionary or translation resource.
 6. **Distribution:** CC BY 4.0 (OpenCivic authored content).
-7. **Maintenance:** language reviewers, [TO BE NAMED]. Sign-off is recorded in `docs/reviews/` and `data/review-status.json`.
+7. **Maintenance:** language reviewers, [NEEDS BENEDICT: names per language, or "none yet"]. None has signed off so far. Sign-off is recorded in `docs/reviews/` and `data/review-status.json`.
 8. **Limitations:** **all local-language terms are unreviewed drafts.** Some entries were found to be ambiguous and corrected during evaluation; more may exist.
 
 ## C. Contested-topic texts (`data/contested.json`)

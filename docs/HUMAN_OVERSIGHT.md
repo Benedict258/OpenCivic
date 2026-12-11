@@ -2,18 +2,18 @@
 
 OpenCivic informs; it never decides. It does not declare results, judge whether an election or vote is valid, decide anyone's eligibility, or make findings of fraud, and no answer triggers any action. People stay responsible for what it says. This page names who does what.
 
-Names are placeholders until the team lead confirms them.
+No role has a named person yet. The team, as recorded in `Checkpoint/01_Project_Overview.md`, is Benedict (team lead, full-stack and agentic AI), Baridomaka "Barry" (backend), Amanda (project manager) and Benedict Isaac Ochai (graphics and UI/UX, a different person from the lead). `DEVELOPMENT_PLAN.md` says the build is done end to end by Benedict. Neither record assigns an oversight role to anyone, so each role below stays open until the team lead assigns it. Nothing in the app or API tells users that a person reviews their report.
 
 ## Roles
 
 | Role | Responsibilities | Named person | Back-up |
 |---|---|---|---|
-| **Output reviewer** | Reviews answers flagged through "Report a problem"; samples unflagged answers from evaluation runs; decides whether an answer is wrong, unclear, or a translation problem | [TO BE NAMED] | [TO BE NAMED] |
-| **Error manager** | Fixes confirmed errors at their source (source library, glossary, fixed messages, guard rules, prompts); adds a test case for each fix; logs the fix in `Development.md` | [TO BE NAMED] | [TO BE NAMED] |
-| **Source library owner** | Approves every document added to or removed from `sources/manifest.json`; checks OCR text against the original pages; keeps download URL, date and SHA-256 up to date; reviews the evaluation gold set (`eval/expected.json`) | [TO BE NAMED] | [TO BE NAMED] |
-| **Complaints contact** | Receives and answers complaints from users and the public; handles requests to delete a report | [TO BE NAMED] | [TO BE NAMED] |
-| **Harms lead** | Decides what to do when an answer could disenfranchise someone, be partisan, or cause other harm: can switch the service to retrieval-only or take it offline; records the incident and the response | [TO BE NAMED] | [TO BE NAMED] |
-| **Language reviewers** | Native-speaker review and sign-off of Hausa, Yoruba and Igbo text (interface, fixed messages, glossary, sample answers), recorded with `docs/reviews/REVIEW_REPORT_TEMPLATE.md` | [TO BE NAMED per language] | |
+| **Output reviewer** | Reviews answers flagged through "Report a problem"; samples unflagged answers from evaluation runs; decides whether an answer is wrong, unclear, or a translation problem | [NEEDS BENEDICT: name the output reviewer, or state that no one is assigned for the prototype] | [NEEDS BENEDICT: back-up, if any] |
+| **Error manager** | Fixes confirmed errors at their source (source library, glossary, fixed messages, guard rules, prompts); adds a test case for each fix; logs the fix in `Development.md` | [NEEDS BENEDICT: name the error manager] | [NEEDS BENEDICT: back-up, if any] |
+| **Source library owner** | Approves every document added to or removed from `sources/manifest.json`; checks OCR text against the original pages; keeps download URL, date and SHA-256 up to date; reviews the evaluation gold set (`eval/expected.json`) | [NEEDS BENEDICT: name the source library owner] | [NEEDS BENEDICT: back-up, if any] |
+| **Complaints contact** | Receives and answers complaints from users and the public; handles requests to delete a report | [NEEDS BENEDICT: name the complaints contact] | [NEEDS BENEDICT: back-up, if any] |
+| **Harms lead** | Decides what to do when an answer could disenfranchise someone, be partisan, or cause other harm: can switch the service to retrieval-only or take it offline; records the incident and the response | [NEEDS BENEDICT: name the harms lead] | [NEEDS BENEDICT: back-up, if any] |
+| **Language reviewers** | Native-speaker review and sign-off of Hausa, Yoruba and Igbo text (interface, fixed messages, glossary, sample answers), recorded with `docs/reviews/REVIEW_REPORT_TEMPLATE.md` | Hausa: [NEEDS BENEDICT: name or "none yet"]; Yoruba: [NEEDS BENEDICT: name or "none yet"]; Igbo: [NEEDS BENEDICT: name or "none yet"]. No native-speaker sign-off is recorded (`data/review-status.json`) | |
 
 ## How it works
 
@@ -28,11 +28,13 @@ Names are placeholders until the team lead confirms them.
 
 ## Contact
 
-[TO BE ADDED: complaints contact channel]
+[NEEDS BENEDICT: the complaints contact channel to publish (no contact address is recorded in the repository)]
+
+Until a channel is published, a user can report a problem with an answer through "Report a problem" in the app. On the free Render host those reports are lost whenever the service restarts, is redeployed or goes to sleep, and they cannot be read there (see `docs/PRIVACY.md`).
 
 ## Escalation
 
-[TO BE CONFIRMED: who decides when roles disagree, and when to take the service offline]
+[NEEDS BENEDICT: who decides when roles disagree, and who may take the service offline]
 
 ## What a stored report contains
 

@@ -5,7 +5,7 @@
 ## Summary
 - **What it does:** a nonpartisan election-information assistant for Nigerian voters. It answers questions about election procedure in English, Hausa, Yoruba and Igbo, by text or voice, only from approved public documents, and shows the source passage with every answer. When the documents don't cover a question or disagree, it says so.
 - **System type:** retrieval-grounded question answering with pre-trained models. **No model was trained or fine-tuned for OpenCivic.**
-- **Version:** prototype, library version `4d5ab7b01f17`, December 2026. Authors: OpenCivic team [NAMES TO BE ADDED].
+- **Version:** prototype, library version `4d5ab7b01f17`, December 2026. Authors: [NEEDS BENEDICT: confirm the authors to list. The checkpoint records the team as Benedict (team lead), Baridomaka "Barry" (backend), Amanda (project manager) and Benedict Isaac Ochai (graphics and UI/UX); `DEVELOPMENT_PLAN.md` says the build is done end to end by Benedict.]
 
 **Models used, and what each produces:**
 
@@ -132,7 +132,7 @@ Failure modes observed in the logged runs (`docs/evaluation/`):
 - **Source fetching** (never run live), **anonymous counters**, **low-bandwidth** and **status** endpoints.
 
 ## Human oversight
-- **Roles** are defined in `docs/HUMAN_OVERSIGHT.md`: output reviewer, error manager, source library owner, complaints contact, harms lead, language reviewers. **Names [TO BE ADDED]; no reviewer is named yet.** A command-line tool lets a reviewer mark each problem report as confirmed, wrong, unclear or needing a native speaker.
+- **Roles** are defined in `docs/HUMAN_OVERSIGHT.md`: output reviewer, error manager, source library owner, complaints contact, harms lead, language reviewers. **No reviewer is named yet** [NEEDS BENEDICT: names for the oversight roles, or "none assigned for the prototype"]. A command-line tool lets a reviewer mark each problem report as confirmed, wrong, unclear or needing a native speaker.
 - **Override:** the harms lead can switch to passages-only or take the service offline.
 - **Audit trail:**
   - consented problem reports (`var/feedback.jsonl`, deleted after 30 days);
@@ -158,4 +158,4 @@ Failure modes observed in the logged runs (`docs/evaluation/`):
 - **Re-checking sources:** `npm run sources:check` before releases.
 - **Re-evaluation:** `npm run eval` after every change. With `EVAL_RUN=<name>` a stopped run resumes where it stopped.
 - **No retraining:** no models are trained.
-- **Contact:** [TO BE ADDED].
+- **Contact:** [NEEDS BENEDICT: contact to publish; none is recorded in the repository]. Project repository: https://github.com/Benedict258/OpenCivic.
