@@ -433,6 +433,8 @@ A cacheable bundle of fixed answers and a text-only ask. The interface does not 
 
 Reachability by list or key requests only, cached. Facts are read from repository files.
 
+**Clarified 2026-12-11 (no behaviour change).** Both routes exist only when `STATUS_API=on`; the default is `off`, and the Render settings recorded in the Checkpoint do not set it, so on the live app both return 404 (`{"error":"not_found"}`), which is what the post-deploy check expects. When the flag is on, `/api/about` includes `lastEvaluation`, read from `data/last-eval.json` (copied into the image), plus the README's limits list. So "`/api/about` shows the stored evaluation numbers" and "`/api/about` returns 404 on the live app" are both true: the first describes the endpoint, the second the default deployment. Turning it on is the owner's choice in the Render dashboard; it exposes provider reachability (no hosts or keys) and the stored numbers. Tests: `tests/features.test.ts` (route present only with the flag; all optional flags default to off).
+
 ## D-051 · Proposed Yoruba and Igbo patterns and a registration check (`ANSWER_CHECKS_EXTRA`, off)
 
 **Why no Yoruba answer was flagged:** both reasons. The first patterns are thin outside English (Yoruba had one way each to say website and office, and "lori ayelujara" slipped past because "ori" had to start a word; Igbo had no office wording; no language but English had phone lines). Other wrong Yoruba answers are garbled or off topic, which no claim pattern catches.

@@ -112,7 +112,7 @@ Failure modes observed in the logged runs (`docs/evaluation/`):
 - **Not tested:** with real users from the target groups (protocol ready).
 
 ## Uncertainty and abstention
-- **Fixed topics only catch wording close to what they were tuned on.** On 48 unseen rewordings (12 per language) they missed 46: English 12/12, Hausa 12/12, Yoruba 12/12, Igbo 10/12 (Hausa, Yoruba and Igbo wording unreviewed, needs native speaker). Unseen wording goes to the model, protected by the answer-side checks (grounding, figures, known wrong claims, relevance). Those checks catch some errors, not all.
+- **Fixed topics only catch wording close to what they were tuned on.** On 48 rewordings (12 per language) they missed 46 before the triggers were widened on 11 December 2026 (D-058) and 24 after: English 1/12, Hausa 8/12, Yoruba 9/12, Igbo 6/12, with no wrong routing (it was 1 of 48 near misses before). The after figure is not a blind test: those questions were seen while the new patterns were written (Hausa, Yoruba and Igbo wording unreviewed, needs native speaker). Unseen wording goes to the model, protected by the answer-side checks (grounding, figures, known wrong claims, relevance). Those checks catch some errors, not all.
 - **No numeric confidence score.** Abstention is rule-based.
 - **Abstention happens when:**
   - no passage scores above the retrieval threshold;

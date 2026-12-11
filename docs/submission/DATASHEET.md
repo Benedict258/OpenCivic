@@ -87,7 +87,7 @@ OpenCivic stores no user data except problem reports (see `docs/PRIVACY.md`), wh
 4. **Uses:** shown instead of a generated answer.
 5. **Distribution:** CC BY 4.0.
 6. **Maintenance:** re-check against the sources after any source update.
-7. **Limitations:** Hausa, Yoruba and Igbo wording are unreviewed drafts. The trigger patterns are keywords: on 48 unseen rewordings (12 per language) they missed 46 (English 12, Hausa 12, Yoruba 12, Igbo 10 of 12), and those questions go on to a model. They can also over-match (1 of 48 unseen near-miss questions was routed wrongly).
+7. **Limitations:** Hausa, Yoruba and Igbo wording are unreviewed drafts. The trigger patterns are keywords: on 48 rewordings (12 per language) they missed 46 before the 11 December 2026 widening (D-058) and 24 after (English 1, Hausa 8, Yoruba 9, Igbo 6 of 12); missed questions go on to a model. Wrong routing of near-miss questions went from 1 of 48 to 0. The after figure is not a blind test: those questions were seen while the patterns were written.
 
 ## D. Evaluation sets (`eval/`, hackathon starter file)
 

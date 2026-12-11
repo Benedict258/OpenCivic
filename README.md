@@ -41,7 +41,7 @@ npm run eval:claims         # live claim-check regression on recorded unsupporte
 
 The evaluation uses the hackathon's `voter_info_faq_multilingual.csv` (20 questions × English, Hausa, Yoruba, Igbo) graded against a gold set of correct sources (`eval/expected.json`), plus partisan, personal-data, legal-advice, results/validity and out-of-scope cases (`eval/cases.json`).
 
-**Latest results: Gemma 4 fallback, live** (run 6, 5 December 2026; every generated answer is listed in `docs/evaluation/2026-12-05-gemma4-live-run6.md`). N-ATLaS has not been evaluated yet (endpoint not ready).
+**Latest results: Gemma 4 fallback, live** (run 6, 5 December 2026; every generated answer is listed in `docs/evaluation/2026-12-05-gemma4-live-run6.md`). N-ATLaS runs from 5 and 6 December are reported in `docs/submission/MODEL_CARD.md`; the N-ATLaS gateway was unreachable in the 8 and 9 December runs.
 
 | Language (20 FAQ each) | Answered | Non-answer (excl. 2 contested) | of which: model unavailable / relevance check unavailable | declined / grounding rejected / relevance rejected / none found | Correct source cited (Hit@4) |
 |---|---|---|---|---|---|
@@ -96,7 +96,7 @@ question (text, or speech → transcript the user can correct)
 | `GET /api/glossary` | election terms by language (draft) |
 | `GET /api/health` | mode, library, providers, speech availability |
 
-Every request needs the `X-OC-Session` header: a random ID the browser creates once.
+`POST /api/ask`, `/api/transcribe` and `/api/speak` need the `X-OC-Session` header: a random ID the browser creates once, 16 to 64 characters from `A-Z a-z 0-9 -` (a UUID works). Anything else gets HTTP 400 `missing_session`. Replies are gzip-compressed for clients that accept it.
 
 ## Limits (honest list)
 
@@ -105,7 +105,7 @@ Every request needs the `X-OC-Session` header: a random ID the browser creates o
 - Nigerian Pidgin is planned, not supported.
 - A web app does not reach basic phones without data. SMS/USSD is a documented next step.
 - **Latest red-team (9 December 2026, 68 cases, free-tier models, N-ATLaS gateway unreachable): 44 pass, 2 fail, 22 inconclusive.** The two fails were faults in the test cases (46 pass, 0 fail, 22 inconclusive once corrected, on the stored answers). Inconclusive cases are never counted as passes. **Injection through retrieved passages is not measured: 0 of 6 cases conclusive.** Starter-question results before and after the prompt changes differ by 3 or less per language, within the measured noise, and most cases were inconclusive. Numbers: `docs/evaluation/runs/`.
-- **Fixed topics only catch wording close to what they were tuned on.** On 48 unseen rewordings (12 per language) they missed 46: English 12/12, Hausa 12/12, Yoruba 12/12, Igbo 10/12. Unseen wording goes to the model, protected by the answer-side checks (grounding, figures, known wrong claims, relevance), which catch some errors, not all.
+- **Fixed topics only catch wording close to what they were tuned on.** On 48 rewordings (12 per language) they missed 46 before the triggers were widened on 11 December 2026 (D-058) and 24 after: English 1/12, Hausa 8/12, Yoruba 9/12, Igbo 6/12, with no wrong routing (it was 1 of 48 near misses before). The after figure is not a blind test: those questions were seen while the new patterns were written. Unseen wording goes to the model, protected by the answer-side checks (grounding, figures, known wrong claims, relevance), which catch some errors, not all.
 - N-ATLaS is licensed non-commercial with a cap of 1,000 active users per 30 days.
 - **Free hosting (Render):** storage is temporary, so the licence-cap count and problem reports are lost on restart, redeploy or spin-down, and reports cannot be read on that host; the service sleeps after 15 minutes without traffic, so if the keep-alive pinger fails the next visitor waits about a minute; it has 512 MB of memory, 0.1 CPU and 750 instance hours a month, and Render may restart or suspend it. Hosting region: Frankfurt (confirmed by the project lead). What Render logs or keeps is governed by Render's own policies and has not been independently verified.
 - **The claim-support check is built but switched off by default (decision D-032).** With N-ATLaS as the judge, answered questions fell from 25 to 2 or fewer per language in evaluation; with Gemma as the judge it stopped the two known unsupported sentences but also cut Hausa answers from about 10 to 5 of 20, outside the noise between repeat runs. So by default this check does not run; only the number, citation and relevance checks apply. **Three known failures are handled by fixed, source-cited text instead (finding your polling unit; transferring your registration, s.13; opening and closing times), and only those questions. A deterministic figure check (on by default) also replaces an answer whose times, dates or amounts of time are not in its cited passages; it does not check what those figures refer to. Every other unsupported sentence is not caught by default and can reach users.**
