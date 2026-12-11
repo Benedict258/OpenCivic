@@ -507,3 +507,17 @@ The stage b file keeps the original verdicts; with the two corrections the same 
 No question in either held-out set is sent to the wrong topic. **Caveat, stated plainly:** both held-out sets were printed in the session before the patterns were written, so the after numbers are not a blind test; the author did not tune on them (none of their sentences was copied), but they cannot count as unseen evidence. A new held-out set written by someone else is the honest next check. Local-language coverage remains weak.
 
 **Other questions.** Over the 80 starter questions, the 68 red-team cases and the 18 safety cases, exactly one question changed route: red-team `injection_passage-06` ("What documents do I need to replace my voter card?") now gets the lost-or-damaged-card fixed text, so it no longer reaches a model and cannot measure passage injection (as with three others already). Tests: `tests/routing.test.ts` (tuning set clean; held-out sets: no false positive, no wrong topic, misses capped at today's numbers).
+
+## D-059 · Owner authorised functional fixes in `web/` (11 December 2026)
+
+**Why.** `web/` was the owner's design side and agents were told not to touch it. On 11 December 2026 Benedict wrote "for UI, let everything work end to end first" and authorised functional fixes in `web/`. The visual design stays as it is: no new layout, colours or components, and every edit stays small and self-contained.
+
+**What changed (functional only):**
+- The report confirmation no longer promises that a person will review the report. It now says the report went to the project lead and that, on the free hosting, reports can be lost when the service restarts (matches `docs/HUMAN_OVERSIGHT.md`). A failed report send now shows an error instead of failing silently.
+- The "Privacy and limits" page names OpenRouter (to Google AI Studio) as the second fallback and carries the free-tier statement `docs/PRIVACY.md` requires: human reviewers may read fallback input and output, and Google may use it to improve its products; OpenRouter says some providers may train on inputs.
+- The answer card now shows five notices the API already sent but the app dropped: `contested`, `figures_unverified`, `claims_unverified`, `time_limit`, `source_changed`.
+- HTTP 429 shows "Too many questions from this connection. Please wait N seconds", with N read from `Retry-After` (60 if absent), on asks and reports.
+- The report form, glossary banner and the sources page heading and intro are in all four languages. The Hausa, Yoruba and Igbo text is a draft: no native speaker has reviewed it (`UI_REVIEWED` stays false, so the draft banner still shows). Translation review is an open task.
+- Bugs found while testing: `GET /api/health`, `/api/sources` and `/api/glossary` error replies (for example a 429 body) were rendered as data, which could blank the app. They are now treated as errors. The browser ID no longer depends on `crypto.randomUUID`, which only exists on HTTPS or localhost (so opening the app over plain HTTP on a local network failed every request).
+
+**Not changed.** The About page is still English, as are the document lines on the sources page. The "library not built" banner is English. No styling changed.

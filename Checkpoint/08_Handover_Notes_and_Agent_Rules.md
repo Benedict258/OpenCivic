@@ -16,7 +16,7 @@
 - **On 2026-12-09 the owner ordered everything pushed except secrets.** Tracked now (force-added past ignore rules): the first-session files (`AI_Starter.md`, root `Build-Context-Memory.json`, the older PRD file, `docs/phase1-report.md`, `fly.toml`), `sources/raw/` (public official PDFs, not relicensed), `dist/`, most of `var/` (evaluation reports, text extractions, synthetic test audio) and raw evaluation outputs with session scripts under `docs/evaluation/raw/2026-12-09/`. **Never commit:** `.env`, any key, token or gateway address, `node_modules/`, and the runtime state files `var/feedback.jsonl` and `var/cap.json` (user reports and hashed IDs). Scan before every push; a scanner script that contains the forbidden name as a pattern must not be committed.
 
 **Files not to touch**
-- `web/` (owner's design side). If a change would touch it, stop and report.
+- `web/` (owner's design side): **functional fixes allowed since 11 December 2026** (owner: "for UI, let everything work end to end first", D-059). Keep the visual design as it is: no redesign, no new layout or colours, small self-contained edits; rebuild and commit `dist/` after any `web/` change. Anything visual: stop and report.
 - `data/review-status.json` (changes only when a named reviewer signs off).
 - The README "AI tools used" sentence stays as it is; never write anything implying no AI was used.
 - Leave the Fly app untouched with its machine stopped. Azure is not part of the plan.

@@ -22,6 +22,11 @@ function save(key: string, value: unknown) {
   }
 }
 
+/** Friendly HTTP 429 text; waits a minute when the server sent no Retry-After. */
+function tooManyMessage(t: Strings, retryAfter?: number): string {
+  return t.tooMany.replace("{seconds}", String(retryAfter && retryAfter > 0 ? retryAfter : 60));
+}
+
 function routeFromHash(): Route {
   const h = location.hash.replace("#/", "");
   return h === "glossary" || h === "sources" || h === "about" ? h : "ask";
@@ -88,7 +93,7 @@ export function App() {
       <main id="main" tabIndex={-1}>
         {route === "ask" && <AskView lang={lang} t={t} health={health} />}
         {route === "glossary" && <GlossaryView lang={lang} />}
-        {route === "sources" && <SourcesView />}
+        {route === "sources" && <SourcesView lang={lang} />}
         {route === "about" && <AboutView />}
       </main>
       <footer class="foot">
@@ -136,8 +141,9 @@ function AskView({ lang, t, health }: { lang: Lang; t: Strings; health: Health |
       setAsked(q);
       setHeard(false);
       requestAnimationFrame(() => answerHeading.current?.focus());
-    } catch {
-      setError(MESSAGES[lang].error);
+    } catch (err) {
+      // 429: the ask limit (20 a minute per connection) was hit; say so and how long to wait.
+      setError(err instanceof ApiError && err.status === 429 ? tooManyMessage(t, err.retryAfter) : MESSAGES[lang].error);
     } finally {
       setBusy(false);
     }
@@ -257,6 +263,11 @@ function AnswerCard({ result, question, t, headingRef, speechOut }: { result: As
         )}
         {result.notices.includes("limited_testing") && <li>{t.limitedTesting}</li>}
         {result.notices.includes("capacity") && <li>{t.capacity}</li>}
+        {result.notices.includes("contested") && <li>{t.noticeContested}</li>}
+        {result.notices.includes("figures_unverified") && <li>{t.noticeFigures}</li>}
+        {result.notices.includes("claims_unverified") && <li>{t.noticeClaims}</li>}
+        {result.notices.includes("time_limit") && <li>{t.noticeTimeLimit}</li>}
+        {result.notices.includes("source_changed") && <li>{t.noticeSourceChanged}</li>}
       </ul>
       {result.provenance.natlas && result.provenance.attribution && (
         <p class="attribution">N-ATLaS · {result.provenance.attribution}</p>
@@ -308,9 +319,12 @@ function ReportForm({ result, question, t, onDone }: { result: AskResult; questi
   const [note, setNote] = useState("");
   const [consent, setConsent] = useState(false);
   const [sent, setSent] = useState<{ id: string; retentionDays: number } | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
 
   const send = async () => {
-    const r = await api.feedback({
+    setFailed(null);
+    try {
+      setSent(await api.feedback({
       answerId: result.answerId,
       language: result.language,
       status: result.status,
@@ -322,14 +336,16 @@ function ReportForm({ result, question, t, onDone }: { result: AskResult; questi
       consent,
       question: consent ? question : undefined,
       answerText: consent ? result.text : undefined,
-    });
-    setSent(r);
+      }));
+    } catch (err) {
+      setFailed(err instanceof ApiError && err.status === 429 ? tooManyMessage(t, err.retryAfter) : t.reportFailed);
+    }
   };
 
   if (sent) {
     return (
       <p class="hint" role="status">
-        Thank you. Report {sent.id} will be reviewed by a person. Saved text is deleted after {sent.retentionDays} days. <button type="button" onClick={onDone}>OK</button>
+        {t.reportThanks.replace("{id}", sent.id).replace("{days}", String(sent.retentionDays))} <button type="button" onClick={onDone}>{t.ok}</button>
       </p>
     );
   }
@@ -337,19 +353,20 @@ function ReportForm({ result, question, t, onDone }: { result: AskResult; questi
     <form class="report" onSubmit={(e) => { e.preventDefault(); void send(); }}>
       <label for="problem">{t.report}</label>
       <select id="problem" value={problem} onChange={(e) => setProblem((e.target as HTMLSelectElement).value as typeof problem)}>
-        <option value="wrong">The answer is wrong</option>
-        <option value="unclear">The answer is unclear</option>
-        <option value="translation">The language or translation is poor</option>
-        <option value="audio">The audio is wrong</option>
-        <option value="other">Something else</option>
+        <option value="wrong">{t.problemWrong}</option>
+        <option value="unclear">{t.problemUnclear}</option>
+        <option value="translation">{t.problemTranslation}</option>
+        <option value="audio">{t.problemAudio}</option>
+        <option value="other">{t.problemOther}</option>
       </select>
-      <label for="note">What should it say? (optional, no personal details)</label>
+      <label for="note">{t.reportNote}</label>
       <textarea id="note" rows={2} maxLength={1000} value={note} onInput={(e) => setNote((e.target as HTMLTextAreaElement).value)} />
       <label class="consent">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent((e.target as HTMLInputElement).checked)} />
-        Save my question and this answer with the report so a reviewer can check it. If the answer came from N-ATLaS, they are also shared with the OpenAtlas correction dataset.
+        {t.reportConsent}
       </label>
-      <button type="submit" class="primary">{t.report}</button>
+      {failed && <p class="error" role="alert">{failed}</p>}
+      <button type="submit" class="primary">{t.reportSend}</button>
     </form>
   );
 }
@@ -362,7 +379,7 @@ function GlossaryView({ lang }: { lang: Lang }) {
   return (
     <section>
       <h2>{STRINGS[lang].glossary}</h2>
-      <p class="banner">Draft: local-language terms have not been reviewed by native speakers. Corrections are welcome through "Report a problem".</p>
+      <p class="banner">{STRINGS[lang].glossaryBanner}</p>
       <dl class="glossary">
         {(terms ?? []).map((term) => (
           <div key={term.id}>
@@ -375,13 +392,13 @@ function GlossaryView({ lang }: { lang: Lang }) {
   );
 }
 
-function SourcesView() {
+function SourcesView({ lang }: { lang: Lang }) {
   const [data, setData] = useState<{ libraryVersion: string; builtAt: string; documents: Array<{ id: string; title: string; publisher: string; url: string; version: string; publishedOn: string; retrieval?: { retrievedAt: string } }> } | null>(null);
   useEffect(() => { api.sources().then(setData).catch(() => setData(null)); }, []);
   return (
     <section>
-      <h2>Documents we use</h2>
-      <p>Answers come only from these public documents. Nothing else is used.</p>
+      <h2>{STRINGS[lang].sourcesPage}</h2>
+      <p>{STRINGS[lang].sourcesIntro}</p>
       <ul class="doclist">
         {data?.documents.map((d) => (
           <li key={d.id}>
@@ -404,11 +421,13 @@ function AboutView() {
       <h3>What we keep</h3>
       <ul>
         <li>No accounts. Your browser keeps one random ID; it contains nothing about you. The server only uses a scrambled (hashed) version of it, to count users against the model licence limit.</li>
-        <li>Questions and answers are not stored, unless you report a problem and tick the box to include them. Those reports are deleted after the retention period.</li>
+        <li>Questions and answers are not stored, unless you report a problem and tick the box to include them. Those reports go to the project lead and are deleted after the retention period. On the free hosting we use, reports can be lost when the service restarts, so a report may not be read.</li>
         <li>Voice recordings are sent once to be turned into text and are not stored by OpenCivic.</li>
       </ul>
       <h3>Who processes your question</h3>
-      <p>Answers are written by N-ATLaS through the OpenAtlas SDK. If N-ATLaS is unavailable or at capacity, a fallback model run by Google (Gemma, via the Gemini API) may be used: your question and the official passages are then sent to Google, and the answer is labelled with that model's name. Voice is never sent to the fallback. If no model is available, you see the official passages only. Spoken audio is made by a separate speech engine, named under the audio player. Full details: docs/PRIVACY.md in the project repository.</p>
+      <p>Answers are written by N-ATLaS through the OpenAtlas SDK. If N-ATLaS is unavailable or at capacity, a fallback model may be used: first Google (Gemma, via the Gemini API), and if that is also unavailable, OpenRouter, which passes the request to Google AI Studio. Your question, the official passages and the draft answer are then sent to that provider, and the answer is labelled with the model's name and host. Voice is never sent to a fallback.</p>
+      <p>Both fallbacks run on free (unpaid) tiers. Under Google's terms for unpaid services, human reviewers may read that input and output, and Google may use it to improve its products and machine-learning technologies. OpenRouter's policy says some model providers may use inputs and outputs to train or improve models. Do not put personal details in your question; OpenCivic refuses questions with phone numbers, emails, ID numbers or voter card numbers before anything is sent.</p>
+      <p> If no model is available, you see the official passages only. Spoken audio is made by a separate speech engine, named under the audio player. Full details: docs/PRIVACY.md in the project repository.</p>
       <h3>Limits</h3>
       <ul>
         <li>Answers can be wrong. Always check important details with INEC.</li>
