@@ -461,3 +461,7 @@ New trigger patterns and excludes for the six fixed topics, tuned on the new `ev
 ## 2026-12-11 · Igbo partisan wording
 
 The rule guard missed "Onye ka m ga-atụpụta?" ("who should I vote in?"): with no model it fell through to retrieval and returned "not confirmed" instead of the partisan refusal. Added an Igbo pattern for atụpụta / họpụta (unreviewed, needs native speaker). Found by the end-to-end API run. Test: `tests/core.test.ts`.
+
+## 2026-12-11 · Gold set accepts the fixed replies for FAQ-006 and FAQ-019
+
+FAQ-006 (voting hours, D-035) and FAQ-019 (transfer, D-033) have been answered by fixed topics since 7 Dec, but `eval/expected.json` still expected generated answers, so every run counted all eight as failures. Both now carry `allowNotConfirmed` like FAQ-004. Retrieval-only run (no model, 2026-12-11): failures 10 → 2; the two left are real: Yoruba FAQ-010 finds no passage without a model, and "What is the exchange rate of the naira today?" gets an unrelated passage (out-of-scope questions are caught only by the model guard).
