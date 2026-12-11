@@ -7,6 +7,12 @@ export interface GlossaryTerm {
   en: string;
   explain_en: string;
   local: Partial<Record<Exclude<Language, "en">, string[]>>;
+  /**
+   * Local-language phrases added for search only, not yet reviewed by a native speaker (see
+   * docs/reviews/glossary-additions-2026-12-06.md). They match questions like `local` does, but must not be shown to
+   * users. A phrase moves into `local` once a reviewer approves it.
+   */
+  local_draft?: Partial<Record<Exclude<Language, "en">, string[]>>;
   /** Everyday English words that should also trigger this term ("blind" for visually impaired voters). */
   match_en?: string[];
   expand: string[];
@@ -38,7 +44,7 @@ export function expandQuery(
   const specificTermIds: string[] = [];
   const expansions: string[] = [];
   for (const term of glossary.terms) {
-    const candidates = [term.en, ...(term.match_en ?? []), ...Object.values(term.local).flat()].map((t) => fold(t)).filter((t) => t.length > 1);
+    const candidates = [term.en, ...(term.match_en ?? []), ...Object.values(term.local).flat(), ...Object.values(term.local_draft ?? {}).flat()].map((t) => fold(t)).filter((t) => t.length > 1);
     const hit = candidates.some((c) => (c.length <= 4 ? new RegExp(`[^\\p{L}]${escape(c)}[^\\p{L}]`, "u").test(folded) : folded.includes(c)));
     if (hit) {
       termIds.push(term.id);

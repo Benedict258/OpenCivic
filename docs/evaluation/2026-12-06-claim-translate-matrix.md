@@ -58,7 +58,7 @@ The number and citation checks on translations did their job: a translation that
 - **B (claim check on) is not usable as it stands.** Answered FAQ questions fall to 2 in English and 0 or 1 in the other languages, almost all of it the claim check removing sentences or rejecting answers. The model doing the checking (N-ATLaS) is the weak part: it over-strikes, and in 10 of 80 cases its reply could not be read.
 - **D has the same problem**, a little worse in Hausa and Igbo than C, and cannot be separated from B's.
 - **C (translate on, claim check off)** answers as many as A in English and Hausa, fewer in Yoruba (2 vs 3, noise), and more in Igbo (6 vs 3). Only the Igbo gain looks larger than the noise seen in English, and it is three questions.
-- Almost every Hausa, Yoruba and Igbo non-answer in A and C is the model declining ("model declined") on questions where the right sections were retrieved. See the Hausa, Yoruba and Igbo failure review (kept with the glossary work on a local branch until it is reviewed).
+- Almost every Hausa, Yoruba and Igbo non-answer in A and C is the model declining ("model declined") on questions where the right sections were retrieved. See `2026-12-06-local-language-failure-review.md`.
 
 ## 5. Recommendation: one default
 

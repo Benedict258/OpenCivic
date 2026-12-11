@@ -120,7 +120,7 @@ Documents may also carry ingestion settings (`ocr`, `sections`, `startAt`, `drop
   ]
 }
 ```
-`expand`, `match_en` and `generic` are for search; the UI shows `en`, `explain_en` and `local[lang]`. All local-language terms are unreviewed drafts.
+`expand`, `match_en` and `generic` are for search; the UI shows `en`, `explain_en` and `local[lang]`. All local-language terms are unreviewed drafts. Some terms have an empty `local` and a `local_draft` object (same shape as `local`): phrases used for search only, awaiting native-speaker review. **The UI must not show `local_draft` phrases**; it may ignore the field.
 
 ### `POST /api/ask`
 
@@ -385,6 +385,7 @@ From live evaluation runs (`docs/evaluation/`); only `answerId` values are rando
 | 1.1 | 2026-12-05 | Non-breaking: speech output always requests MMS (header names the real engine); contested responses can also come from answer routing; prose declines reported as `model_declined`. No field, route, status, reason or notice changed. |
 | 1.2 | 2026-12-05 | Non-breaking (additive): claim-support check on every drafted answer. New optional fields `claimsCheckedBy`, `translatedBy`; new notices `claims_removed`, `claim_check_unavailable`, `translated`, `translation_unavailable`. An answer the claim check empties is reported as `not_confirmed` / `grounding_failed` (existing reason). No field, route, status or reason removed or renamed. |
 | 1.2.1 | 2026-12-06 | Non-breaking: optional test-tunnel access gate (HTTP 401 `access_token_required`, header `X-OC-Access`), off unless the server is started with `TUNNEL_ACCESS_TOKEN`; forced off in the container image. |
+| 1.2.2 | 2026-12-06 | Non-breaking: glossary terms may carry `local_draft` (search-only, unreviewed local phrases; never display). New glossary terms: `collect_pvc`, `find_polling_unit`, `away_from_home`, `where_official_info`. |
 
 ## 1.3 additions (all off by default)
 

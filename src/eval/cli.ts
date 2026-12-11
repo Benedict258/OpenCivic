@@ -40,8 +40,14 @@ const expected = libraryPath === "sources/index/library.json" ? "eval/expected.j
 const delayMs = Number(process.env.EVAL_DELAY_MS ?? 0);
 // EVAL_ONLY_LANG=en runs only the starter-FAQ questions in that language (other groups are skipped).
 const onlyLang = process.env.EVAL_ONLY_LANG;
+// EVAL_ONLY_FAQ="FAQ-003,FAQ-007" runs only those starter questions (in every language, or in EVAL_ONLY_LANG); other groups are skipped.
+const onlyFaq = (process.env.EVAL_ONLY_FAQ ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 const allCases = loadCases("data/synthetic/voter_info_faq_multilingual.csv", "eval/cases.json", expected);
-const cases = onlyLang ? allCases.filter((c) => c.faqId && c.language === onlyLang) : allCases;
+const cases = allCases.filter((c) => {
+  if (onlyLang && !(c.faqId && c.language === onlyLang)) return false;
+  if (onlyFaq.length && !(c.faqId && onlyFaq.includes(c.faqId))) return false;
+  return true;
+});
 // EVAL_RUN=<name>: results are appended to var/eval/runs/<name>.jsonl as each case finishes, and a run that is
 // started again with the same name skips the cases already done.
 const run = process.env.EVAL_RUN;
