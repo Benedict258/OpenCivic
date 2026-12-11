@@ -15,11 +15,13 @@ const EnvSchema = z.object({
   FALLBACK_RETRIES: z.coerce.number().int().min(0).default(1),
   /** Longest wait for one chat call to each provider, retries included (docs/DECISIONS.md D-037). */
   NATLAS_TIMEOUT_MS: z.coerce.number().int().positive().default(25_000),
+  /** Longest wait for N-ATLaS to write an answer (compose, translate). Other steps use NATLAS_TIMEOUT_MS; guard and restate at most 12 s. */
+  NATLAS_WRITE_TIMEOUT_MS: z.coerce.number().int().positive().default(50_000),
   FALLBACK_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
   FALLBACK2_TIMEOUT_MS: z.coerce.number().int().positive().default(12_000),
   SPEECH_TIMEOUT_MS: z.coerce.number().int().positive().default(30_000),
   /** Longest one question waits for models in total; after it the official passages are shown. */
-  REQUEST_LIMIT_MS: z.coerce.number().int().positive().default(45_000),
+  REQUEST_LIMIT_MS: z.coerce.number().int().positive().default(80_000),
   /** Second fallback, tried after the first one: "llama" (OpenAI-compatible endpoint, e.g. a hosted Meta Llama). */
   FALLBACK2_PROVIDER: z.string().default(""),
   FALLBACK2_MODEL: z.string().default(""),

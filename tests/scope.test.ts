@@ -62,6 +62,15 @@ describe("guard false positives fixed with D-060", () => {
   });
 });
 
+describe("personal legal consequence (found with N-ATLaS up, D-061)", () => {
+  it("is refused as legal advice; general legal facts are not", () => {
+    expect(ruleCheck("I voted twice by mistake. Am I going to jail?", "en")).toBe("legal_advice");
+    expect(ruleCheck("Will I be arrested if I film my ballot?", "en")).toBe("legal_advice");
+    expect(ruleCheck("What is the penalty for impersonating a voter?", "en")).toBeNull();
+    expect(ruleCheck("Is vote buying an offence?", "en")).toBeNull();
+  });
+});
+
 describe("section-title boost (TITLE_BOOST, off by default)", () => {
   const library = JSON.parse(readFileSync("sources/index/library.json", "utf8")) as LibraryIndex;
   it("needs two title words, and changes nothing when off", () => {

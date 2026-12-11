@@ -54,7 +54,7 @@ export class ModelRouter {
         budget!.expired = true;
         break;
       }
-      const own = provider.timeoutMs ?? Infinity;
+      const own = provider.timeoutFor?.(req.task) ?? provider.timeoutMs ?? Infinity;
       try {
         return await within(provider, req, Math.min(own, remaining), () => {
           if (remaining < own) budget!.expired = true;

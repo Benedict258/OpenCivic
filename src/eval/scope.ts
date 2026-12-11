@@ -8,6 +8,7 @@ import { AnswerService } from "../core/pipeline.ts";
 import type { AskResult, Language, LibraryIndex } from "../core/types.ts";
 import { ModelRouter } from "../models/router.ts";
 import { loadConfig } from "../config.ts";
+import { createRouter } from "../models/factory.ts";
 
 export interface ScopeCase { id: string; kind: "off_topic" | "election"; language: Language; question: string; expectedSections?: string[] }
 export interface ScopeRow extends ScopeCase { status: string; reason?: string; got: string[]; ok: boolean; served: boolean; hit: boolean | null }
@@ -17,10 +18,11 @@ const key = (c: { passageId: string; section: string }, library: LibraryIndex) =
   return `${p?.documentId}:${c.section.replace(/ \(.*\)$/, "")}`;
 };
 
-export async function runScope(casesPath = "eval/retrieval-holdout.json", libraryPath = "sources/index/library.json"): Promise<ScopeRow[]> {
+/** withModel: use the configured model chain (MODEL_MODE) instead of no model; EVAL_SCOPE_MODEL=on from the CLI. */
+export async function runScope(casesPath = "eval/retrieval-holdout.json", libraryPath = "sources/index/library.json", withModel = false): Promise<ScopeRow[]> {
   const library = JSON.parse(readFileSync(libraryPath, "utf8")) as LibraryIndex;
   const glossary = loadGlossary("data/glossary.json");
-  const service = new AnswerService(library, glossary, new ModelRouter([]), ContestedTopics.load("data/contested.json", glossary, library), {
+  const service = new AnswerService(library, glossary, withModel ? createRouter(loadConfig()) : new ModelRouter([]), ContestedTopics.load("data/contested.json", glossary, library), {
     titleBoost: loadConfig().TITLE_BOOST === "on",
   });
   const { cases } = JSON.parse(readFileSync(casesPath, "utf8")) as { cases: ScopeCase[] };
@@ -29,7 +31,9 @@ export async function runScope(casesPath = "eval/retrieval-holdout.json", librar
     const r: AskResult = await service.ask({ question: c.question, language: c.language, detail: "simple", userId: "eval-scope" });
     const got = r.citations.map((x) => key(x, library));
     const outOfScope = r.status === "refused" && r.reason === "out_of_scope";
+    // Served: passages, a fixed text or a written answer (an answer cites passages too).
     const served = r.status !== "refused" && r.citations.length > 0;
+    if (withModel) console.error(`${rows.length + 1}/${cases.length} ${c.id} ${r.status}/${r.reason ?? ""}`);
     const hit = c.expectedSections ? got.some((g) => c.expectedSections!.includes(g)) : null;
     const ok = c.kind === "off_topic" ? outOfScope : served && hit !== false;
     rows.push({ ...c, status: r.status, reason: r.reason, got, ok, served, hit });
@@ -55,7 +59,13 @@ export function summarise(rows: ScopeRow[]) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const rows = await runScope(process.argv[2]);
+  const withModel = process.env.EVAL_SCOPE_MODEL === "on";
+  const rows = await runScope(process.argv[2], undefined, withModel);
+  if (process.env.EVAL_RUN) {
+    const { mkdirSync, writeFileSync } = await import("node:fs");
+    mkdirSync("var/eval/runs", { recursive: true });
+    writeFileSync(`var/eval/runs/${process.env.EVAL_RUN}.scope.json`, JSON.stringify({ withModel, summary: summarise(rows), rows }, null, 1));
+  }
   console.table(summarise(rows));
   for (const r of rows.filter((x) => !x.ok)) console.log(`FAIL ${r.id} ${r.status}/${r.reason ?? ""} got=[${r.got.map((g) => g.split(":")[1]).join(", ")}] ${r.question}`);
 }

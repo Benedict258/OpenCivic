@@ -60,7 +60,7 @@ export class Orchestrator {
   private readonly ctx: ToolContext;
   private readonly limitMs: number;
 
-  constructor(ctx: ToolContext, limitMs = 45_000) {
+  constructor(ctx: ToolContext, limitMs = 80_000) {
     this.ctx = ctx;
     this.limitMs = limitMs;
   }

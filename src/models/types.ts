@@ -47,6 +47,8 @@ export interface ModelProvider {
   readonly name: Provenance["provider"];
   /** Most the router waits for one chat call to this provider, retries included. */
   readonly timeoutMs?: number;
+  /** Per-task wait that overrides `timeoutMs` (D-061): writing an answer takes much longer than a yes/no check. */
+  timeoutFor?(task: ChatTask): number;
   chat(req: ChatRequest): Promise<ChatResult>;
   transcribe?(req: { audio: Uint8Array; language: Language; userId: string }): Promise<TranscribeResult>;
   speak?(req: { text: string; language: Language; userId: string }): Promise<SpeakResult>;

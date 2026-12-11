@@ -19,7 +19,7 @@ export function createRouter(config: Config): ModelRouter {
   const wantNatlas = config.MODEL_MODE === "auto" || config.MODEL_MODE === "openatlas";
   const wantFallback = config.MODEL_MODE === "auto" || config.MODEL_MODE === "fallback";
   if (wantNatlas && config.OPENATLAS_API_KEY) {
-    chain.push(new OpenAtlasProvider({ apiKey: config.OPENATLAS_API_KEY, baseURL: config.OPENATLAS_BASE_URL, timeoutMs: config.NATLAS_TIMEOUT_MS, speechTimeoutMs: config.SPEECH_TIMEOUT_MS }));
+    chain.push(new OpenAtlasProvider({ apiKey: config.OPENATLAS_API_KEY, baseURL: config.OPENATLAS_BASE_URL, timeoutMs: config.NATLAS_TIMEOUT_MS, writeTimeoutMs: config.NATLAS_WRITE_TIMEOUT_MS, speechTimeoutMs: config.SPEECH_TIMEOUT_MS }));
   }
   if (wantFallback && config.FALLBACK_PROVIDER) {
     const fallback = createFallback(config);

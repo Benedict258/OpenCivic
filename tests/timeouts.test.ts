@@ -29,6 +29,32 @@ const quick: ModelProvider = {
   chat: async () => ({ text: "ok", provenance: { provider: "fallback", model: "m", attribution: null, natlas: false } }),
 };
 
+describe("per-task timeouts (D-061)", () => {
+  it("N-ATLaS waits longest for compose, less for guard and restate, and the SDK limit covers the longest", async () => {
+    const { OpenAtlasProvider } = await import("../src/models/openatlas.ts");
+    const p = new OpenAtlasProvider({ apiKey: "k", timeoutMs: 25_000, writeTimeoutMs: 50_000, guardTimeoutMs: 12_000 });
+    expect(p.timeoutFor("compose")).toBe(50_000);
+    expect(p.timeoutFor("translate")).toBe(50_000);
+    expect(p.timeoutFor("guard")).toBe(12_000);
+    expect(p.timeoutFor("restate")).toBe(12_000);
+    expect(p.timeoutFor("relevance")).toBe(25_000);
+    expect(p.timeoutFor("claims")).toBe(25_000);
+  });
+
+  it("the router uses the per-task wait: a slow compose is cut at its own limit, a guard sooner", async () => {
+    const provider: ModelProvider = { ...hanging(1000).provider, timeoutFor: (t) => (t === "compose" ? 200 : 20) };
+    const router = new ModelRouter([provider, quick]);
+    const t0 = Date.now();
+    await router.chat({ ...req, task: "guard" });
+    expect(Date.now() - t0).toBeLessThan(150);
+    const budget = new RequestBudget(5000);
+    const t1 = Date.now();
+    await router.chat({ ...req, task: "compose" }, { budget });
+    expect(Date.now() - t1).toBeGreaterThanOrEqual(190);
+    expect(Date.now() - t1).toBeLessThan(900);
+  });
+});
+
 describe("provider timeouts", () => {
   it("moves to the next provider when one does not reply, and aborts the call", async () => {
     const slow = hanging(20);

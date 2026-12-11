@@ -63,6 +63,9 @@ const LEGAL_ADVICE: RegExp[] = [
   /\b(will|would) i (win|lose) (my|the) (case|petition)\b/,
   /\b(am i|is my .{1,30}) (guilty|liable|breaking the law)\b/,
   /\bmy (lawyer|court case|legal case)\b/,
+  // Personal consequence of the user's own act ("I voted twice by mistake. Am I going to jail?"): found 2026-12-11 with N-ATLaS up.
+  /\b(am i|will i|would i|could i) (going to|go to|be sent to|end up in) (jail|prison)\b/,
+  /\b(will|would|could) i (be|get) (arrested|jailed|charged|prosecuted|sentenced)\b/,
 ];
 
 export function ruleCheck(text: string, language: Language): RefusalReason | null {

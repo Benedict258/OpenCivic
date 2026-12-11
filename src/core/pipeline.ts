@@ -78,7 +78,7 @@ export class AnswerService {
     this.claimJudgeFallback = options.claimJudge === "fallback";
     this.figureCheck = options.figureCheck ?? true;
     this.scopeCheck = options.scopeCheck ?? true;
-    this.requestLimitMs = options.requestLimitMs ?? 45_000;
+    this.requestLimitMs = options.requestLimitMs ?? 80_000;
     this.hybrid = options.hybrid ?? null;
     this.semantic = options.semantic ?? null;
     this.mergeGuardRestate = options.mergeGuardRestate ?? false;

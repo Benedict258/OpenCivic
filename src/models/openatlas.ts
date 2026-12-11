@@ -29,23 +29,36 @@ export class OpenAtlasProvider implements ModelProvider {
   private readonly apiKey: string;
   private readonly fetchImpl: typeof fetch;
   readonly timeoutMs: number;
+  /** Wait for the steps that write text (compose, translate); the short checks use `timeoutMs`. */
+  private readonly writeTimeoutMs: number;
+  private readonly guardTimeoutMs: number;
   private readonly speechTimeoutMs: number;
 
-  constructor(options: { apiKey: string; baseURL?: string; timeoutMs?: number; speechTimeoutMs?: number; fetch?: typeof fetch }) {
+  constructor(options: { apiKey: string; baseURL?: string; timeoutMs?: number; writeTimeoutMs?: number; guardTimeoutMs?: number; speechTimeoutMs?: number; fetch?: typeof fetch }) {
     // The SDK adds "/v1/..." itself; a base URL that already ends in /v1 produced HTTP 404 (seen 2026-12-05).
     this.base = options.baseURL ? options.baseURL.replace(/\/+$/, "").replace(/\/v1$/, "") : "https://api.getopenatlas.xyz";
     this.apiKey = options.apiKey;
     this.fetchImpl = options.fetch ?? fetch;
     this.timeoutMs = options.timeoutMs ?? 25_000;
+    // Measured 2026-12-11 against the live gateway: guard 0.8-3.4 s, restate 1.8-4.3 s, compose 16 s (English) to
+    // 27 s (Hausa, Yoruba) for 256 tokens. A 25 s wait for everything cut off most local-language answers (D-061).
+    this.writeTimeoutMs = Math.max(options.writeTimeoutMs ?? 50_000, this.timeoutMs);
+    this.guardTimeoutMs = Math.min(options.guardTimeoutMs ?? 12_000, this.timeoutMs);
     this.speechTimeoutMs = options.speechTimeoutMs ?? 30_000;
     this.client = new OpenAtlas({
       apiKey: options.apiKey,
       baseURL: this.base,
-      timeoutMs: this.timeoutMs,
+      // The SDK's own limit must not be shorter than the longest wait the router allows.
+      timeoutMs: this.writeTimeoutMs,
       maxRetries: 1,
       normalize: true,
       fetch: options.fetch,
     });
+  }
+
+  timeoutFor(task: ChatRequest["task"]): number {
+    if (task === "compose" || task === "translate") return this.writeTimeoutMs;
+    return task === "guard" || task === "restate" ? this.guardTimeoutMs : this.timeoutMs;
   }
 
   async chat(req: ChatRequest): Promise<ChatResult> {
