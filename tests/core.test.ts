@@ -105,6 +105,16 @@ describe("grounding check", () => {
     expect(r.displayText).toBe("Polling units open at 8.30 a.m. and close at 2.30 p.m. [1]");
   });
 
+  it("accepts the [Passage P1] form but stays strict (D-062)", () => {
+    const ok = checkGrounding("Polling units open at 8.30 a.m. [Passage P1]", passages);
+    expect(ok.ok).toBe(true);
+    expect(ok.displayText).toBe("Polling units open at 8.30 a.m. [1]");
+    expect(checkGrounding("Polling units open at 8.30 a.m. [Passage P9]", passages).ok).toBe(false);
+    expect(checkGrounding("Polling units open at 9.45 a.m. [Passage P1]", passages).ok).toBe(false);
+    expect(checkGrounding("Polling units open at 8.30 a.m. Passage P1", passages).ok).toBe(false);
+    expect(checkGrounding("Polling units open at 8.30 a.m. [p1]", passages).ok).toBe(false);
+  });
+
   it("rejects an answer with no citation", () => {
     expect(checkGrounding("Polling units open at 8.30 a.m.", passages).ok).toBe(false);
   });

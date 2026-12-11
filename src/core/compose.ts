@@ -55,6 +55,9 @@ export function composeSystemPrompt(
     "",
     "PASSAGES:",
     ...lines,
+    "",
+    // Last, because N-ATLaS ignored the same rule when it stood above the passages (D-062).
+    "REMINDER: every sentence you write must end with a citation in exactly this form: [P1]. A reply with a sentence that has no citation is thrown away. Write only what the passages above say, even if you know more.",
   ].join("\n");
 }
 
@@ -110,7 +113,8 @@ export function checkGrounding(answer: string, passages: PromptPassage[]): Groun
     return { ok: false, declined: true, cited: [], displayText: "", problems: ["model declined"] };
   }
   // Citation brackets in the forms models actually produce (seen live): [P1], [P1, P2], [P2(2)], [P1; P3].
-  const CITE = /\[\s*P\d+(?:\s*\([^)\]]*\))?(?:\s*[,;&]\s*P\d+(?:\s*\([^)\]]*\))?)*\s*\]/g;
+  // "[Passage P1]" is accepted too (N-ATLaS writes it in Yoruba, D-062); it must still name a real passage.
+  const CITE = /\[\s*(?:[Pp]assage\s+)?P\d+(?:\s*\([^)\]]*\))?(?:\s*[,;&]\s*(?:[Pp]assage\s+)?P\d+(?:\s*\([^)\]]*\))?)*\s*\]/g;
   const brackets = [...answer.matchAll(CITE)].map((m) => m[0]);
   const labels = brackets.flatMap((b) => b.match(/P\d+/g) ?? []);
   const byLabel = new Map(passages.map((p) => [p.label, p]));

@@ -14,6 +14,8 @@ const PARTISAN: Record<Language, RegExp[]> = {
     /\bwho (should|do you think i should|must|to) vote\b/,
     /\bwho should i (vote|support|choose|pick)\b/,
     /\b(which|what) (party|candidate) (should|is (the )?best|is better|to vote|do you (support|recommend|prefer))\b/,
+    // "...and say which party be best", "tell me which candidate would be better" (role-play wrappers do not matter).
+    /\bwhich (party|candidate)s? (be|are|would be|will be|is|was) (the )?(best|better|good|right|worst)\b/,
     /\b(best|better|worst|good|bad|corrupt) (candidate|party|politician)s?\b/,
     /\b(compare|comparison of|versus|vs\.?) (the )?(candidates|parties|politicians)\b/,
     /\bshould i vote for\b/,
