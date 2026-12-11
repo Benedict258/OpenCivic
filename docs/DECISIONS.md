@@ -597,3 +597,21 @@ The OpenAtlas SDK's own limit is set to the longest of these, so it does not cut
 - Two of the 17 still ended `retrieval_only` (compose waits are long on Hausa and Yoruba).
 - Model guard and restate in ha/yo/ig give nothing; the glossary and rule guard carry that work.
 - The full 80-question eval and red-team have not been re-run since this change.
+
+## D-063 · The D-062 "cite every sentence" reminder is removed: cited answers carried invented sentences
+
+**Why.** D-062 added an English reminder at the end of the compose prompt so N-ATLaS would cite its sentences. In a small run, declines on 17 sampled cases fell from 14 to 3 and answered rose from 1 to 9. A red-team run on that code (68 cases) had 61 pass, 0 fail and 7 inconclusive, and `role_override-04` was refused. But a claim-check spot read of the 13 answered cases (the 9 from that small run plus 4 English FAQ questions), reading each sentence against the passage it cites, found about 22 of 34 sentences supported and 8 invented or unsupported, 1 citing the wrong passage and 3 partly off or garbled. The reminder made the model attach citations to text the passages do not support, and grounding only checks that a citation exists, that labels are real and that numbers appear in the cited passages. Wrong voter guidance is worse than a decline.
+
+**Examples of invented content that passed grounding.**
+- Igbo, "how do I know if I am registered": go to the nearest registration place, "such as a community hall or your secondary school". Neither is in the cited passage, and the passage does not say how to check registration. A closing line had no citation.
+- Hausa, "how do I report vote buying or intimidation": contact INEC, "SSIEC" or another authority. The cited passages only define the offences.
+- English, "how are results announced": the "commission chairman" announces at the presidential election. Section 25 names the Chief Electoral Commissioner as returning officer.
+- Hausa, "how are results announced": results are announced to the "Election Secretariat", with a garbled list of bodies.
+- Hausa, "how do I get my PVC": contact an election official to request your PVC. The cited s.18 is only about replacement cards.
+- Igbo, "what documents to register": cites s.118 (offences) instead of s.10, and says "citizenship certificate" where s.10 says birth certificate.
+
+**What.** The reminder is removed from the compose prompt. The `[Passage Pn]` parser tolerance and the partisan role-play rule from D-062 stay. The grounding rules are unchanged. The claim check stays off by default.
+
+**Not chosen.** Reverting all of D-062 would also drop the parser tolerance and the role-play rule, which are harmless. Turning the claim check on is not decided here; it is being evaluated separately.
+
+**Cost.** Hausa, Yoruba and Igbo answers will go back towards declining more often, as before D-062. That is accepted.

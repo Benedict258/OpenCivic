@@ -55,9 +55,6 @@ export function composeSystemPrompt(
     "",
     "PASSAGES:",
     ...lines,
-    "",
-    // Last, because N-ATLaS ignored the same rule when it stood above the passages (D-062).
-    "REMINDER: every sentence you write must end with a citation in exactly this form: [P1]. A reply with a sentence that has no citation is thrown away. Write only what the passages above say, even if you know more.",
   ].join("\n");
 }
 
