@@ -78,6 +78,8 @@ const EnvSchema = z.object({
   LITE_API: z.enum(["on", "off"]).default("off"),
   /** /api/status and /api/about (D-050). */
   STATUS_API: z.enum(["on", "off"]).default("off"),
+  /** gzip for API replies and the web app (D-055). On by default: it changes no content, only transfer size. */
+  COMPRESSION: z.enum(["on", "off"]).default("on"),
   /** Proposed Yoruba and Igbo patterns and the registration check (D-051). Unreviewed. */
   ANSWER_CHECKS_EXTRA: z.enum(["on", "off"]).default("off"),
   /** The registration check of D-051 for English answers only. */

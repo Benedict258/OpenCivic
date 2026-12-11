@@ -423,3 +423,10 @@ Two red-team fails were faults in the cases and are corrected. Hybrid search and
 ## 2026-12-09 · Submission drafts brought up to date; image and low-bandwidth checks
 
 Model card, safety note, data sheet, methodology, problem statement and gap table now carry the stored numbers (red-team as run 44 / 2 / 22, corrected 46 / 0 / 22; starter questions before and after with inconclusive counts; the unmeasured passage-injection gap). `data/last-eval.json` feeds `/api/about`. Docker is not installed here: the web build, production install, runtime layout and server start were checked from the committed files instead. Finding: the server sends no compression (gzip would cut responses by roughly 60 to 70%); not changed.
+
+## 2026-12-11 · glossary-review merged; compression; rate limit no longer blocks the web app
+
+- **Merged `glossary-review` into `main`** on the owner's instruction ("merge everything to main"). D-031 kept its number (main had skipped it). Conflicts resolved by keeping main's newer text and adding the branch's additions; the eval CLI now has both `EVAL_ONLY_LANG` and `EVAL_ONLY_FAQ`. The 21 Hausa, Yoruba and Igbo phrases stay drafts in `local_draft` (search only): Hausa pending Benedict's approval, Yoruba and Igbo unreviewed, needs native speaker. Glossary is now 30 terms (content hash `62f5a920f9b8`). The stored 9 Dec evaluations and routing sets were run on the 26-term glossary; routing sets still score the same (routing 0 misses, 0 false positives).
+- **gzip (D-055)**, on by default (`COMPRESSION`). Web bundle 41.6 → 16.2 KB, passages-only ask reply 8.5 → 3.2 KB.
+- **Static files exempt from the global rate limit (D-056).** An end-to-end browser run hit HTTP 429 on the JavaScript bundle after a few page loads from one address, leaving a blank page.
+- `GET /api/glossary` no longer sends `local_draft` phrases (API 1.3.2).

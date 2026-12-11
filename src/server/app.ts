@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
+import compress from "@fastify/compress";
 import rateLimit from "@fastify/rate-limit";
 import fastifyStatic from "@fastify/static";
 import { ACCESS_HEADER, isExternal, tokenMatches } from "./access-gate.ts";
@@ -50,6 +51,8 @@ export interface AppDeps {
   clientIpHeader?: string;
   /** Test tunnels only (TUNNEL_ACCESS_TOKEN): requests through a proxy or tunnel must send this token. Off when empty. */
   tunnelAccessToken?: string;
+  /** gzip responses (D-055). Off only when explicitly false. */
+  compression?: boolean;
   /** Optional features, each absent unless its flag is on. */
   agent?: Orchestrator;
   counters?: Counters;
@@ -121,10 +124,18 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     });
   }
 
+  // gzip only (no brotli): the free host has a tenth of a CPU, and gzip at the default level is cheap. Compressible
+  // types only (JSON, JS, CSS, HTML, SVG); speech audio is left as it is. Replies under 1 KB are sent uncompressed.
+  if (deps.compression !== false) await app.register(compress, { encodings: ["gzip"], threshold: 1024 });
+
   const ipHeader = deps.clientIpHeader?.toLowerCase();
   await app.register(rateLimit, {
     max: 60,
     timeWindow: "1 minute",
+    // The global limit protects the API. The web app's own files (HTML, JS, CSS, icons, service worker) are exempt:
+    // they are static and cheap, and counting them let one shared address (a venue's Wi-Fi, a mobile carrier's NAT)
+    // exhaust the 60-a-minute budget on page loads, after which the app shell itself got HTTP 429 and showed a blank page.
+    allowList: (req) => !req.url.startsWith("/api/"),
     keyGenerator: (req) => {
       const v = ipHeader ? req.headers[ipHeader] : undefined;
       return (typeof v === "string" && v.trim()) || req.ip;
@@ -166,7 +177,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     documents: deps.answers.library.documents.map(({ file: _file, ...doc }) => doc),
   }));
 
-  app.get("/api/glossary", async () => deps.glossary);
+  // `local_draft` phrases are unreviewed and for search only (D-031, API 1.2.2): they never leave the server.
+  const publicGlossary = { ...deps.glossary, terms: deps.glossary.terms.map(({ local_draft: _draft, ...term }) => term) };
+  app.get("/api/glossary", async () => publicGlossary);
 
   app.post("/api/ask", { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } }, async (req, reply) => {
     const userId = userFor(req);

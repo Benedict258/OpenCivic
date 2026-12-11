@@ -32,6 +32,7 @@
     "faq:export": "node --env-file-if-exists=.env src/server/faq-cli.ts export"
   },
   "dependencies": {
+    "@fastify/compress": "^9.3.1",
     "@fastify/rate-limit": "^11.3.0",
     "@fastify/static": "^11.0.0",
     "@openatlas/sdk": "^0.1.2",

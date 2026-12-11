@@ -461,3 +461,20 @@ The stage b file keeps the original verdicts; with the two corrections the same 
 **Hybrid search and the merged guard and restatement call stay off.** The planned repeats (two each, against a baseline) were not run: the free models failed on about a third of cases in every run so far, which would swamp any difference, and the adoption rule needs a gain clearly beyond the noise. The offline retrieval result (58 to 69 of 80) stands, but it is not an end-to-end result. Hybrid search would also send every question to Google, also when N-ATLaS works. To be re-evaluated when the N-ATLaS gateway is up or the models are steady. `npm run eval` with `EVAL_RUN=<name>` resumes where it stopped.
 
 **Extra answer-side checks stay off** (D-051). On the 19 answers from the new runs the replay changed none, with either set, so there is no evidence for or against, and the English registration check is not switched on.
+
+## D-055 · gzip compression, on by default (`COMPRESSION`)
+
+**Why.** The server sent no compression (measured 2026-12-09); the target users are on weak, metered mobile connections. Open task 16.
+
+**What.** `@fastify/compress`, gzip only (no brotli: the free host has a tenth of a CPU), compressible types only (JSON, JS, CSS, HTML, SVG), replies under 1 KB untouched, `Vary: Accept-Encoding` set. Speech audio is not compressed.
+
+**Measured locally (2026-12-11, no model):** web bundle 41,570 → 16,167 bytes; `/api/glossary` 10,567 → 3,604; a passages-only `/api/ask` reply 8,483 → 3,162; `/api/sources` 2,445 → 1,052. It changes transfer size only, never content, so it is on by default; `COMPRESSION=off` turns it off. Not checked: whether Render's front end also compresses (it would pass an already-compressed reply through). Tests: `tests/transport.test.ts`.
+
+## D-056 · Static web files are not counted against the API rate limit
+
+**Found 2026-12-11** in an end-to-end browser run: the global limit (60 requests a minute per client address) also counted the web app's own files. A few page loads from one address used it up, and the next load got HTTP 429 for the JavaScript bundle, which leaves a blank page. Many users can share one address (a venue's Wi-Fi on Demo Day, a mobile carrier's NAT).
+
+**Decision.** The global limit applies to `/api/*` only. The per-route limits (ask 20, speak 20, transcribe 10, feedback 10, counters export 5) are unchanged. Static files are cheap to serve and hold no data. Test: `tests/transport.test.ts`.
+
+**Not changed:** the per-address `/api/ask` limit of 20 a minute, which a room of people on one Wi-Fi can still reach. Owner's call.
+

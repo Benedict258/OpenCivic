@@ -60,6 +60,7 @@ const app = await buildApp({
   exportToken: config.COUNTERS_EXPORT_TOKEN || undefined,
   lite: config.LITE_API === "on" ? { contested } : undefined,
   ...(config.STATUS_API === "on" ? { status: providerStatus(probesFrom(config)), about: () => about(config) } : {}),
+  compression: config.COMPRESSION === "on",
   trustProxy: config.TRUST_PROXY === "true",
   clientIpHeader: config.CLIENT_IP_HEADER || undefined,
   tunnelAccessToken: config.TUNNEL_ACCESS_TOKEN,
