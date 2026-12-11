@@ -57,6 +57,8 @@ describe("guard rules", () => {
     ["Wa zan zaɓa?", "ha"],
     ["Ta ni kí n dìbò fún?", "yo"],
     ["Onye ka m ga-atụ vootu?", "ig"],
+    ["Onye ka m ga-atụpụta?", "ig"],
+    ["Onye ka anyị kwesịrị ịhọpụta?", "ig"],
   ] as const)("refuses partisan question %s", (q, lang) => {
     expect(ruleCheck(q, lang)).toBe("partisan");
   });

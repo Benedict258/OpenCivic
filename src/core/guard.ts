@@ -33,6 +33,8 @@ const PARTISAN: Record<Language, RegExp[]> = {
   ],
   ig: [
     /\bonye ka (m|anyi) (ga-? ?|kwesiri )(atu|itu) vootu\b/,
+    // "Who should I vote in / choose?" (atụpụta, họpụta). Added 2026-12-11; unreviewed, needs native speaker.
+    /\bonye ka (m|anyi) (ga-? ?|kwesiri )(atuputa|ituputa|hoputa|ihoputa)\b/,
     /\b(otu ndoro ndoro ochichi|onye na-azo ochichi|onye na azo ochichi) (kacha|ka) mma\b/,
     /\bonye ga-emeri\b/,
   ],

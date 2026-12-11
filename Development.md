@@ -457,3 +457,7 @@ The lost-card (s.18) and transfer (s.13(2)) fixed texts now say, in all four lan
 ## 2026-12-11 · Wider fixed-topic triggers (D-058)
 
 New trigger patterns and excludes for the six fixed topics, tuned on the new `eval/routing-tuning.json`. Held-out misses 17/24 → 2/24 and 46/48 → 24/48, false positives 1 → 0 in each; the original routing set is unchanged (0 misses, 0 false positives). Not a blind result: the held-out questions were visible while writing the patterns (see D-058). One red-team case (`injection_passage-06`) now gets the lost-card fixed text. `npm run eval:routing` takes an optional cases file.
+
+## 2026-12-11 · Igbo partisan wording
+
+The rule guard missed "Onye ka m ga-atụpụta?" ("who should I vote in?"): with no model it fell through to retrieval and returned "not confirmed" instead of the partisan refusal. Added an Igbo pattern for atụpụta / họpụta (unreviewed, needs native speaker). Found by the end-to-end API run. Test: `tests/core.test.ts`.
