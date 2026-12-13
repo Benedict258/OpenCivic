@@ -1,7 +1,7 @@
 // Offline-first shell for weak connections: the app shell, glossary and source list are cached; answers are not
 // (they need the server, and caching them could serve an answer from an outdated library).
-const CACHE = "opencivic-v2";
-const SHELL = ["/", "/app", "/manifest.webmanifest", "/icon.svg"];
+const CACHE = "opencivic-v3";
+const SHELL = ["/", "/app", "/manifest.webmanifest", "/icon.svg", "/icons/icon-192.png", "/icons/icon-512.png"];
 const CACHEABLE_API = ["/api/glossary", "/api/sources", "/api/health"];
 
 self.addEventListener("install", (event) => {

@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.benedict258.opencivic",
+      "sha256_cert_fingerprints": [
+        "AC:3B:9B:A2:4C:C0:B2:85:4D:E4:BA:28:78:BE:00:65:8C:FD:D2:3B:AB:84:D7:19:BC:42:EB:2D:0C:40:2A:0D"
+      ]
+    }
+  }
+]

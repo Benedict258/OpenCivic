@@ -122,7 +122,10 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .hero::before, .hero::after { content: ""; position: absolute; top: 0; bottom: 0; width: 10px; opacity: .35;
   background: repeating-linear-gradient(to bottom, var(--sage-4) 0 1px, transparent 1px 22px); }
 .hero::before { left: 0; } .hero::after { right: 0; }
-.hero-cta { margin-top: 1.75rem; }
+.hero-cta { margin-top: 1.75rem; display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; }
+.btn-line { background: transparent; color: var(--ink); border: 1px solid var(--sage-4); }
+.btn-line:hover { background: var(--sage-2); }
+@media (display-mode: standalone) { .get-android { display: none; } }
 .hero-langs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; max-width: 34rem; margin: 1.5rem auto 0; }
 .chip { display: flex; flex-direction: column; align-items: flex-start; gap: .15rem; min-height: 60px; padding: .65rem .85rem; text-align: left;
   background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }

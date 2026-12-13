@@ -1,0 +1,56 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Version comes from the workflow (-PversionCode / -PversionName). Signing comes from environment variables only.
+def vCode = (project.findProperty('versionCode') ?: '1').toInteger()
+def vName = project.findProperty('versionName') ?: '1.0.0'
+
+android {
+    namespace 'io.github.benedict258.opencivic'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'io.github.benedict258.opencivic'
+        minSdk 21
+        targetSdk 34
+        versionCode vCode
+        versionName vName
+    }
+
+    signingConfigs {
+        release {
+            def ks = System.getenv('ANDROID_KEYSTORE_FILE')
+            if (ks) {
+                storeFile file(ks)
+                storeType 'pkcs12'
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('ANDROID_KEYSTORE_FILE')) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}

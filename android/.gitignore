@@ -1,0 +1,7 @@
+.gradle/
+build/
+local.properties
+app/src/main/res/values/twa.xml
+*.p12
+*.jks
+*.keystore

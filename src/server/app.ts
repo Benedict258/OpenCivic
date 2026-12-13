@@ -1,5 +1,5 @@
-import { existsSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import compress from "@fastify/compress";
 import rateLimit from "@fastify/rate-limit";
 import fastifyStatic from "@fastify/static";
@@ -339,6 +339,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const webRoot = deps.webRoot && resolve(deps.webRoot);
   if (webRoot && existsSync(webRoot)) {
     await app.register(fastifyStatic, { root: webRoot, wildcard: false });
+    // Digital Asset Links for the Android app (a Trusted Web Activity): Android checks this file to hide the browser bar.
+    // fastify-static skips dot-folders, so it is served here. It lists the app's package and signing-key fingerprint (both public).
+    const assetLinks = join(webRoot, ".well-known", "assetlinks.json");
+    app.get("/.well-known/assetlinks.json", async (_req, reply) => {
+      if (!existsSync(assetLinks)) return reply.code(404).send({ error: "not_found" });
+      return reply.header("cache-control", "public, max-age=3600").type("application/json").send(readFileSync(assetLinks, "utf8"));
+    });
     app.setNotFoundHandler((req, reply) => {
       if (req.url.startsWith("/api/")) return reply.code(404).send({ error: "not_found" });
       // A missing file (an old hashed asset after a deploy, a mistyped icon) is a 404, never the HTML page: browsers

@@ -4,6 +4,8 @@ import { LANG_NAMES, type Lang } from "./i18n.ts";
 import { Link, ROUTE_PATHS, navigate } from "./router.tsx";
 import { save } from "./store.ts";
 
+/** Always the newest Android build (the "Android app" workflow publishes OpenCivic.apk on every release). */
+const ANDROID_APK = "https://github.com/Benedict258/OpenCivic/releases/latest/download/OpenCivic.apk";
 const LANGS = Object.keys(LANG_NAMES) as Lang[];
 /** "Choose your language" in each language (the same drafts the app's first screen uses). */
 const CHOOSE: Record<Lang, string> = { en: "Choose your language", ha: "Zaɓi harshenka", yo: "Yan èdè rẹ", ig: "Họrọ asụsụ gị" };
@@ -35,6 +37,7 @@ export function Landing() {
           <p class="lead">Ask how voting works, by typing or speaking, in English, Hausa, Yorùbá or Igbo. Every answer comes only from approved public documents and shows the exact passage it used.</p>
           <div class="hero-cta">
             <Link class="btn btn-dark btn-lg" href={ROUTE_PATHS.ask}>Open app <span aria-hidden="true">→</span></Link>
+            <a class="btn btn-line btn-lg get-android" href={ANDROID_APK} rel="noopener noreferrer">Get the Android app</a>
           </div>
           <div class="hero-langs" role="group" aria-label="Start in your language">
             {LANGS.map((l) => (
