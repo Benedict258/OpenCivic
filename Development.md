@@ -502,3 +502,11 @@ Benedict authorised functional edits in `web/` ("for UI, let everything work end
 - N-ATLaS now waits up to 50 s to write an answer; guard and restate wait at most 12 s. The request limit is 80 s. On the ha/yo/ig starter questions, "model unavailable" fell from 24 to 1, but answered went only from 3 to 7, because of many declines (29 of 60).
 - "Am I going to jail" style questions are now refused as legal advice.
 - `data/last-eval.json`, README and Development carry the N-ATLaS numbers.
+
+## 2026-12-13 · New web design: landing page and app (D-064)
+
+- Landing page at /, app at /app (deep links /app/words, /app/documents, /app/privacy work on direct load and refresh). Design follows the reference the owner chose; fonts are free stand-ins (Inter, IBM Plex Mono).
+- Ask screen reduced to the question box, Speak and Ask; everything else is in one menu or on the answer card. All features kept.
+- Voice fixes: 30-second auto-stop, mono low-bit-rate recording, empty transcript handled.
+- Missing static files now get 404 instead of index.html.
+- Web bundle: 22 KB JS + 5 KB CSS gzipped, plus 63 KB of fonts (Latin only).

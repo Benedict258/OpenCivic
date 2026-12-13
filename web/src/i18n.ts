@@ -58,6 +58,9 @@ const en = {
   reportFailed: "The report could not be sent. Please try again.",
   ok: "OK",
   sourcesIntro: "Answers come only from these public documents. Nothing else is used.",
+  // Added 2026-12-13 for the redesigned app (menu sheet).
+  menu: "Menu",
+  close: "Close",
 };
 
 export type Strings = typeof en;
@@ -114,6 +117,9 @@ const ha: Strings = {
   reportFailed: "Ba a iya aika rahoton ba. Da fatan ka sake gwadawa.",
   ok: "To",
   sourcesIntro: "Amsoshi suna fitowa ne daga waɗannan takardun jama'a kawai. Ba a amfani da wani abu dabam.",
+  // Added 2026-12-13 for the redesigned app (menu sheet). Draft, not reviewed by a native speaker (BIL-5).
+  menu: "Zaɓuɓɓuka",
+  close: "Rufe",
 };
 
 const yo: Strings = {
@@ -168,6 +174,9 @@ const yo: Strings = {
   reportFailed: "A kò lè fi ìjábọ̀ náà ránṣẹ́. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan sí i.",
   ok: "Ó dáa",
   sourcesIntro: "Àwọn ìdáhùn wá láti inú àwọn ìwé gbogbogbò yìí nìkan. A kò lo nǹkan mìíràn.",
+  // Added 2026-12-13 for the redesigned app (menu sheet). Draft, not reviewed by a native speaker (BIL-5).
+  menu: "Àwọn àṣàyàn",
+  close: "Pa á dé",
 };
 
 const ig: Strings = {
@@ -222,6 +231,9 @@ const ig: Strings = {
   reportFailed: "Enweghị ike iziga akụkọ ahụ. Biko nwaa ọzọ.",
   ok: "Ọ dị mma",
   sourcesIntro: "Azịza na-esi naanị n'akwụkwọ ọha ndị a. Anaghị eji ihe ọzọ.",
+  // Added 2026-12-13 for the redesigned app (menu sheet). Draft, not reviewed by a native speaker (BIL-5).
+  menu: "Nhọrọ",
+  close: "Mechie",
 };
 
 export const STRINGS: Record<Lang, Strings> = { en, ha, yo, ig };

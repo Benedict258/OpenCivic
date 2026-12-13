@@ -87,4 +87,15 @@ describe("transport (D-055)", () => {
     expect(res.statusCode).toBe(200);
     expect(["retrieval_only", "not_confirmed"]).toContain(res.json().status);
   });
+  it("serves the web app for page paths (/, /app, /app/words) and a 404 for missing files", async () => {
+    const instance = await app();
+    for (const url of ["/", "/app", "/app/words", "/app/privacy?x=1"]) {
+      const res = await instance.inject({ method: "GET", url });
+      expect(res.statusCode, url).toBe(200);
+      expect(res.headers["content-type"], url).toContain("text/html");
+    }
+    for (const url of ["/assets/index-old.js", "/assets/x", "/missing.css", "/api/nope"]) {
+      expect((await instance.inject({ method: "GET", url })).statusCode, url).toBe(404);
+    }
+  });
 });

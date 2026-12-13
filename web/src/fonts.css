@@ -1,0 +1,21 @@
+/* Freely licensed stand-ins for the reference site's commercial fonts (SIL Open Font License):
+ * Inter (variable) for NaN SuperX Sans Display and FT Polar; IBM Plex Mono 500 for FT Polar Mono.
+ * Latin subset only, to keep downloads small: characters outside it (Hausa hooked letters, Yoruba and Igbo
+ * dotted letters and tone marks) fall back to the phone's own font, which covers them. */
+@font-face {
+  font-family: "Inter OC";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations"),
+    url("../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Plex Mono OC";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}

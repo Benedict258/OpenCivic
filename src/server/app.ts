@@ -341,6 +341,10 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     await app.register(fastifyStatic, { root: webRoot, wildcard: false });
     app.setNotFoundHandler((req, reply) => {
       if (req.url.startsWith("/api/")) return reply.code(404).send({ error: "not_found" });
+      // A missing file (an old hashed asset after a deploy, a mistyped icon) is a 404, never the HTML page: browsers
+      // refuse HTML as a script or stylesheet. Page paths such as /app or /app/words get index.html (client routing).
+      const path = req.url.split("?")[0]!;
+      if (path.startsWith("/assets/") || /\.[a-z0-9]{2,12}$/i.test(path)) return reply.code(404).send({ error: "not_found" });
       return reply.sendFile("index.html");
     });
   }

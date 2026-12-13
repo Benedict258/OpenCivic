@@ -3,47 +3,23 @@ import { MESSAGES, OFFICIAL_CHANNEL } from "../../src/core/messages.ts";
 import { ApiError, api, type AskResult, type Health } from "./api.ts";
 import { LANG_NAMES, STRINGS, UI_REVIEWED, type Lang, type Strings } from "./i18n.ts";
 import { Recorder } from "./recorder.ts";
-
-type Route = "ask" | "glossary" | "sources" | "about";
-
-function load<T>(key: string, fallback: T): T {
-  try {
-    const v = localStorage.getItem(key);
-    return v === null ? fallback : (JSON.parse(v) as T);
-  } catch {
-    return fallback;
-  }
-}
-function save(key: string, value: unknown) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    /* storage unavailable: preference lasts for this page only */
-  }
-}
+import { Link, ROUTE_PATHS, type AppRoute } from "./router.tsx";
+import { load, save } from "./store.ts";
 
 /** Friendly HTTP 429 text; waits a minute when the server sent no Retry-After. */
 function tooManyMessage(t: Strings, retryAfter?: number): string {
   return t.tooMany.replace("{seconds}", String(retryAfter && retryAfter > 0 ? retryAfter : 60));
 }
 
-function routeFromHash(): Route {
-  const h = location.hash.replace("#/", "");
-  return h === "glossary" || h === "sources" || h === "about" ? h : "ask";
-}
-
-export function App() {
+export function App({ route }: { route: AppRoute }) {
   const [lang, setLang] = useState<Lang | null>(() => load<Lang | null>("oc_lang", null));
   const [large, setLarge] = useState(() => load("oc_large", false));
   const [contrast, setContrast] = useState(() => load("oc_contrast", false));
-  const [route, setRoute] = useState<Route>(routeFromHash);
   const [health, setHealth] = useState<Health | null>(null);
+  const [menu, setMenu] = useState(false);
 
   useEffect(() => {
-    const on = () => setRoute(routeFromHash());
-    addEventListener("hashchange", on);
     api.health().then(setHealth).catch(() => setHealth(null));
-    return () => removeEventListener("hashchange", on);
   }, []);
 
   useEffect(() => {
@@ -52,6 +28,13 @@ export function App() {
     document.documentElement.classList.toggle("contrast", contrast);
   }, [lang, large, contrast]);
 
+  useEffect(() => {
+    const t = STRINGS[lang ?? "en"];
+    const titles: Record<AppRoute, string> = { ask: t.ask, words: t.glossary, documents: t.sourcesPage, privacy: t.about };
+    document.title = `${titles[route]} · OpenCivic`;
+    setMenu(false);
+  }, [route, lang]);
+
   const chooseLang = (l: Lang) => {
     setLang(l);
     save("oc_lang", l);
@@ -59,17 +42,15 @@ export function App() {
 
   if (!lang) return <LanguagePicker onPick={chooseLang} />;
   const t = STRINGS[lang];
+  const draft = !(health?.translationsReviewed?.[lang]?.interface ?? UI_REVIEWED[lang]);
 
   return (
-    <div class="shell">
+    <div class="app">
       <a class="skip" href="#main">Skip to content</a>
-      <header class="top">
-        <div>
-          <h1 class="brand"><a href="#/">OpenCivic</a></h1>
-          <p class="tagline">{t.tagline}</p>
-        </div>
-        <div class="controls">
-          <label class="lang">
+      <header class="bar">
+        <a class="logo" href="/">OpenCivic<span class="logo-mark" aria-hidden="true" /></a>
+        <div class="bar-right">
+          <label class="lang-select">
             <span class="sr">{t.chooseLanguage}</span>
             <select value={lang} onChange={(e) => chooseLang((e.target as HTMLSelectElement).value as Lang)}>
               {(Object.keys(LANG_NAMES) as Lang[]).map((l) => (
@@ -77,26 +58,35 @@ export function App() {
               ))}
             </select>
           </label>
-          <button type="button" class="toggle" aria-pressed={large} onClick={() => { setLarge(!large); save("oc_large", !large); }}>{t.largeText}</button>
-          <button type="button" class="toggle" aria-pressed={contrast} onClick={() => { setContrast(!contrast); save("oc_contrast", !contrast); }}>{t.highContrast}</button>
+          <button type="button" class="menu-btn" aria-expanded={menu} aria-controls="menu" onClick={() => setMenu(!menu)}>
+            <span class="burger" aria-hidden="true"><i /><i /><i /></span>
+            <span class="sr">{t.menu}</span>
+          </button>
         </div>
-        <nav aria-label="Main">
-          <a href="#/" aria-current={route === "ask" ? "page" : undefined}>{t.ask}</a>
-          <a href="#/glossary" aria-current={route === "glossary" ? "page" : undefined}>{t.glossary}</a>
-          <a href="#/sources" aria-current={route === "sources" ? "page" : undefined}>{t.sourcesPage}</a>
-          <a href="#/about" aria-current={route === "about" ? "page" : undefined}>{t.about}</a>
-        </nav>
       </header>
-      {!(health?.translationsReviewed?.[lang]?.interface ?? UI_REVIEWED[lang]) && <p class="banner">{t.draftTranslation}</p>}
-      {health && health.mode === "mock" && <p class="banner">{t.demoMode}</p>}
-      {health && (!health.library.built || health.library.documents === 0) && <p class="banner warn">The source library has not been built yet, so no questions can be answered.</p>}
-      <main id="main" tabIndex={-1}>
+
+      {menu && (
+        <Menu t={t} route={route} large={large} contrast={contrast} onClose={() => setMenu(false)}
+          onLarge={() => { setLarge(!large); save("oc_large", !large); }}
+          onContrast={() => { setContrast(!contrast); save("oc_contrast", !contrast); }} />
+      )}
+
+      <main id="main" tabIndex={-1} class="app-main">
+        {draft && <p class="note-bar">{t.draftTranslation}</p>}
+        {health && health.mode === "mock" && <p class="note-bar">{t.demoMode}</p>}
+        {health && (!health.library.built || health.library.documents === 0) && <p class="note-bar warn">The source library has not been built yet, so no questions can be answered.</p>}
         {route === "ask" && <AskView lang={lang} t={t} health={health} />}
-        {route === "glossary" && <GlossaryView lang={lang} />}
-        {route === "sources" && <SourcesView lang={lang} />}
-        {route === "about" && <AboutView />}
+        {route !== "ask" && (
+          <div class="page">
+            <Link class="back" href={ROUTE_PATHS.ask}><span aria-hidden="true">←</span> {t.ask}</Link>
+            {route === "words" && <GlossaryView lang={lang} />}
+            {route === "documents" && <SourcesView lang={lang} />}
+            {route === "privacy" && <AboutView />}
+          </div>
+        )}
       </main>
-      <footer class="foot">
+
+      <footer class="app-foot">
         <p>{MESSAGES[lang].interpretation_note}</p>
         <p>Official channel: <a href={`https://${OFFICIAL_CHANNEL}`} rel="noopener noreferrer">{OFFICIAL_CHANNEL}</a></p>
       </footer>
@@ -104,17 +94,56 @@ export function App() {
   );
 }
 
-function LanguagePicker({ onPick }: { onPick: (l: Lang) => void }) {
+function Menu({ t, route, large, contrast, onClose, onLarge, onContrast }: {
+  t: Strings; route: AppRoute; large: boolean; contrast: boolean; onClose: () => void; onLarge: () => void; onContrast: () => void;
+}) {
+  const first = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    first.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, []);
+  const links: Array<[AppRoute, string]> = [["ask", t.ask], ["words", t.glossary], ["documents", t.sourcesPage], ["privacy", t.about]];
   return (
-    <main class="picker" id="main">
-      <h1 class="brand">OpenCivic</h1>
-      <p>Choose your language · Zaɓi harshenka · Yan èdè rẹ · Họrọ asụsụ gị</p>
-      <div class="picker-grid">
-        {(Object.keys(LANG_NAMES) as Lang[]).map((l) => (
-          <button type="button" key={l} lang={l} onClick={() => onPick(l)}>{LANG_NAMES[l]}</button>
-        ))}
+    <div class="sheet-wrap" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div class="sheet" id="menu" role="dialog" aria-modal="true" aria-label={t.menu}>
+        <div class="sheet-head">
+          <p class="eyebrow">{t.menu}</p>
+          <button type="button" class="close" ref={first} onClick={onClose}>{t.close}</button>
+        </div>
+        <nav aria-label={t.menu}>
+          {links.map(([r, label]) => (
+            <Link key={r} class="sheet-link" href={ROUTE_PATHS[r]} aria-current={route === r ? "page" : undefined} onNavigate={onClose}>
+              {label}<span aria-hidden="true">→</span>
+            </Link>
+          ))}
+        </nav>
+        <div class="sheet-toggles">
+          <button type="button" class="switch" aria-pressed={large} onClick={onLarge}><span class="switch-dot" aria-hidden="true" />{t.largeText}</button>
+          <button type="button" class="switch" aria-pressed={contrast} onClick={onContrast}><span class="switch-dot" aria-hidden="true" />{t.highContrast}</button>
+        </div>
       </div>
-    </main>
+    </div>
+  );
+}
+
+function LanguagePicker({ onPick }: { onPick: (l: Lang) => void }) {
+  useEffect(() => { document.title = "OpenCivic"; }, []);
+  return (
+    <div class="app picker-page">
+      <header class="bar"><a class="logo" href="/">OpenCivic<span class="logo-mark" aria-hidden="true" /></a></header>
+      <main class="picker" id="main">
+        <p class="eyebrow">Language · Harshe · Èdè · Asụsụ</p>
+        <h1 class="heading">Choose your language</h1>
+        <p class="picker-sub">Zaɓi harshenka · Yan èdè rẹ · Họrọ asụsụ gị</p>
+        <div class="picker-grid">
+          {(Object.keys(LANG_NAMES) as Lang[]).map((l) => (
+            <button type="button" key={l} lang={l} onClick={() => onPick(l)}>{LANG_NAMES[l]}<span aria-hidden="true">→</span></button>
+          ))}
+        </div>
+      </main>
+    </div>
   );
 }
 
@@ -128,8 +157,11 @@ function AskView({ lang, t, health }: { lang: Lang; t: Strings; health: Health |
   const [recording, setRecording] = useState(false);
   const [heard, setHeard] = useState(false);
   const recorder = useRef<Recorder | null>(null);
+  // The auto-stop timer fires long after the render that started it, so the live state is read from refs.
+  const recordingRef = useRef(false);
   const answerHeading = useRef<HTMLHeadingElement>(null);
-  const voiceAvailable = Recorder.supported() && Boolean(health?.speech.input);
+  const askButton = useRef<HTMLButtonElement>(null);
+  const voiceAvailable = Recorder.supported() && health?.speech.input !== false;
 
   const submit = async (q = question, d = detail) => {
     if (q.trim().length < 2) return;
@@ -149,25 +181,32 @@ function AskView({ lang, t, health }: { lang: Lang; t: Strings; health: Health |
     }
   };
 
-  const toggleRecording = async () => {
-    if (recording) {
-      setRecording(false);
-      setBusy(true);
-      try {
-        const audio = await recorder.current!.stop();
-        const { transcript } = await api.transcribe(audio, lang);
-        setQuestion(transcript);
-        setHeard(true);
-      } catch {
-        setError(t.micUnavailable);
-      } finally {
-        setBusy(false);
-      }
-      return;
-    }
+  const stopRecording = async () => {
+    if (!recordingRef.current || !recorder.current) return;
+    recordingRef.current = false;
+    setRecording(false);
+    setBusy(true);
     try {
-      recorder.current = new Recorder();
-      await recorder.current.start(30_000, () => void toggleRecording());
+      const audio = await recorder.current.stop();
+      const { transcript } = await api.transcribe(audio, lang);
+      if (!transcript.trim()) throw new Error("empty transcript");
+      setQuestion(transcript);
+      setHeard(true);
+      requestAnimationFrame(() => askButton.current?.focus());
+    } catch (err) {
+      setError(err instanceof ApiError && err.status === 429 ? tooManyMessage(t, err.retryAfter) : t.micUnavailable);
+    } finally {
+      recorder.current = null;
+      setBusy(false);
+    }
+  };
+
+  const startRecording = async () => {
+    try {
+      const rec = new Recorder();
+      await rec.start(30_000, () => void stopRecording());
+      recorder.current = rec;
+      recordingRef.current = true;
       setRecording(true);
       setError(null);
     } catch {
@@ -182,62 +221,70 @@ function AskView({ lang, t, health }: { lang: Lang; t: Strings; health: Health |
 
   return (
     <section aria-labelledby="ask-h">
-      <h2 id="ask-h" class="sr">{t.askLabel}</h2>
-      <form class="ask" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
-        <label for="q">{heard ? t.transcriptLabel : t.askLabel}</label>
-        <textarea id="q" rows={3} maxLength={500} value={question} placeholder={t.askPlaceholder}
-          onInput={(e) => setQuestion((e.target as HTMLTextAreaElement).value)} aria-describedby="pii" lang={lang} />
-        <p id="pii" class="hint">{t.noPersonal}</p>
-        <div class="row">
-          <button type="submit" class="primary" disabled={busy || recording}>{t.ask}</button>
-          {voiceAvailable ? (
-            <button type="button" class={recording ? "rec on" : "rec"} aria-pressed={recording} onClick={() => void toggleRecording()} disabled={busy && !recording}>
-              {recording ? t.stop : t.speak}
-            </button>
-          ) : (
-            <span class="hint">{t.micUnavailable}</span>
-          )}
-          <fieldset class="detail">
-            <legend class="sr">{t.simple} / {t.detailed}</legend>
-            {(["simple", "detailed"] as const).map((d) => (
-              <label key={d}>
-                <input type="radio" name="detail" checked={detail === d} onChange={() => changeDetail(d)} /> {t[d]}
-              </label>
-            ))}
-          </fieldset>
-        </div>
-        {recording && <p class="hint" role="status">{t.recording}</p>}
-      </form>
+      <div class="ask-card">
+        <p class="eyebrow">{t.tagline}</p>
+        <h1 id="ask-h" class="ask-title">{heard ? t.transcriptLabel : t.askLabel}</h1>
+        <form class="ask" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+          <label for="q" class="sr">{t.askLabel}</label>
+          <textarea id="q" rows={3} maxLength={500} value={question} placeholder={t.askPlaceholder}
+            onInput={(e) => setQuestion((e.target as HTMLTextAreaElement).value)} aria-describedby="pii" lang={lang} />
+          <p id="pii" class="hint">{t.noPersonal}</p>
+          <div class="ask-actions">
+            {voiceAvailable && (
+              <button type="button" class={recording ? "mic on" : "mic"} aria-pressed={recording}
+                onClick={() => void (recording ? stopRecording() : startRecording())} disabled={busy && !recording}>
+                <span class="mic-icon" aria-hidden="true" />
+                <span>{recording ? t.stop : t.speak}</span>
+              </button>
+            )}
+            <button type="submit" class="btn btn-dark ask-go" ref={askButton} disabled={busy || recording}>{t.ask} <span aria-hidden="true">→</span></button>
+          </div>
+          {!voiceAvailable && <p class="hint">{t.micUnavailable}</p>}
+          {recording && <p class="rec-status" role="status"><span class="rec-dot" aria-hidden="true" />{t.recording}</p>}
+        </form>
+      </div>
 
       <div aria-live="polite" aria-busy={busy}>
-        {busy && !recording && <p class="loading">{t.loading}</p>}
-        {error && <p class="error" role="alert">{error} <button type="button" onClick={() => void submit()}>{t.retry}</button></p>}
-        {result && !busy && <AnswerCard result={result} question={asked} t={t} headingRef={answerHeading} speechOut={Boolean(health?.speech.output)} />}
+        {busy && !recording && <p class="loading"><span class="loading-bar" aria-hidden="true" />{t.loading}</p>}
+        {error && <p class="error" role="alert">{error} <button type="button" class="link-btn" onClick={() => void submit()}>{t.retry}</button></p>}
+        {result && !busy && (
+          <AnswerCard result={result} question={asked} t={t} headingRef={answerHeading} speechOut={Boolean(health?.speech.output)}
+            detail={detail} onDetail={changeDetail} />
+        )}
       </div>
     </section>
   );
 }
 
-function AnswerCard({ result, question, t, headingRef, speechOut }: { result: AskResult; question: string; t: Strings; headingRef: preact.RefObject<HTMLHeadingElement | null>; speechOut: boolean }) {
+function AnswerCard({ result, question, t, headingRef, speechOut, detail, onDetail }: {
+  result: AskResult; question: string; t: Strings; headingRef: preact.RefObject<HTMLHeadingElement | null>; speechOut: boolean;
+  detail: "simple" | "detailed"; onDetail: (d: "simple" | "detailed") => void;
+}) {
   const lang = result.language;
   const [audio, setAudio] = useState<{ url: string; model: string; attribution: string } | null>(null);
-  const [audioState, setAudioState] = useState<"idle" | "loading" | "error">("idle");
+  const [audioState, setAudioState] = useState<"idle" | "loading" | "device" | "error">("idle");
   const [reporting, setReporting] = useState(false);
   const showSources = result.citations.length > 0;
   const sourcesHeading = result.status === "answered" ? t.sources : t.related;
+  const canListen = (speechOut || (lang === "en" && "speechSynthesis" in window)) && result.status !== "retrieval_only";
+
+  useEffect(() => () => { if (audio) URL.revokeObjectURL(audio.url); }, [audio]);
+
+  const deviceVoice = () => {
+    // English only: the device's own voice, labelled as such.
+    speechSynthesis.cancel();
+    speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(result.text), { lang: "en-NG" }));
+    setAudioState("device");
+  };
 
   const listen = async () => {
     setAudioState("loading");
+    if (!speechOut && lang === "en" && "speechSynthesis" in window) return deviceVoice();
     try {
       setAudio(await api.speak(result.text, lang));
       setAudioState("idle");
     } catch (err) {
-      if (err instanceof ApiError && err.status === 503 && lang === "en" && "speechSynthesis" in window) {
-        // English only: the device's own voice, labelled as such.
-        speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(result.text), { lang: "en-NG" }));
-        setAudioState("idle");
-        return;
-      }
+      if (err instanceof ApiError && err.status === 503 && lang === "en" && "speechSynthesis" in window) return deviceVoice();
       setAudioState("error");
     }
   };
@@ -254,7 +301,7 @@ function AnswerCard({ result, question, t, headingRef, speechOut }: { result: As
 
   return (
     <article class={`answer ${result.status}`}>
-      <h2 tabIndex={-1} ref={headingRef}>{question}</h2>
+      <h2 tabIndex={-1} ref={headingRef} class="answer-q">{question}</h2>
       <p class="answer-text" lang={lang}>{result.text}</p>
       <ul class="notices">
         {result.notices.includes("demo_mode") && <li>{t.demoMode}</li>}
@@ -274,12 +321,17 @@ function AnswerCard({ result, question, t, headingRef, speechOut }: { result: As
       )}
 
       {result.status !== "refused" && (
-        <div class="row actions">
-          {speechOut && result.status !== "retrieval_only" && (
-            <button type="button" onClick={() => void listen()} disabled={audioState === "loading"}>{t.listen}</button>
+        <div class="answer-actions">
+          {canListen && (
+            <button type="button" class="pill" onClick={() => void listen()} disabled={audioState === "loading"}>
+              <span class="play" aria-hidden="true" />{t.listen}
+            </button>
           )}
-          <button type="button" onClick={() => void share()}>{t.share}</button>
-          <button type="button" onClick={() => setReporting(!reporting)} aria-expanded={reporting}>{t.report}</button>
+          {result.status === "answered" && (
+            <button type="button" class="pill" onClick={() => onDetail(detail === "simple" ? "detailed" : "simple")}>
+              {detail === "simple" ? t.detailed : t.simple}
+            </button>
+          )}
         </div>
       )}
       {lang !== "en" && audio && <p class="hint">{t.speechExperimental}</p>}
@@ -289,12 +341,12 @@ function AnswerCard({ result, question, t, headingRef, speechOut }: { result: As
           <p class="hint">Audio: {audio.model} · {audio.attribution}</p>
         </div>
       )}
+      {audioState === "device" && <p class="hint">Audio: this device's own voice.</p>}
       {audioState === "error" && <p class="hint">{t.audioUnavailable}</p>}
-      {reporting && <ReportForm result={result} question={question} t={t} onDone={() => setReporting(false)} />}
 
       {showSources && (
-        <section class="sources" aria-label={sourcesHeading}>
-          <h3>{sourcesHeading}</h3>
+        <details class="sources">
+          <summary>{sourcesHeading} <span class="count">{result.citations.length}</span></summary>
           <ol>
             {result.citations.map((c) => (
               <li key={c.passageId}>
@@ -307,9 +359,17 @@ function AnswerCard({ result, question, t, headingRef, speechOut }: { result: As
               </li>
             ))}
           </ol>
-          <p class="hint">Library {result.libraryVersion}</p>
-        </section>
+          <p class="hint mono">Library {result.libraryVersion}</p>
+        </details>
       )}
+
+      {result.status !== "refused" && (
+        <div class="answer-foot">
+          <button type="button" class="link-btn" onClick={() => void share()}>{t.share}</button>
+          <button type="button" class="link-btn" onClick={() => setReporting(!reporting)} aria-expanded={reporting}>{t.report}</button>
+        </div>
+      )}
+      {reporting && <ReportForm result={result} question={question} t={t} onDone={() => setReporting(false)} />}
     </article>
   );
 }
@@ -325,17 +385,17 @@ function ReportForm({ result, question, t, onDone }: { result: AskResult; questi
     setFailed(null);
     try {
       setSent(await api.feedback({
-      answerId: result.answerId,
-      language: result.language,
-      status: result.status,
-      passageIds: result.citations.map((c) => c.passageId),
-      libraryVersion: result.libraryVersion,
-      provider: result.provenance.provider,
-      problem,
-      note: note || undefined,
-      consent,
-      question: consent ? question : undefined,
-      answerText: consent ? result.text : undefined,
+        answerId: result.answerId,
+        language: result.language,
+        status: result.status,
+        passageIds: result.citations.map((c) => c.passageId),
+        libraryVersion: result.libraryVersion,
+        provider: result.provenance.provider,
+        problem,
+        note: note || undefined,
+        consent,
+        question: consent ? question : undefined,
+        answerText: consent ? result.text : undefined,
       }));
     } catch (err) {
       setFailed(err instanceof ApiError && err.status === 429 ? tooManyMessage(t, err.retryAfter) : t.reportFailed);
@@ -344,8 +404,8 @@ function ReportForm({ result, question, t, onDone }: { result: AskResult; questi
 
   if (sent) {
     return (
-      <p class="hint" role="status">
-        {t.reportThanks.replace("{id}", sent.id).replace("{days}", String(sent.retentionDays))} <button type="button" onClick={onDone}>{t.ok}</button>
+      <p class="report-done" role="status">
+        {t.reportThanks.replace("{id}", sent.id).replace("{days}", String(sent.retentionDays))} <button type="button" class="link-btn" onClick={onDone}>{t.ok}</button>
       </p>
     );
   }
@@ -363,10 +423,10 @@ function ReportForm({ result, question, t, onDone }: { result: AskResult; questi
       <textarea id="note" rows={2} maxLength={1000} value={note} onInput={(e) => setNote((e.target as HTMLTextAreaElement).value)} />
       <label class="consent">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent((e.target as HTMLInputElement).checked)} />
-        {t.reportConsent}
+        <span>{t.reportConsent}</span>
       </label>
       {failed && <p class="error" role="alert">{failed}</p>}
-      <button type="submit" class="primary">{t.reportSend}</button>
+      <button type="submit" class="btn btn-dark">{t.reportSend}</button>
     </form>
   );
 }
@@ -378,8 +438,8 @@ function GlossaryView({ lang }: { lang: Lang }) {
   useEffect(() => { api.glossary().then((g) => setTerms(g.terms)).catch(() => setTerms([])); }, []);
   return (
     <section>
-      <h2>{STRINGS[lang].glossary}</h2>
-      <p class="banner">{STRINGS[lang].glossaryBanner}</p>
+      <h1 class="heading">{STRINGS[lang].glossary}</h1>
+      <p class="note-bar">{STRINGS[lang].glossaryBanner}</p>
       <dl class="glossary">
         {(terms ?? []).map((term) => (
           <div key={term.id}>
@@ -397,17 +457,17 @@ function SourcesView({ lang }: { lang: Lang }) {
   useEffect(() => { api.sources().then(setData).catch(() => setData(null)); }, []);
   return (
     <section>
-      <h2>{STRINGS[lang].sourcesPage}</h2>
-      <p>{STRINGS[lang].sourcesIntro}</p>
+      <h1 class="heading">{STRINGS[lang].sourcesPage}</h1>
+      <p class="lead-sm">{STRINGS[lang].sourcesIntro}</p>
       <ul class="doclist">
         {data?.documents.map((d) => (
           <li key={d.id}>
-            <a href={d.url} rel="noopener noreferrer">{d.title}</a> · {d.publisher} · {d.publishedOn}
-            {d.retrieval && ` · retrieved ${d.retrieval.retrievedAt.slice(0, 10)}`}
+            <a href={d.url} rel="noopener noreferrer">{d.title}</a>
+            <span class="doc-meta">{d.publisher} · {d.publishedOn}{d.retrieval && ` · retrieved ${d.retrieval.retrievedAt.slice(0, 10)}`}</span>
           </li>
         ))}
       </ul>
-      {data && <p class="hint">Library version {data.libraryVersion}{data.builtAt && `, built ${data.builtAt.slice(0, 10)}`}</p>}
+      {data && <p class="hint mono">Library version {data.libraryVersion}{data.builtAt && `, built ${data.builtAt.slice(0, 10)}`}</p>}
     </section>
   );
 }
@@ -415,20 +475,20 @@ function SourcesView({ lang }: { lang: Lang }) {
 function AboutView() {
   return (
     <section class="prose">
-      <h2>Privacy and limits</h2>
-      <h3>What OpenCivic is</h3>
+      <h1 class="heading">Privacy and limits</h1>
+      <h2>What OpenCivic is</h2>
       <p>A nonpartisan tool that explains how elections work, using only approved public documents. It is not part of INEC, it is not an official ruling, and it is not legal advice. It never tells you who to vote for.</p>
-      <h3>What we keep</h3>
+      <h2>What we keep</h2>
       <ul>
         <li>No accounts. Your browser keeps one random ID; it contains nothing about you. The server only uses a scrambled (hashed) version of it, to count users against the model licence limit.</li>
         <li>Questions and answers are not stored, unless you report a problem and tick the box to include them. Those reports go to the project lead and are deleted after the retention period. On the free hosting we use, reports can be lost when the service restarts, so a report may not be read.</li>
         <li>Voice recordings are sent once to be turned into text and are not stored by OpenCivic.</li>
       </ul>
-      <h3>Who processes your question</h3>
+      <h2>Who processes your question</h2>
       <p>Answers are written by N-ATLaS through the OpenAtlas SDK. If N-ATLaS is unavailable or at capacity, a fallback model may be used: first Google (Gemma, via the Gemini API), and if that is also unavailable, OpenRouter, which passes the request to Google AI Studio. Your question, the official passages and the draft answer are then sent to that provider, and the answer is labelled with the model's name and host. Voice is never sent to a fallback.</p>
       <p>Both fallbacks run on free (unpaid) tiers. Under Google's terms for unpaid services, human reviewers may read that input and output, and Google may use it to improve its products and machine-learning technologies. OpenRouter's policy says some model providers may use inputs and outputs to train or improve models. Do not put personal details in your question; OpenCivic refuses questions with phone numbers, emails, ID numbers or voter card numbers before anything is sent.</p>
       <p> If no model is available, you see the official passages only. Spoken audio is made by a separate speech engine, named under the audio player. Full details: docs/PRIVACY.md in the project repository.</p>
-      <h3>Limits</h3>
+      <h2>Limits</h2>
       <ul>
         <li>Answers can be wrong. Always check important details with INEC.</li>
         <li>Yoruba and Igbo answers have had limited testing. Spoken audio outside English is experimental.</li>

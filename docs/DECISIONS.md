@@ -615,3 +615,16 @@ The OpenAtlas SDK's own limit is set to the longest of these, so it does not cut
 **Not chosen.** Reverting all of D-062 would also drop the parser tolerance and the role-play rule, which are harmless. Turning the claim check on is not decided here; it is being evaluated separately.
 
 **Cost.** Hausa, Yoruba and Igbo answers will go back towards declining more often, as before D-062. That is accepted.
+
+## D-064 · New web design (landing page + app), path routes, and a 404 for missing files
+
+**Date.** 13 December 2026. **Asked by.** Benedict Isaac (the owner), who authorised a design redo and named the reference site.
+
+**What.** The web app is redesigned in the visual language of the reference the owner chose (spade.com): sage and forest greens, near-black ink, a tight grotesque display face, monospaced uppercase labels and buttons, rounded panels. Spade's fonts are commercial (NaN SuperX Sans Display, FT Polar, FT Polar Mono), so freely licensed stand-ins are self-hosted: Inter (variable) and IBM Plex Mono 500, Latin subset only (63 KB together); Hausa, Yoruba and Igbo text uses the phone's own font, which has the hooked and dotted letters. No content, name, logo or claim of Spade is used.
+
+- A landing page at `/` explains the service (how it works, languages, nonpartisan promise, privacy) and links to the app with "Open app" and one button per language.
+- The app lives at `/app` (ask), `/app/words`, `/app/documents` and `/app/privacy`. Old `#/glossary`-style links are redirected. The server already answered every non-API path with index.html, so direct loads and refreshes work; it now answers a missing file (`/assets/...` or any path with a file extension) with 404 instead of the HTML page, so a stale cached page can never get HTML back as its script.
+- Fewer controls on the ask screen: the question box, "Speak" and "Ask". Language stays in the top bar. Election words, documents, privacy, large text and high contrast moved into one menu. "Simple/Detailed" became one button on the answer. Sources are collapsed under a count. Share and Report a problem are text links under the answer. No feature was removed.
+- Voice: the 30-second auto-stop now stops the recording (it used to read stale state and could start a second recording); speech is recorded in mono at about 32 kbit/s; an empty transcript is treated as a failure. When server speech is unavailable, English "Listen" uses the device's own voice, labelled as such (unchanged rule, now also when the server has no speech engine).
+- The installed app (manifest) now opens at `/app`. Service-worker cache renamed to opencivic-v2.
+- Two new interface strings (menu, close). The Hausa, Yoruba and Igbo versions are drafts, not reviewed (BIL-5).
