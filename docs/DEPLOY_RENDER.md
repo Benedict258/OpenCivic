@@ -1,5 +1,7 @@
 # OpenCivic on a Render free web service
 
+> Since 13 December 2026 the app also runs on Azure Container Apps (`docs/DEPLOY_AZURE.md`). This Render service is kept running as a backup until the team lead decides to shut it down.
+
 The team lead deployed the app on Render (free web service, built from the public GitHub repository with the `Dockerfile`). Render replaced Fly.io (decision D-038); `docs/DEPLOY_FLY.md` is kept for the record only. The live address is deliberately not written in this repository. **A push to `main` redeploys the live service** (add `[skip render]` to a commit message to avoid that for documentation-only commits).
 
 **Checked from outside on 8 December 2026:** `/api/health` returned `ok`, mode `auto`, library `4d5ab7b01f17` with 458 passages, three providers and speech input and output; one English and one Hausa question and the three fixed topics returned replies; the rate-limit check in section 4 passed. N-ATLaS did not write any answer (the gateway was down). The dashboard settings themselves were not inspected.

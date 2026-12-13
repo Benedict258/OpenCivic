@@ -1,0 +1,61 @@
+# Build the Docker image and deploy it to Azure Container Apps (docs/DEPLOY_AZURE.md) on every push to main.
+# Add [skip azure] to a commit message to skip a deploy. Sign-in is OpenID Connect (no stored password): the GitHub
+# secrets AZURE_CLIENT_ID, AZURE_TENANT_ID and AZURE_SUBSCRIPTION_ID name an app registration whose federated
+# credential trusts this repository's main branch, with Contributor on the resource group only.
+name: deploy-azure
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "android/**"
+      - "**.md"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-azure
+  cancel-in-progress: false
+
+env:
+  RESOURCE_GROUP: opencivic-rg
+  CONTAINER_APP: opencivic
+  REGISTRY: opencivicacr
+
+jobs:
+  deploy:
+    if: ${{ !contains(github.event.head_commit.message, '[skip azure]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build and push the image
+        run: |
+          az acr login -n "$REGISTRY"
+          IMAGE="$REGISTRY.azurecr.io/opencivic:${GITHUB_SHA::7}"
+          docker build -t "$IMAGE" .
+          docker push "$IMAGE"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+
+      - name: Deploy to Container Apps
+        run: az containerapp update -g "$RESOURCE_GROUP" -n "$CONTAINER_APP" --image "$IMAGE" -o none
+
+      - name: Health check
+        run: |
+          HOST=$(az containerapp show -g "$RESOURCE_GROUP" -n "$CONTAINER_APP" --query properties.configuration.ingress.fqdn -o tsv)
+          for i in $(seq 1 30); do
+            if curl -fsS "https://$HOST/api/health" -o /dev/null; then echo "healthy"; exit 0; fi
+            sleep 10
+          done
+          echo "health check failed" >&2; exit 1
