@@ -45,8 +45,12 @@ const EnvSchema = z.object({
   CLAIM_JUDGE: z.enum(["natlas", "fallback"]).default("natlas"),
   /** English-first-then-translate for Hausa, Yoruba and Igbo answers (off by default; not enabled until decided). */
   TRANSLATE_MODE: z.enum(["on", "off"]).default("off"),
-  /** Trust X-Forwarded-For from a reverse proxy, so rate limits apply per user and not per proxy (see docs/DEPLOYMENT.md). */
-  TRUST_PROXY: z.enum(["true", "false"]).default("false"),
+  /**
+   * Trust X-Forwarded-For from a reverse proxy, so rate limits apply per user and not per proxy (see docs/DEPLOYMENT.md).
+   * "true" trusts every hop (the first, client-set entry wins); a number trusts that many proxy hops, so the entry the
+   * nearest proxy appended wins (Azure Container Apps: "1", see docs/DEPLOY_AZURE.md).
+   */
+  TRUST_PROXY: z.string().regex(/^(true|false|[1-9])$/).default("false"),
   /** Header the platform proxy sets to the real client address (Fly.io: fly-client-ip; Render: cf-connecting-ip, see docs/DECISIONS.md D-038). Empty: use the address Fastify derives. */
   CLIENT_IP_HEADER: z.string().default(""),
   /**

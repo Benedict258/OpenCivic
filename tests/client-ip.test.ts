@@ -11,7 +11,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-async function build(clientIpHeader?: string, trustProxy = true) {
+async function build(clientIpHeader?: string, trustProxy: boolean | number = true) {
   const library = buildLibrary("tests/fixtures/sources/manifest.json");
   const glossary = loadGlossary("data/glossary.json");
   const router = new ModelRouter([new MockProvider()]);
@@ -65,5 +65,22 @@ describe("rate limits with the Render settings", () => {
     const a = await remaining(app, { "x-forwarded-for": "10.0.0.1" });
     const b = await remaining(app, { "x-forwarded-for": "10.0.0.2", "true-client-ip": "10.0.0.3", "fly-client-ip": "10.0.0.4" });
     expect(b).toBe(a - 1);
+  });
+});
+
+// Azure Container Apps settings (docs/DEPLOY_AZURE.md): TRUST_PROXY=1, no CLIENT_IP_HEADER. The ingress appends the
+// real client address as the last X-Forwarded-For entry and keeps whatever the client sent in front of it.
+describe("rate limits with the Azure settings", () => {
+  it("a client-supplied X-Forwarded-For entry cannot start a fresh limit", async () => {
+    const app = await build(undefined, 1);
+    const a = await remaining(app, { "x-forwarded-for": "10.0.0.1, 203.0.113.1" });
+    const b = await remaining(app, { "x-forwarded-for": "10.0.0.2, 203.0.113.1" });
+    expect(b).toBe(a - 1);
+  });
+  it("different real clients count separately", async () => {
+    const app = await build(undefined, 1);
+    await remaining(app, { "x-forwarded-for": "203.0.113.1" });
+    const other = await remaining(app, { "x-forwarded-for": "203.0.113.2" });
+    expect(other).toBe(59);
   });
 });

@@ -41,8 +41,11 @@ export interface AppDeps {
   reviewStatus?: Record<string, { interface: boolean; messages: boolean; glossary: boolean; answers: boolean }>;
   webRoot?: string;
   logger?: boolean;
-  /** Behind a reverse proxy: take the client IP from X-Forwarded-For so rate limits are per user. */
-  trustProxy?: boolean;
+  /**
+   * Behind a reverse proxy: take the client IP from X-Forwarded-For so rate limits are per user. true trusts every hop
+   * (first entry, which a client can set); a number trusts that many hops (the entry the nearest proxy appended).
+   */
+  trustProxy?: boolean | number;
   /**
    * Header that the platform proxy sets itself to the real client address (Fly.io: "fly-client-ip"). When set, rate
    * limits key on it instead of X-Forwarded-For, which a client can fill in with any value to dodge the limits
@@ -91,10 +94,13 @@ const FeedbackBody = z.object({
   answerText: z.string().trim().max(2000).optional(),
 });
 
+const trustHops = (hops: number) => (_addr: string, i: number) => i < hops;
+
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({
     bodyLimit: 1_600_000,
-    trustProxy: deps.trustProxy ?? false,
+    // A hop count becomes a function (Fastify's types take no number): trust the first n hops from this server.
+    trustProxy: typeof deps.trustProxy === "number" ? trustHops(deps.trustProxy) : (deps.trustProxy ?? false),
     logger: deps.logger
       ? {
           // Log method, path and status only: no IP addresses, headers or bodies.

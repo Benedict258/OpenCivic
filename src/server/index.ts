@@ -62,7 +62,7 @@ const app = await buildApp({
   lite: config.LITE_API === "on" ? { contested } : undefined,
   ...(config.STATUS_API === "on" ? { status: providerStatus(probesFrom(config)), about: () => about(config) } : {}),
   compression: config.COMPRESSION === "on",
-  trustProxy: config.TRUST_PROXY === "true",
+  trustProxy: config.TRUST_PROXY === "true" ? true : config.TRUST_PROXY === "false" ? false : Number(config.TRUST_PROXY),
   clientIpHeader: config.CLIENT_IP_HEADER || undefined,
   tunnelAccessToken: config.TUNNEL_ACCESS_TOKEN,
   router,
