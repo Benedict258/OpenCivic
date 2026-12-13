@@ -628,3 +628,24 @@ The OpenAtlas SDK's own limit is set to the longest of these, so it does not cut
 - Voice: the 30-second auto-stop now stops the recording (it used to read stale state and could start a second recording); speech is recorded in mono at about 32 kbit/s; an empty transcript is treated as a failure. When server speech is unavailable, English "Listen" uses the device's own voice, labelled as such (unchanged rule, now also when the server has no speech engine).
 - The installed app (manifest) now opens at `/app`. Service-worker cache renamed to opencivic-v2.
 - Two new interface strings (menu, close). The Hausa, Yoruba and Igbo versions are drafts, not reviewed (BIL-5).
+
+## D-065 · Structured answers: short paragraphs and lists, in every model path
+
+**Date.** 13 December 2026. **Asked by.** Benedict Isaac (the owner): "the output should be a structured output ... bullet points in the output if needed, or paragraphs".
+
+**Why.** Answers were one run-on line. The code collapsed every line break (`checkGrounding` ended with `.replace(/\s+/g, " ")`), so even a model that wrote a list showed it as one paragraph. Steps and documents (for example the registration requirements) read badly that way.
+
+**What.**
+- Answer-writing prompt (`src/core/compose.ts`, used by N-ATLaS, Gemma and OpenRouter alike): simple detail asks for one short paragraph of one to three sentences, or a list of at most four short items; detailed asks for one or two short paragraphs plus a list when there are several items, steps or conditions. Plain text only, blank line between paragraphs, "- " items (or "1." when order matters), no headings, tables, bold or HTML. The rule "after each sentence or list item, cite the passage, for example [P1]" is the old rule with "or list item" added. The D-063 reminder is NOT brought back.
+- Reply limit 256 to 320 (simple) and 512 to 560 (detailed) tokens, so a short list is not cut off.
+- Grounding keeps line breaks (`src/core/format.ts`, `normalizeAnswerText`): stray `*` and bullet characters become "- ", `1)` becomes `1.`, headings, backticks and HTML tags are dropped. A list number at the start of a line is layout, not a number the passages must contain. The `[P1]`, `[Passage P1]` and `[P1, P2]` readers are unchanged (D-062), so is every rule that rejects an answer.
+- All code checks (figure check, known-wrong-answer checks, contested-topic stray check, relevance) read a flattened copy (`flattenForChecks`: list markers removed, each item ends like a sentence), so a wrong hour or an invented website inside a list item is still caught (tested).
+- Translate mode (off) is told to keep line breaks and list markers.
+- Fixed topics were already written as a sentence plus "• " lines; they now render as real lists with no text change.
+- Web (`web/src/richtext.tsx`): the answer card builds paragraphs, bullet lists, numbered lists, bold and a small superscript citation marker from the parsed text. Only those elements exist; text goes in as text nodes and tags are stripped, so no raw HTML ever reaches the page. Same card for Simple and Detailed.
+- Listen (`speechText`): citation markers, bullets and bold marks are removed, each item ends like a sentence, numbers of ordered items are kept, and the text is cut at a sentence end below 1000 characters (long fixed topics used to fail the 1000-character limit). The server cleans the text again, so another client gets the same result. English device voice uses the same text.
+- API 1.3.4: non-breaking, `text` may contain line breaks and list lines (docs/API.md).
+
+**Not changed.** What is refused or allowed, the claim check (off), grounding rules, citations, N-ATLaS gateway code. Hausa, Yoruba and Igbo output is still unreviewed; the prompt's formatting rules are English instructions, as the other rules are.
+
+**Limits.** Whether N-ATLaS actually writes lists depends on the model; with fewer than all instructions followed the text simply stays a paragraph. A model that writes a list inline ("1. x 2. y" on one line) is not split. N-ATLaS still declines many in-scope questions (D-061 to D-063); this change does not alter that.

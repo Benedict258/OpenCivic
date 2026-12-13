@@ -19,6 +19,7 @@ import type { Orchestrator } from "../agent/orchestrator.ts";
 import type { ContestedTopics } from "../core/contested.ts";
 import type { Counters } from "./counters.ts";
 import { fixedBundle, liteResult } from "./lite.ts";
+import { speechText } from "../core/format.ts";
 
 /** Decides, per hashed user, whether N-ATLaS may be used (see LicenceCapGuard). */
 export interface CapGuard {
@@ -79,7 +80,7 @@ const TranscribeBody = z.object({
   audio: z.string().min(16).max(1_400_000),
   language: Language,
 });
-const SpeakBody = z.object({ text: z.string().trim().min(1).max(1000), language: Language });
+const SpeakBody = z.object({ text: z.string().trim().min(1).max(4000), language: Language });
 const FeedbackBody = z.object({
   answerId: z.string().uuid(),
   language: Language,
@@ -277,7 +278,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     const provider = deps.router.find("speak");
     if (!provider?.speak || capGuard.admit(userId).skipNatlas) return reply.code(503).send({ error: "speech_unavailable" });
     try {
-      const result = await provider.speak({ text: body.data.text, language: body.data.language, userId });
+      // Clean text only (D-065): no citation markers, bullets or bold marks, whatever the client sent.
+      const result = await provider.speak({ text: speechText(body.data.text) || body.data.text.slice(0, 1000), language: body.data.language, userId });
       reply.header("Content-Type", result.mime);
       reply.header("X-OC-Speech-Model", result.provenance.model ?? "");
       reply.header("X-OC-Speech-Attribution", encodeURIComponent(result.provenance.attribution ?? ""));

@@ -1,3 +1,4 @@
+import { normalizeAnswerText } from "./format.ts";
 import { DATA_NOT_INSTRUCTIONS } from "./prompt-safety.ts";
 import type { ScoredPassage } from "./retrieval.ts";
 import type { Detail, Language, LibraryIndex } from "./types.ts";
@@ -21,6 +22,20 @@ export function labelPassages(results: ScoredPassage[], library?: LibraryIndex):
     return { label: `P${i + 1}`, passageId: r.passage.id, text: r.passage.text, header: header || undefined };
   });
 }
+
+/**
+ * How an answer is laid out (D-065): short paragraphs, and a list when the passages give steps, documents or several
+ * items. Plain text only; the web app turns it into paragraphs and lists. The rules are the same for every model.
+ */
+const FORMAT_COMMON = [
+  "- Plain text only. Separate paragraphs with a blank line. No headings, tables, bold or HTML.",
+  "- When the passages give steps, documents, conditions or several items, write them as a list with one item per line. Start each line with \"- \", or with \"1.\", \"2.\", \"3.\" when the order matters. Otherwise do not use a list.",
+];
+
+const FORMAT_RULES: Record<Detail, string[]> = {
+  simple: ["- Keep it short and plain, for a first-time voter: one short paragraph of one to three sentences, or a list of at most four short items.", ...FORMAT_COMMON],
+  detailed: ["- Explain the rule and its conditions in one or two short paragraphs. Add a list when there are several items, steps or conditions.", ...FORMAT_COMMON],
+};
 
 export function composeSystemPrompt(
   library: LibraryIndex,
@@ -46,10 +61,8 @@ export function composeSystemPrompt(
     `- Only if no passage is about what the user asked, reply with exactly: ${NOT_IN_SOURCES}`,
     "- Never advise who to vote for. Never give opinions on candidates, parties or results.",
     `- Write the answer in ${LANGUAGE_NAME[language]}.`,
-    detail === "simple"
-      ? "- Use one to three short, plain sentences that a first-time voter can follow."
-      : "- Use a short paragraph that explains the rule and any conditions.",
-    "- After each sentence, cite the passage it comes from, for example [P1].",
+    ...FORMAT_RULES[detail],
+    "- After each sentence or list item, cite the passage it comes from, for example [P1].",
     "- Copy dates, numbers, times and section numbers exactly as they appear in the passages.",
     `DETAIL: ${detail}`,
     "",
@@ -124,7 +137,8 @@ export function checkGrounding(answer: string, passages: PromptPassage[]): Groun
   // number (seen live with N-ATLaS: Hausa and Yoruba answers naming the Act were rejected).
   const citedText = citedLabels.map((l) => `${byLabel.get(l)!.header ?? ""} ${byLabel.get(l)!.text}`).join(" ");
   // Numbers inside citation brackets (e.g. the "2" in [P2(2)]) are references, not claims.
-  const body = answer.replace(CITE, " ");
+  // List numbers ("1.", "2.") at the start of a line are layout, not claims.
+  const body = answer.replace(CITE, " ").replace(/^[ \t]*\d{1,2}[.)][ \t]+/gm, "");
   const numbers = body.match(/\d+(?:[.,:/]\d+)*/g) ?? [];
   const citedDigits = citedText.replace(/,/g, "");
   for (const n of numbers) {
@@ -132,13 +146,13 @@ export function checkGrounding(answer: string, passages: PromptPassage[]): Groun
   }
 
   const index = new Map(citedLabels.map((l, i) => [l, i + 1]));
-  const displayText = answer
+  const rawDisplay = answer
     .replace(CITE, (b) => {
       const nums = [...new Set((b.match(/P\d+/g) ?? []).map((l) => index.get(l)).filter((n): n is number => n !== undefined))];
       return nums.length ? `[${nums.join(", ")}]` : "";
-    })
-    .replace(/\s+/g, " ")
-    .trim();
+    });
+  // Paragraphs and lists are kept (D-065): only the spacing inside lines is tidied.
+  const displayText = normalizeAnswerText(rawDisplay);
 
   return {
     ok: problems.length === 0,

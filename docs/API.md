@@ -1,6 +1,6 @@
 # OpenCivic API contract
 
-**Contract version 1.3.3 · 11 December 2026** (changelog in section 5). This is the stable contract for the frontend. Breaking changes (removing or renaming a field, route, status, reason or notice, or changing a type) are announced to the team lead before they are made. New optional fields and new notice values may be added; clients must ignore fields and notices they do not know.
+**Contract version 1.3.4 · 13 December 2026** (changelog in section 5). This is the stable contract for the frontend. Breaking changes (removing or renaming a field, route, status, reason or notice, or changing a type) are announced to the team lead before they are made. New optional fields and new notice values may be added; clients must ignore fields and notices they do not know.
 
 Source of truth in code: `src/server/app.ts` (routes, validation), `src/core/types.ts` (types), `src/core/messages.ts` (fixed texts), `data/contested.json` (contested-topic texts).
 
@@ -249,6 +249,9 @@ interface Provenance {
 ### Citation markers in `text`
 Answers contain markers such as `[1]` or `[1, 2]`. The numbers are 1-based positions in `citations`. Only `answered` results contain markers.
 
+### Layout of `text` (since 1.3.4)
+`text` is plain text in a tiny markdown subset, so a client can show short paragraphs and lists: paragraphs are separated by a blank line (`\n\n`); a list item is a line starting with `- ` (a fixed topic uses `• `), and an ordered list uses `1. `, `2. `; `**bold**` may appear. Nothing else is used: no headings, tables or HTML. A client that does not understand it can show the text as is (each item is on its own line). Render it as text, never as HTML. For text to speech, remove the `[n]` markers and the list symbols first (the server does this for `POST /api/speak` too).
+
 ### Statuses and reasons
 
 | `status` | `reason` | `text` | `citations` | Show as |
@@ -374,6 +377,7 @@ From live evaluation runs (`docs/evaluation/`); only `answerId` values are rando
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-05 | First published contract. |
+| 1.3.4 | 2026-12-13 | Non-breaking: answers written by a model are now laid out as short paragraphs and, where the sources give steps or several items, `- ` or `1.` lists (D-065); `text` can contain line breaks. No field, route, status, reason or notice added or removed. `POST /api/speak` accepts up to 4000 characters and strips citation markers and list symbols before the speech engine. |
 | 1.3.3 | 2026-12-11 | Non-breaking: with no model available, a question with no election word and no specific glossary term now gets `refused` / `out_of_scope` instead of unrelated passages (D-060); more questions in Hausa, Yoruba and Igbo find passages through search-only glossary terms, which `GET /api/glossary` does not list. "Is it legal … on election day" and sports "who won" questions are no longer refused as `results_validity`. No field, route, status, reason or notice added or removed. |
 | 1.3.2 | 2026-12-11 | Non-breaking: replies are gzip-compressed when the client sends `Accept-Encoding: gzip` (browsers do; D-055); `GET /api/glossary` no longer includes the search-only `local_draft` phrases; the web app's static files are no longer counted against the 60-a-minute limit (API routes still are; D-056). No field, route, status, reason or notice changed. |
 | 1.3.1 | 2026-12-08 | Additive: `GET /api/counters/export`, present only when counters are on and an export token is set. |

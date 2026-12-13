@@ -15,6 +15,7 @@ import { GUARD_RESTATE_SYSTEM_PROMPT, GUARD_SYSTEM_PROMPT, parseGuardReply, pars
 import { message } from "./messages.ts";
 import { detectPersonalData } from "./pii.ts";
 import { DEFAULT_RETRIEVAL, Bm25Index, TITLE_BOOST, findVersionConflict, retrieve, type ScoredPassage } from "./retrieval.ts";
+import { flattenForChecks } from "./format.ts";
 import { cleanText } from "./text.ts";
 import type { AskResult, Citation, Detail, Language, LibraryIndex, Passage, Provenance } from "./types.ts";
 
@@ -192,7 +193,8 @@ export class AnswerService {
           ].join("\n"),
           language: writeIn,
           userId: input.userId,
-          maxTokens: detail === "simple" ? 256 : 512,
+          // Room for a short list as well as a paragraph (D-065).
+          maxTokens: detail === "simple" ? 320 : 560,
           passages: passages.map((p) => ({ id: p.label, text: p.text })),
         },
         { skipNatlas: input.skipNatlas, budget: input.budget },
@@ -223,7 +225,7 @@ export class AnswerService {
       if (!this.answerChecks) return null;
       const cited = new Set(draft.cited);
       const finding = checkAnswer(
-        draft.displayText.replace(/[[d, ]+]/g, " "),
+        flattenForChecks(draft.displayText).replace(/[[d, ]+]/g, " "),
         passages.filter((q) => cited.has(q.passageId)).map((q) => q.text).join(" "),
         [question, restated].join(" "),
         { patterns: this.answerChecksExtra, registration: this.answerChecksExtra || (this.registrationCheck && language === "en") },
@@ -252,7 +254,7 @@ export class AnswerService {
           return `${this.library.documents.find((d) => d.id === documentId)?.title ?? ""}. ${q.text}`;
         })
         .join(" ");
-      const figures = checkFigures(grounding.displayText.replace(/\[\s*\d+(?:\s*,\s*\d+)*\s*\]/g, " "), citedText);
+      const figures = checkFigures(flattenForChecks(grounding.displayText).replace(/\[\s*\d+(?:\s*,\s*\d+)*\s*\]/g, " "), citedText);
       if (!figures.ok) {
         const passagesOnly = this.retrievalOnly(base, results, providerNotices, false);
         return { ...passagesOnly, notices: [...passagesOnly.notices, "figures_unverified"], diagnostics: figures.problems };
@@ -289,7 +291,7 @@ export class AnswerService {
     // 7. Relevance check on the text the user would see: does it address the question? If the check cannot run or its
     // reply is unclear, show the official passages only.
     const relevanceQuestion = writeIn !== language && restated ? `${question}\n(In English: ${restated})` : question;
-    const { verdict: relevance, checkedBy } = await this.checkRelevance(relevanceQuestion, checked.displayText, input);
+    const { verdict: relevance, checkedBy } = await this.checkRelevance(relevanceQuestion, flattenForChecks(checked.displayText), input);
     // "The documents don't explain this" with nothing else is a non-answer (Hausa review, FAQ-020): counted as a decline.
     if (relevance === "none") {
       return { ...base, status: "not_confirmed", reason: "model_declined", text: message(language, "not_confirmed"), citations: [], provenance: reply.provenance, notices: providerNotices, diagnostics: [...diagnostics, "declined in prose (relevance check: NONE)"] };
@@ -304,7 +306,7 @@ export class AnswerService {
 
     // 8. An answer that strays into a contested subject (e.g. alternatives to the PVC) gets the contested-topic response
     // instead (Hausa review, FAQ-003).
-    const strayed = this.contested?.matchAnswer(checked.displayText, question);
+    const strayed = this.contested?.matchAnswer(flattenForChecks(checked.displayText), question);
     if (strayed) {
       return {
         ...base,

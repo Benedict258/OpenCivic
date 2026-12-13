@@ -202,7 +202,14 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .answer.refused, .answer.not_confirmed, .answer.error { border-top-color: var(--clay); }
 .answer.retrieval_only { border-top-color: var(--sage-4); }
 .answer-q { font: 500 .78rem/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--sage-5); margin: 0 0 .6rem; }
-.answer-text { font-size: 1.2rem; line-height: 1.55; margin: 0 0 .5rem; white-space: pre-line; }
+.answer-text { font-size: 1.2rem; line-height: 1.55; margin: 0 0 .5rem; }
+.answer-text p { margin: 0 0 .7rem; }
+.answer-text ul, .answer-text ol { margin: 0 0 .8rem; padding-left: 1.35rem; display: grid; gap: .4rem; }
+.answer-text li { padding-left: .2rem; }
+.answer-text li::marker { color: var(--moss); }
+.answer-text > :last-child { margin-bottom: 0; }
+.answer-text strong { font-weight: 600; }
+.cite { font: 500 .66rem var(--mono); color: var(--sage-5); margin-left: .12rem; vertical-align: super; line-height: 0; }
 .notices { list-style: none; padding: 0; margin: .5rem 0; display: grid; gap: .35rem; }
 .notices li { font-size: .88rem; color: var(--ink-2); background: var(--panel); padding: .45rem .65rem; border-radius: 6px; }
 .attribution { font: 500 .72rem var(--mono); color: var(--muted); margin: .4rem 0; }

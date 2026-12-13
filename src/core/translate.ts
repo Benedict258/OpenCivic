@@ -15,6 +15,7 @@ export function translateSystemPrompt(target: Language): string {
     DATA_NOT_INSTRUCTIONS.generic,
     "Keep every citation marker such as [1] or [1, 2] exactly as written, after the same sentence.",
     "Keep every number, date, time and section number exactly as written, in digits.",
+    "Keep the line breaks, blank lines and list markers (a dash, or 1. 2. 3.) exactly as written.",
     "Do not add, remove or explain anything. Reply with the translation only.",
   ].join("\n");
 }

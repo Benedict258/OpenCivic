@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "preact/hooks";
+import { speechText } from "../../src/core/format.ts";
 import { MESSAGES, OFFICIAL_CHANNEL } from "../../src/core/messages.ts";
 import { ApiError, api, type AskResult, type Health } from "./api.ts";
 import { LANG_NAMES, STRINGS, UI_REVIEWED, type Lang, type Strings } from "./i18n.ts";
 import { Recorder } from "./recorder.ts";
+import { RichText } from "./richtext.tsx";
 import { Link, ROUTE_PATHS, type AppRoute } from "./router.tsx";
 import { load, save } from "./store.ts";
 
@@ -273,7 +275,7 @@ function AnswerCard({ result, question, t, headingRef, speechOut, detail, onDeta
   const deviceVoice = () => {
     // English only: the device's own voice, labelled as such.
     speechSynthesis.cancel();
-    speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(result.text), { lang: "en-NG" }));
+    speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(speechText(result.text)), { lang: "en-NG" }));
     setAudioState("device");
   };
 
@@ -281,7 +283,7 @@ function AnswerCard({ result, question, t, headingRef, speechOut, detail, onDeta
     setAudioState("loading");
     if (!speechOut && lang === "en" && "speechSynthesis" in window) return deviceVoice();
     try {
-      setAudio(await api.speak(result.text, lang));
+      setAudio(await api.speak(speechText(result.text), lang));
       setAudioState("idle");
     } catch (err) {
       if (err instanceof ApiError && err.status === 503 && lang === "en" && "speechSynthesis" in window) return deviceVoice();
@@ -302,7 +304,7 @@ function AnswerCard({ result, question, t, headingRef, speechOut, detail, onDeta
   return (
     <article class={`answer ${result.status}`}>
       <h2 tabIndex={-1} ref={headingRef} class="answer-q">{question}</h2>
-      <p class="answer-text" lang={lang}>{result.text}</p>
+      <RichText class="answer-text" lang={lang} text={result.text} />
       <ul class="notices">
         {result.notices.includes("demo_mode") && <li>{t.demoMode}</li>}
         {result.notices.includes("fallback_model") && (
