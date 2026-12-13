@@ -29,11 +29,11 @@ When the N-ATLaS gateway address changes, update the `openatlas-base-url` secret
 
 ## 3. Checked on 13 December 2026
 
-`/api/health` 200 (library `4d5ab7b01f17`, 458 passages); `/`, `/app`, `/app/words`, `/.well-known/assetlinks.json` and `/manifest.webmanifest` 200; `POST /api/ask` (English) 200. With no model keys set yet, the answer was `retrieval_only` (official passages, no written answer). Answers written by a model, and voice, are not yet checked on Azure.
+`/api/health` 200 (library `4d5ab7b01f17`, 458 passages); `/`, `/app`, `/app/words`, `/.well-known/assetlinks.json` and `/manifest.webmanifest` 200; `POST /api/ask` (English) 200. The first GitHub Actions deploy (commit `c1c857d`) succeeded and passed its health check. With no model keys set yet, the answer was `retrieval_only` (official passages, no written answer). Answers written by a model, and voice, are not yet checked on Azure.
 
 ## 4. Deploys
 
-`.github/workflows/deploy-azure.yml` builds the image, pushes it to `opencivicacr`, updates the container app and waits for `/api/health`, on every push to `main` that changes more than `docs/`, `android/` or Markdown files. `[skip azure]` in a commit message skips it; it can also be started by hand (workflow_dispatch). Sign-in is OpenID Connect: app registration `opencivic-github-deploy` with a federated credential for `repo:Benedict258/OpenCivic:ref:refs/heads/main` and the Contributor role on `opencivic-rg` only. GitHub secrets: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`.
+`.github/workflows/deploy-azure.yml` builds the image, pushes it to `opencivicacr`, updates the container app and waits for `/api/health`, on every push to `main` that changes more than `docs/`, `android/` or Markdown files. `[skip azure]` in a commit message skips it; it can also be started by hand (workflow_dispatch). Sign-in is OpenID Connect: app registration `opencivic-github-deploy` with federated credentials for the main branch (GitHub sends this repository's subject in its ID form, `repo:Benedict258@169953461/OpenCivic@1482353629:ref:refs/heads/main`; a credential for `repo:Benedict258/OpenCivic:ref:refs/heads/main` also exists) and the Contributor role on `opencivic-rg` only. GitHub secrets: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`.
 
 ## 5. Cost (estimate)
 
